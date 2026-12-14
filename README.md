@@ -180,3 +180,8 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-14:** Chosen art direction: Fantasy Adventure Cartoon × Dark Fantasy; painterly, expressive, coherent, controlled effects.
 - **2026-12-14:** Set the first card-set planning target to 42 cards, six per element; rarity counts remain provisional.
 - **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
+
+
+## Design documents
+
+- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.
