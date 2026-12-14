@@ -129,7 +129,7 @@ Important gaps:
 - [x] Draft distinct elemental identities (see docs/card-roster-v1.md); matchup numbers remain untested.
 - [x] Draft combat keywords, turn timing, damage, and status rules (see docs/combat-rules-v1.md).
 - [ ] Run a first-pass numeric balance review after the combat schema is agreed.
-- [ ] Migrate the card data to typed effect payloads after approval; do not parse effectText as game logic.
+- [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).\n- [ ] Approve the rules/schema, then migrate card data to typed effect payloads; do not parse effectText as game logic.
 
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
@@ -184,4 +184,4 @@ Check package.json before relying on a script name; not every environment may de
 
 ## Design documents
 
-- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.\n- [Combat Rules v1.0](docs/combat-rules-v1.md): proposed turn sequence, card-type semantics, damage, Block, statuses, targeting, and test matrix.
+- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.\n- [Combat Rules v1.0](docs/combat-rules-v1.md): proposed turn sequence, card-type semantics, damage, Block, statuses, targeting, and test matrix.\n- [Card Effect Data Contract v1](docs/card-effect-data-contract-v1.md): proposed typed effect payloads, Power triggers, validation rules, and safe migration steps.
