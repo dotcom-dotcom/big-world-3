@@ -184,4 +184,4 @@ Check package.json before relying on a script name; not every environment may de
 
 ## Design documents
 
-- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.
+- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.\n- [Combat Rules v1.0](docs/combat-rules-v1.md): proposed turn sequence, card-type semantics, damage, Block, statuses, targeting, and test matrix.
