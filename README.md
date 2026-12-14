@@ -124,12 +124,12 @@ Important gaps:
 
 ### Milestone 1 — Card-game design package
 **Lead:** ChatGPT (design); **Review:** Gemini; **Approval:** User.
-- [ ] Define the complete 42-card roster: six cards per element.
-- [ ] Assign rarity, type, cost, stats, role, ability, and concise rules text to every card.
-- [ ] Define elemental identities and matchup philosophy.
-- [ ] Write a compact keyword/status glossary and timing rules.
-- [ ] Run a first-pass balance review; flag uncertain values instead of pretending they are proven.
-- [ ] Record approved card data in a format that matches src/types/card.ts and the existing mock-data conventions.
+- [x] Draft the 42-card roster: six proposed cards per element (see docs/card-roster-v1.md).
+- [ ] Assign final rarity, type, cost, stats, role, ability, and concise rules text to every card.
+- [x] Draft distinct elemental identities (see docs/card-roster-v1.md); matchup numbers remain untested.
+- [x] Draft combat keywords, turn timing, damage, and status rules (see docs/combat-rules-v1.md).
+- [ ] Run a first-pass numeric balance review after the combat schema is agreed.
+- [ ] Migrate the card data to typed effect payloads after approval; do not parse effectText as game logic.
 
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
