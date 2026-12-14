@@ -89,13 +89,13 @@ Use one shared damage pipeline for player and enemy attacks:
 1. Start with the effect's printed base damage.
 2. Add Strength (if the effect is an attack and Strength applies).
 3. Apply Weak to the attacker: outgoing damage is reduced by 25%, rounded down, minimum 0.
-4. Apply Vulnerable to the defender: incoming attack damage is increased by 50%, rounded down.
+4. Apply Vulnerable to the defender: each stack increases incoming attack damage by 25%, rounded down, up to 50% total.
 5. Apply any explicitly stated card-specific modifier.
-6. Consume Block first, then reduce HP by remaining damage.
+6. If the damage type is true damage, bypass Shield and Block. Otherwise, consume one Shield charge first (negating that entire damage instance); if no Shield is present, consume Block, then reduce HP by remaining damage.
 7. Trigger "on damage" and "on hit" effects only if the relevant event actually occurred.
 
 Additional rules:
-- Spell damage is not automatically an Attack. It uses its own effect value and is affected by Weak/Vulnerable only when its rules text says it counts as attack damage.
+- Spell damage is not automatically an Attack. It uses its own effect value and is affected by Weak/Vulnerable only when its rules text says it counts as attack damage. True damage bypasses Shield and Block.
 - Multi-hit effects calculate each hit separately so Block is consumed hit by hit.
 - Damage cannot reduce HP below 0.
 - Healing cannot raise HP above Max HP.
@@ -111,13 +111,13 @@ All durations are measured in the affected combatant's turns. Unless a card expl
 | --- | --- | --- |
 | **Burn** | At the end of the affected combatant's turn, lose HP equal to Burn stacks. Block does not prevent this damage. | Decrease by 1 stack after each tick; no duration field required. |
 | **Poison** | At the end of the affected combatant's turn, take damage equal to Poison stacks. Block does not prevent this damage. | Decrease by 1 stack after each tick. |
-| **Freeze** | Prevents the affected combatant's next action/intent resolution. It does not skip draw, energy gain, or status ticks. | Consumed when it prevents one action. |
+| **Freeze** | Cancels the affected combatant's next attack action: for the player, the next Attack card played is cancelled without spending energy or consuming the card; for an enemy, its next attack intent is cancelled. It does not prevent Skills, Spells, draw, energy gain, or status ticks. | Consumed when it cancels one attack action. |
 | **Stun** | Skips the affected combatant's next full turn. Start/end turn status ticks still resolve. | Consumed after the skipped turn. |
 | **Block** | Temporary buffer that absorbs direct damage before HP. | Player Block resets at the end of the player's turn; enemy Block resets at the end of the enemy's turn unless an effect says retain. |
 | **Shield** | Negates the next instance of direct damage completely, then is removed. Does not negate Burn/Poison ticks. | One charge per stack; maximum 3 charges. |
 | **Regeneration** | Heal HP equal to stacks at the start of the affected combatant's turn. | Decrease by 1 stack after healing. |
-| **Weak** | Outgoing attack damage reduced by 25%, rounded down. | Default 2 affected turns; refresh duration on reapplication, maximum 3 stacks (each stack adds 10 percentage points, capped at 50% total reduction). |
-| **Vulnerable** | Incoming attack damage increased by 50%, rounded down. | Default 2 affected turns; refresh duration on reapplication, maximum 2 stacks (each stack adds 25 percentage points, capped at 100%). |
+| **Weak** | Outgoing attack damage reduced by 25% per stack, rounded down. | Default 2 affected turns; refresh duration on reapplication; maximum 2 stacks (maximum 50% reduction). |
+| **Vulnerable** | Incoming attack damage increased by 25% per stack, rounded down. | Default 2 affected turns; refresh duration on reapplication; maximum 2 stacks (maximum 50% increase). |
 | **Silence** | Prevents the affected combatant from activating Power triggers. Does not prevent Attack, Skill, or Spell cards/actions. | Default 1 affected turn; refresh duration, maximum 2 turns. |
 | **Strength** | Adds flat damage to qualifying Attack effects. | Default until battle ends unless an effect says "this turn"; does not stack duration. |
 
