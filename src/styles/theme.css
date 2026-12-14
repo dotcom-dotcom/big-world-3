@@ -411,32 +411,133 @@ select:focus-visible {
   color: var(--gold-400);
 }
 
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1.15rem;
+/* Eternal Vault Environment */
+.eternal-vault {
+  position: relative;
+  isolation: isolate;
 }
 
-/* Fantasy Card Component */
+.vault-rune-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #060811;
+  background-image:
+    radial-gradient(circle at 50% 14%, rgba(212, 166, 74, 0.13), transparent 46%),
+    radial-gradient(circle at 15% 75%, rgba(168, 85, 247, 0.09), transparent 42%),
+    radial-gradient(circle at 85% 78%, rgba(56, 189, 248, 0.08), transparent 42%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(212, 166, 74, 0.035) 0 1px,
+      transparent 1px 44px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(212, 166, 74, 0.03) 0 1px,
+      transparent 1px 44px
+    );
+}
+
+.vault-toolbar {
+  border-color: rgba(212, 166, 74, 0.28);
+  background: linear-gradient(180deg, rgba(20, 25, 46, 0.92), rgba(11, 14, 27, 0.96));
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
+  gap: 1.35rem;
+}
+
+/* Gilded Relic & Mythic Ink — Multi-layered 5-Rarity Card Frames */
+@keyframes mythicPulse {
+  0%, 100% {
+    box-shadow:
+      0 18px 36px rgba(2, 4, 12, 0.86),
+      0 0 20px rgba(251, 113, 133, 0.38),
+      0 0 36px rgba(245, 158, 11, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 22px 42px rgba(2, 4, 12, 0.92),
+      0 0 30px rgba(251, 113, 133, 0.62),
+      0 0 48px rgba(192, 132, 252, 0.34);
+  }
+}
+
 .card-frame {
   position: relative;
-  border-radius: 16px;
-  padding: 0.85rem;
-  background: linear-gradient(170deg, #212848 0%, #12172b 100%);
-  border: 2px solid var(--card-accent, var(--rar-common));
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  border-radius: 18px;
+  padding: 5px;
+  background: var(--frame-metal, linear-gradient(145deg, #64748b, #1e293b 50%, #475569));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 32px rgba(2, 4, 12, 0.8);
   cursor: pointer;
   text-align: left;
   color: var(--text-primary);
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
 }
 
-.card-frame:hover {
-  transform: translateY(-5px) scale(1.015);
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.75), 0 0 22px color-mix(in srgb, var(--card-accent, #fff) 35%, transparent);
+.card-inner-bezel {
+  border-radius: 13px;
+  padding: 0.78rem;
+  height: 100%;
+  background: var(--frame-body, linear-gradient(170deg, #1d243c 0%, #101526 100%));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -6px 14px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.card-frame:hover:not(.card-frame--modal) {
+  transform: translateY(-7px) scale(1.02);
+  box-shadow:
+    0 24px 44px rgba(0, 0, 0, 0.88),
+    0 0 28px var(--rarity-glow, rgba(148, 163, 184, 0.38));
+}
+
+.card-frame--modal {
+  cursor: default;
+}
+
+/* 5 Rarity Relic Tiers */
+.card-frame[data-rarity='common'] {
+  --rarity-border: #78869b;
+  --rarity-glow: rgba(148, 163, 184, 0.35);
+  --frame-metal: linear-gradient(145deg, #64748b 0%, #2b3447 45%, #475569 100%);
+  --frame-body: linear-gradient(175deg, #1c2233 0%, #101421 100%);
+}
+
+.card-frame[data-rarity='rare'] {
+  --rarity-border: #38bdf8;
+  --rarity-glow: rgba(56, 189, 248, 0.5);
+  --frame-metal: linear-gradient(145deg, #7dd3fc 0%, #0369a1 45%, #38bdf8 100%);
+  --frame-body: linear-gradient(175deg, #142642 0%, #0b1426 100%);
+}
+
+.card-frame[data-rarity='epic'] {
+  --rarity-border: #a855f7;
+  --rarity-glow: rgba(168, 85, 247, 0.6);
+  --frame-metal: linear-gradient(145deg, #d8b4fe 0%, #6b21a8 48%, #a855f7 100%);
+  --frame-body: linear-gradient(175deg, #24163e 0%, #110d24 100%);
+}
+
+.card-frame[data-rarity='legendary'] {
+  --rarity-border: #f59e0b;
+  --rarity-glow: rgba(245, 158, 11, 0.72);
+  --frame-metal: linear-gradient(135deg, #fef08a 0%, #b45309 42%, #f59e0b 75%, #fde047 100%);
+  --frame-body: linear-gradient(175deg, #33220f 0%, #171322 60%, #0f1220 100%);
+  box-shadow: 0 18px 34px rgba(2, 4, 12, 0.85), 0 0 18px rgba(245, 158, 11, 0.28);
+}
+
+.card-frame[data-rarity='mythic'] {
+  --rarity-border: #fb7185;
+  --rarity-glow: rgba(251, 113, 133, 0.78);
+  --frame-metal: linear-gradient(135deg, #fda4af 0%, #be185d 34%, #f59e0b 66%, #c084fc 100%);
+  --frame-body: linear-gradient(165deg, #35112c 0%, #1e1133 55%, #0e1121 100%);
+  animation: mythicPulse 3.2s ease-in-out infinite;
 }
 
 .card-frame[data-element='fire'] { --card-accent: var(--el-fire); }
@@ -451,7 +552,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .energy-crystal {
@@ -469,6 +570,20 @@ select:focus-visible {
   flex-shrink: 0;
 }
 
+.card-element-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--card-accent, var(--text-primary));
+  background: rgba(9, 12, 23, 0.76);
+  border: 1px solid color-mix(in srgb, var(--card-accent, #fff) 42%, transparent);
+}
+
 .card-quantity-pill {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
@@ -480,33 +595,70 @@ select:focus-visible {
 }
 
 .card-art-box {
-  height: 112px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--card-accent, #888) 32%, transparent), rgba(9, 12, 23, 0.9) 75%);
-  display: grid;
-  place-items: center;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid color-mix(in srgb, var(--rarity-border, #64748b) 65%, rgba(255, 255, 255, 0.18));
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.65);
+  background: #090c17;
   position: relative;
   overflow: hidden;
 }
 
-.card-art-emblem {
-  color: var(--card-accent);
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--card-accent, #fff) 55%, transparent));
+.card-art-box--modal {
+  aspect-ratio: 4 / 3;
+}
+
+.card-art-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 260ms ease;
+}
+
+.card-frame:hover:not(.card-frame--modal) .card-art-img {
+  transform: scale(1.05);
+}
+
+.card-art-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #0d111e;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.card-art-placeholder-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.card-art-placeholder-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
 }
 
 .card-rarity-gem {
   position: absolute;
   bottom: 7px;
   right: 8px;
-  padding: 0.18rem 0.5rem;
+  padding: 0.18rem 0.52rem;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: rgba(9, 12, 23, 0.85);
+  background: rgba(9, 12, 23, 0.9);
   border: 1px solid currentColor;
 }
 
@@ -516,18 +668,34 @@ select:focus-visible {
 .rarity-legendary { color: var(--rar-legendary); }
 .rarity-mythic { color: var(--rar-mythic); }
 
+.card-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .card-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.03rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.card-type-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .card-meta-line {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -536,14 +704,69 @@ select:focus-visible {
 
 .card-effect-box {
   flex: 1;
-  min-height: 68px;
-  padding: 0.6rem 0.65rem;
+  min-height: 70px;
+  padding: 0.55rem 0.65rem;
   border-radius: 10px;
-  background: rgba(9, 12, 23, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.84rem;
-  line-height: 1.42;
+  background: rgba(9, 12, 23, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.card-skill-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-400);
+}
+
+.card-skill-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.4;
   color: var(--text-secondary);
+}
+
+.card-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.stat-badge {
+  padding: 0.28rem 0.35rem;
+  border-radius: 8px;
+  background: rgba(9, 12, 23, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+}
+
+.stat-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.stat-badge--hp {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.25);
+}
+
+.stat-badge--atk {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.25);
+}
+
+.stat-badge--def {
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.25);
 }
 
 .card-stats-footer {
@@ -563,21 +786,24 @@ select:focus-visible {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 14, 0.78);
+  background: rgba(4, 6, 14, 0.8);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
   padding: 1rem;
   z-index: 50;
+  overflow-y: auto;
 }
 
 .modal-card {
   width: 100%;
-  max-width: 460px;
-  padding: 1.4rem;
+  max-width: 480px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 /* Settings & Placeholders */
@@ -617,15 +843,24 @@ select:focus-visible {
     padding: 0.9rem 0.9rem 2rem;
   }
   .collection-grid {
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
     gap: 0.8rem;
+  }
+  .card-stats-grid {
+    gap: 0.25rem;
+  }
+  .stat-badge {
+    font-size: 0.72rem;
+    padding: 0.24rem 0.2rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fantasy-btn,
   .menu-nav-btn,
-  .card-frame {
+  .card-frame,
+  .card-art-img {
     transition: none;
+    animation: none;
   }
 }

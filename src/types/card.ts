@@ -23,7 +23,9 @@ export interface CardDefinition {
   rarity: RarityType;
   cardType: CardType;
   energyCost: number;
-  attack?: number;
+  hp: number;
+  attack: number;
+  def: number;
   block?: number;
   effectText: string;
   loreText: string;
