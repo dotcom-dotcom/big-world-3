@@ -1,75 +1,182 @@
-# React + TypeScript + Vite
+# Legends of the Eternal Deck
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A mobile- and desktop-friendly fantasy collectible card game with turn-based battles and roguelite adventure progression.
 
-Currently, two official plugins are available:
+> **Project status:** Early foundation + first Collection UI/art prototype. The current repository is a starter implementation, not a complete game. Keep scope controlled and ship in verified milestones.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Product vision
 
-## React Compiler
+Build a polished **Fantasy Adventure Cartoon × Dark Fantasy** card battler: expressive characters and creatures, readable silhouettes, painterly environments, rich but controlled colors, and a consistent illustrated world. Avoid generic neon-heavy AI art and avoid making every card equally flashy.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Core pillars
 
-## Expanding the ESLint configuration
+1. **Collect:** own cards permanently, inspect them, and build decks.
+2. **Battle:** tactical turn-based card combat with energy, status effects, and readable feedback.
+3. **Adventure:** branching roguelite journeys with encounters, events, shops, rests, treasures, elites, and bosses.
+4. **Progress:** permanent collection/account progression must remain separate from temporary run rewards and run-only upgrades.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Game design baseline
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Elements
+- Fire
+- Water
+- Nature
+- Lightning
+- Earth
+- Light
+- Dark
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Each element needs a distinct strategic identity, visual language, strengths, and weaknesses. Avoid making an element simply a recolor of another.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Rarities
+- Common
+- Rare
+- Epic
+- Legendary
+- Mythic
 
-```
+Rarity should communicate both collectibility and presentation, **not just raw stats**. Common cards should be restrained and readable; Rare adds detail; Epic earns a stronger composition; Legendary feels iconic; Mythic is exceptional and visually unmistakable. Do not let rarity labels or badges cover the illustration.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Initial card-set target
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Target **42 launch cards**, distributed evenly across the seven elements (six cards per element). Proposed overall rarity target:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Rarity | Target |
+| --- | ---: |
+| Common | 14 |
+| Rare | 12 |
+| Epic | 8 |
+| Legendary | 5 |
+| Mythic | 3 |
+| **Total** | **42** |
 
-```
+This is a planning target, not a locked balance sheet. Final counts may change after playtesting. Each card must have a clear gameplay job and a reason to be included in a deck.
+
+### Card data and combat rules
+
+Every card should define, as applicable:
+- Stable ID, name, element, rarity, card type, art key
+- Energy cost
+- HP, ATK, DEF where relevant to that card type
+- Rules-text ability, passive, keywords/status interactions
+- Evolution path and unlock requirements, if supported
+
+**Stat semantics must stay consistent:**
+- HP = how much damage a unit can take before defeat.
+- ATK = the unit's base attack damage.
+- DEF = damage mitigation, with one clearly documented calculation rule.
+- Spell damage and healing must be stated in the effect text and must not be confused with unit ATK.
+
+### Battle baseline
+- Turn-based combat.
+- Start with 3 energy; gain 1 energy at the start of each turn, up to 10.
+- Draw 5 cards initially and 1 card per turn.
+- Status vocabulary to standardize: Burn, Poison, Freeze, Stun, Shield, Regeneration, Weakness, Silence.
+- AI difficulties: Easy, Normal, Hard, Expert.
+- Standard constructed deck target: 30 cards. Duplicate limits must be documented by rarity before deck validation is implemented.
+
+### Adventure baseline
+
+Branching map nodes may include normal combat, elite combat, rest, shop, event, treasure, and boss. Run-only cards/upgrades reset when a run ends; permanent owned cards never disappear because a run ended.
+
+## Current repository snapshot
+
+The current main branch contains:
+- React + TypeScript + Vite foundation
+- Main Menu and Collection UI prototypes
+- Five sample card-art assets (Fire, Water, Nature, Lightning, Dark)
+- Mock card data and initial card rules
+- Placeholder Adventure and Deck Builder screens
+
+Important gaps:
+- The five sample artworks do not yet cover all seven elements.
+- Card data is still mock/prototype content; do not treat it as the final 42-card set.
+- Adventure and Deck Builder are placeholders.
+- No production backend, authentication, persistence, or multiplayer implementation is claimed by this README.
+
+## Work assignments
+
+| Owner | Responsibility | Working agreement |
+| --- | --- | --- |
+| **User / Product Owner** | Final decisions on scope, priorities, feel, and acceptance | Approves milestone completion; protects project scope and backups. |
+| **ChatGPT — Game Director & QA** | Game rules, 42-card roster, ability text, balance pass, task briefs, test plans, review | Prepare decisions and precise implementation briefs before coding tasks are handed off. |
+| **Gemini — Art Director / Independent Reviewer** | Critique visual consistency, rarity hierarchy, readability, and art direction | Review screenshots or samples; provide actionable findings, not broad redesign requests. |
+| **Antigravity — Lead Implementer** | Modify the checked-out project, implement approved tasks, run checks, report changed files | One scoped task at a time. Preserve existing behavior; do not silently expand scope. |
+
+### Collaboration rules
+
+- Only **one AI edits project files at a time**. Antigravity is the implementation owner; reviewers should not concurrently edit the same files.
+- Keep tasks small and explicit. Do design, data planning, and review before spending implementation quota.
+- Before a significant change: inspect the current code, make a Git checkpoint, and state the exact files allowed to change.
+- After each implementation task: run the relevant checks (npm run build and lint if configured), report results, and summarize changed files.
+- Never claim a feature is complete just because its screen exists. Distinguish prototype, implemented, tested, and production-ready.
+- Do not overwrite or delete unrelated code. Avoid large refactors during a narrowly scoped task.
+- Keep secrets, API keys, and private credentials out of the repository.
+
+## Roadmap and task board
+
+### Milestone 0 — Foundation and visual prototype
+- [x] React + TypeScript + Vite foundation committed.
+- [x] Main Menu and first Collection UI prototype committed.
+- [x] Five sample card illustrations added.
+- [ ] Review the five samples against the agreed art direction and fix only high-impact inconsistencies.
+- [ ] Confirm consistent HP / ATK / DEF semantics and card copy.
+
+### Milestone 1 — Card-game design package
+**Lead:** ChatGPT (design); **Review:** Gemini; **Approval:** User.
+- [ ] Define the complete 42-card roster: six cards per element.
+- [ ] Assign rarity, type, cost, stats, role, ability, and concise rules text to every card.
+- [ ] Define elemental identities and matchup philosophy.
+- [ ] Write a compact keyword/status glossary and timing rules.
+- [ ] Run a first-pass balance review; flag uncertain values instead of pretending they are proven.
+- [ ] Record approved card data in a format that matches src/types/card.ts and the existing mock-data conventions.
+
+### Milestone 2 — Collection and deck building
+**Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
+- [ ] Integrate approved card data without breaking the existing Collection.
+- [ ] Finish card detail/readability states and responsive layouts.
+- [ ] Implement deck editing and 30-card validation with documented duplicate limits.
+- [ ] Add tests for card data validation and deck rules.
+
+### Milestone 3 — Playable battle prototype
+**Lead:** Antigravity; **Rules/QA:** ChatGPT.
+- [ ] Implement deterministic turn, energy, draw, play-card, attack, and end-turn rules.
+- [ ] Implement status effects with explicit duration and resolution timing.
+- [ ] Add a basic AI opponent, then difficulty levels.
+- [ ] Add battle log and clear win/loss conditions.
+- [ ] Test edge cases: empty draw pile, insufficient energy, defeated units, status stacking, and turn transitions.
+
+### Milestone 4 — Adventure loop
+**Lead:** Antigravity; **Content/design:** ChatGPT.
+- [ ] Build branching map and node types.
+- [ ] Add encounters, rewards, shops, events, rests, elites, and bosses.
+- [ ] Separate permanent collection ownership from temporary run state.
+- [ ] Add save/recovery behavior only after the run-state model is stable.
+
+### Milestone 5 — Persistence and release hardening
+- [ ] Choose and document backend/auth/persistence architecture before integration.
+- [ ] Validate rewards and progression server-side if/when an online backend is introduced.
+- [ ] Add automated tests, responsive QA, error states, and recovery checks.
+- [ ] Document setup, scripts, environment variables, and deployment.
+
+## Development
+
+This project currently uses React, TypeScript, and Vite.
+
+Typical local commands:
+
+~~~bash
+npm install
+npm run dev
+npm run build
+npm run lint
+~~~
+
+Check package.json before relying on a script name; not every environment may define lint.
+
+## Decision log
+
+- **2026-12-14:** Confirmed the project identity as *Legends of the Eternal Deck*.
+- **2026-12-14:** Chosen art direction: Fantasy Adventure Cartoon × Dark Fantasy; painterly, expressive, coherent, controlled effects.
+- **2026-12-14:** Set the first card-set planning target to 42 cards, six per element; rarity counts remain provisional.
+- **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
