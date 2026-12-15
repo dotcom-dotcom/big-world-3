@@ -32,6 +32,9 @@ export interface ActivePower {
 export interface BattleState {
   phase: BattlePhase;
   result?: BattleResult;
+  enemyId: string;
+  enemyIntentCount: number;
+  playerActionSkipped: boolean;
   turn: number;
   player: CombatantState;
   enemy: CombatantState;
@@ -49,7 +52,8 @@ export interface BattleState {
 
 export interface BattleSetup {
   playerMaxHp: number;
-  enemy: { id: string; maxHp: number };
+  enemy: import('./cardEffects.ts').EnemyDefinitionV1;
+  cards: readonly CardDefinitionV1[];
   deck: readonly string[];
   openingHand?: number;
   shuffle?: (cards: string[]) => string[];
