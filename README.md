@@ -204,6 +204,7 @@ Check package.json before relying on a script name; not every environment may de
 - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
 - [70-Card Expansion Proposal](docs/card-expansion-70-v1.md): expands the catalogue to ten cards per element; the TypeScript payload catalogue is authoritative for exact effects.
 - [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): structured design payloads for all 70 cards; not yet runtime data.
+- [70-Card Catalogue Structural Validation Report](docs/card-catalogue-validation-report-v1.md): records a clean structural validation of all 70 payloads; not a balance or runtime sign-off.
 - [70-Card Numerical & Interaction Audit](docs/card-balance-audit-70-v1.md): static cost-to-value review, Power/status risks, and deterministic playtest matrix.
 - [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 30 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
 - [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped Antigravity handoff, checkpoints, allowed files, test requirements, and definition of done.
