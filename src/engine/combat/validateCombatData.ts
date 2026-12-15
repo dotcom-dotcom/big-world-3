@@ -144,6 +144,7 @@ export function validateCardDefinitions(cards: readonly CardDefinitionV1[]): Val
 function validateEnemyIntent(intent: EnemyIntentV1, path: string, issues: ValidationIssue[]): void {
   if (!intent.id.trim()) issue(issues, path, 'Intent ID cannot be empty.');
   if (!intent.label.trim()) issue(issues, path, 'Intent label cannot be empty.');
+  if (!Array.isArray(intent.effects) || intent.effects.length === 0) issue(issues, path, 'Intent must contain at least one typed effect.');
   if (!['attack', 'other'].includes(intent.kind)) issue(issues, path, 'Intent kind must be attack or other.');
   validateEffects(intent.effects, `${path}.effects`, issues, new Set(), true);
   if (intent.kind === 'attack' && !intent.effects.some((effect) =>
