@@ -289,10 +289,16 @@ export function createBattle(setup: BattleSetup): BattleState {
   }
 
   const seed = setup.randomSeed ?? 0x1234abcd;
+  if (!Number.isInteger(seed)) throw new Error('randomSeed must be an integer.');
   const seeded = seededShuffle([...setup.deck], seed);
   const shuffled = setup.shuffle ? setup.shuffle([...setup.deck]) : seeded.items;
+  const expectedDeck = [...setup.deck].sort();
+  const actualDeck = [...shuffled].sort();
+  if (actualDeck.length !== expectedDeck.length || actualDeck.some((id, index) => id !== expectedDeck[index])) {
+    throw new Error('Shuffle function must return an exact permutation of the input deck.');
+  }
   const openingHandSize = setup.openingHand ?? OPENING_HAND_SIZE;
-  if (!Number.isInteger(openingHandSize) || openingHandSize < 0 || openingHandSize > MAX_HAND_SIZE) {
+  if (!Number.isInteger(openingHandSize) || openingHandSize < 0 || openingHandSize > MAX_HAND_SIZE || openingHandSize > shuffled.length) {
     throw new Error('Opening hand size must be an integer from 0 to 10.');
   }
   const hand = shuffled.slice(0, openingHandSize);
