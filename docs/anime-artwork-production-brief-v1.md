@@ -154,7 +154,7 @@ The gameplay text below is a reference for what the image must communicate; the 
 | `nature-venom-bloom` | **Venom Bloom** | nature / power / epic | Hoa độc nở với nhụy tím lục, gai và giọt độc lơ lửng. |
 | `nature-ancient-bloom` | **Ancient Bloom** | nature / attack / legendary | Cây hoa cổ đại tung đòn bằng cánh hoa/rễ khổng lồ, sức sống bùng phát. |
 | `lightning-sparkshot` | **Sparkshot** | lightning / spell / common | Viên đạn điện nhỏ phóng khỏi nòng/đầu ngón tay, đường bay rõ và gọn. |
-| `lightning-overcharge` | **Overcharge** | lightning / skill / rare | Nhân vật hấp thụ điện quá tải, các mạch sáng chạy trên giáp và vũ khí. |
+| `lightning-overcharge` | **Overcharge** | lightning / skill / rare | Một lõi tinh thể hấp thụ điện quá tải, các mạch sáng chạy trên những vòng kim loại tự vận hành. |
 | `lightning-livewire` | **Livewire Engine** | lightning / power / epic | Động cơ điện lộ lõi năng lượng, dây dẫn phát sáng và tia điện tuần hoàn. |
 | `lightning-stormbreaker` | **Stormbreaker** | lightning / attack / legendary | Một chiếc búa sét cổ tự giáng xuống phiến đá, tia chớp xé bầu trời; không có người cầm hay xuất hiện trong cảnh. |
 | `earth-gravel-crush` | **Gravel Crush** | earth / attack / common | Một khối đá sỏi khổng lồ rơi nghiền nát mặt đất, bụi đá bắn về phía trước; không có cú đấm hay bộ phận cơ thể. |
@@ -166,7 +166,7 @@ The gameplay text below is a reference for what the image must communicate; the 
 | `light-halo-of-mercy` | **Halo of Mercy** | light / power / epic | Vòng hào quang chữa lành lơ lửng trên chiến trường, ánh sáng dịu nhưng mạnh. |
 | `light-seraphic-aegis` | **Seraphic Aegis** | light / skill / legendary | Các phiến sáng hình cánh khép thành một chiếc khiên độc lập quanh một tinh thể nhỏ; không có thiên thần, người hay cơ thể được bảo vệ. |
 | `dark-grave-offering` | **Grave Offering** | dark / skill / common | Lễ vật đặt trên bàn thờ mộ, năng lượng đỏ đen chuyển thành lớp chắn. |
-| `dark-wither` | **Wither** | dark / spell / rare | Bàn tay bóng tối làm một đóa hoa héo rũ, hiệu ứng rút cạn sinh khí. |
+| `dark-wither` | **Wither** | dark / spell / rare | Một luồng bóng tối chạm vào đóa hoa khiến cánh hoa héo rũ, hiệu ứng rút cạn sinh khí; không có bàn tay hay cơ thể. |
 | `dark-abyssal-throne` | **Abyssal Throne** | dark / power / epic | Ngai đá dưới vực sâu với vương miện bóng tối, năng lượng hắc ám vận hành. |
 | `dark-nightfall` | **Nightfall** | dark / spell / mythic | Bầu trời bị màn đêm nuốt chửng, một vầng trăng đen và sóng phép tối lan rộng. |
 
