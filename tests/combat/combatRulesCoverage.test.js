@@ -1,0 +1,237 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
+import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
+import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
+import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
+import { applyStatus, decrementTimedStatuses, resolveDamageOverTime } from '../../src/engine/combat/statuses.ts';
+import { validateCardDefinitions, validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
+
+function makeBattle() {
+  return createBattle({
+    playerMaxHp: 50,
+    enemy: qaEnemyFixtures[0],
+    cards: cardDefinitionsV1,
+    deck: [...STARTER_DECK_IDS],
+    shuffle: (cards) => cards,
+    randomSeed: 24680,
+  });
+}
+
+function customCard(id, effects, cardType = 'skill', powerTriggers) {
+  return {
+    id, name: id, element: 'light', rarity: 'common', cardType,
+    energyCost: 0, effects, powerTriggers, effectText: id, loreText: '',
+  };
+}
+
+function power(id, event, effects, limit = { type: 'once_per_turn' }) {
+  return customCard(id, [], 'power', [{ event, limit, effects }]);
+}
+
+test('Freeze is preserved when a Skill is played', () => {
+  const state = makeBattle();
+  state.player.statuses.freeze = { stacks: 1 };
+  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
+  assert.equal(result.played, true);
+  assert.equal(result.cancelledByFreeze, false);
+  assert.equal(result.state.player.statuses.freeze.stacks, 1);
+  assert.equal(result.state.player.block, 7);
+});
+
+test('Burn and Poison bypass Block and Shield and decay by one stack', () => {
+  const target = { hp: 20, maxHp: 20, block: 9, statuses: { shield: { stacks: 1 }, burn: { stacks: 2 }, poison: { stacks: 3 } } };
+  assert.equal(resolveDamageOverTime(target, 'burn'), 2);
+  assert.equal(target.hp, 18);
+  assert.equal(target.block, 9);
+  assert.equal(target.statuses.shield.stacks, 1);
+  assert.equal(target.statuses.burn.stacks, 1);
+  assert.equal(resolveDamageOverTime(target, 'poison'), 3);
+  assert.equal(target.hp, 15);
+  assert.equal(target.statuses.poison.stacks, 2);
+});
+
+test('Stun applied after the action gate does not cancel the current action', () => {
+  const state = makeBattle();
+  const applyStun = customCard('qa-apply-stun', [
+    { kind: 'apply_status', target: 'self', status: 'stun', stacks: 1 },
+  ]);
+  state.hand.push(applyStun.id);
+  const cards = [...cardDefinitionsV1, applyStun];
+  const applied = playCard(state, applyStun.id, cards);
+  assert.equal(applied.played, true);
+  assert.equal(applied.state.playerActionSkipped, false);
+  const stillPlayable = playCard(applied.state, 'fire-cinder-guard', cards);
+  assert.equal(stillPlayable.played, true);
+  const nextTurn = endPlayerTurn(stillPlayable.state, qaEnemyFixtures[0], cards);
+  assert.equal(nextTurn.playerActionSkipped, true);
+});
+
+test('draw effects obey the ten-card hand limit', () => {
+  const state = makeBattle();
+  const drawCard = customCard('qa-draw-ten', [{ kind: 'draw', target: 'self', amount: 10 }]);
+  state.hand.push(drawCard.id);
+  const cards = [...cardDefinitionsV1, drawCard];
+  const result = playCard(state, drawCard.id, cards);
+  assert.equal(result.state.hand.length, 10);
+  assert.equal(result.state.discardPile.includes(drawCard.id), true);
+});
+
+test('empty draw and discard piles produce no fatigue damage or invented draw', () => {
+  const state = makeBattle();
+  const drawCard = customCard('qa-draw-empty', [{ kind: 'draw', target: 'self', amount: 3 }]);
+  state.hand.push(drawCard.id);
+  state.drawPile = [];
+  state.discardPile = [];
+  const result = playCard(state, drawCard.id, [...cardDefinitionsV1, drawCard]);
+  assert.equal(result.state.hand.length, 5);
+  assert.equal(result.state.player.hp, 50);
+});
+
+test('Power entry effects resolve before registration and cannot self-trigger', () => {
+  const state = makeBattle();
+  const entryPower = customCard(
+    'qa-entry-power',
+    [{ kind: 'gain_block', target: 'self', amount: 1 }],
+    'power',
+    [{ event: 'after_card_played', limit: { type: 'once_per_battle' }, effects: [{ kind: 'gain_block', target: 'self', amount: 5 }] }],
+  );
+  state.hand.push(entryPower.id);
+  const result = playCard(state, entryPower.id, [...cardDefinitionsV1, entryPower]);
+  assert.equal(result.state.player.block, 1);
+  assert.equal(result.state.activePowers.length, 1);
+});
+
+test('an existing Power sees a newly played Power card event', () => {
+  const state = makeBattle();
+  const existing = power('qa-existing-power', 'after_card_played', [{ kind: 'gain_block', target: 'self', amount: 2 }]);
+  const newPower = customCard('qa-new-power', [{ kind: 'gain_block', target: 'self', amount: 1 }], 'power', []);
+  state.activePowers.push({ card: existing, activationOrder: 0, triggerUses: {} });
+  state.hand.push(newPower.id);
+  const result = playCard(state, newPower.id, [...cardDefinitionsV1, newPower]);
+  assert.equal(result.state.player.block, 3);
+  assert.equal(result.state.activePowers.some((item) => item.card.id === newPower.id), true);
+});
+
+test('HP cost bypasses Shield and Block and emits no damage event', () => {
+  const state = makeBattle();
+  const costCard = customCard('qa-hp-cost', [
+    { kind: 'lose_hp', target: 'self', amount: 2, minRemaining: 1 },
+    { kind: 'gain_block', target: 'self', amount: 10 },
+  ]);
+  const observer = power('qa-damage-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
+  state.hand.push(costCard.id);
+  state.player.block = 4;
+  state.player.statuses.shield = { stacks: 1 };
+  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
+  const result = playCard(state, costCard.id, [...cardDefinitionsV1, costCard]);
+  assert.equal(result.state.player.hp, 48);
+  assert.equal(result.state.player.statuses.shield.stacks, 1);
+  assert.equal(result.state.player.block, 14);
+});
+
+test('duplicate Power IDs cannot be activated twice', () => {
+  const state = makeBattle();
+  const powerCard = cardDefinitionsV1.find((card) => card.id === 'fire-inferno-heart');
+  assert.ok(powerCard);
+  state.activePowers.push({ card: powerCard, activationOrder: 0, triggerUses: {} });
+  state.hand.push(powerCard.id);
+  const result = playCard(state, powerCard.id, cardDefinitionsV1);
+  assert.equal(result.played, false);
+  assert.equal(result.state.energy.energy, 3);
+  assert.equal(result.state.hand.includes(powerCard.id), true);
+});
+
+test('status stack caps and timed-status expiry are enforced', () => {
+  const combatant = { hp: 20, maxHp: 20, block: 0, statuses: {} };
+  applyStatus(combatant, 'burn', 20);
+  applyStatus(combatant, 'freeze', 2);
+  applyStatus(combatant, 'stun', 2);
+  applyStatus(combatant, 'weak', 1, 1);
+  assert.equal(combatant.statuses.burn.stacks, 10);
+  assert.equal(combatant.statuses.freeze.stacks, 1);
+  assert.equal(combatant.statuses.stun.stacks, 1);
+  assert.equal(combatant.statuses.weak.durationTurns, 1);
+  decrementTimedStatuses(combatant);
+  assert.equal(combatant.statuses.weak, undefined);
+});
+
+test('enemy defeated by Burn opens after_enemy_defeated but not after_damage_dealt', () => {
+  const state = makeBattle();
+  state.enemy.hp = 1;
+  state.enemy.statuses.burn = { stacks: 1 };
+  const damageObserver = power('qa-damage-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 1 }]);
+  const defeatObserver = power('qa-defeat-observer', 'after_enemy_defeated', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
+  state.activePowers.push(
+    { card: damageObserver, activationOrder: 0, triggerUses: {} },
+    { card: defeatObserver, activationOrder: 1, triggerUses: {} },
+  );
+  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(result.result, 'victory');
+  assert.equal(result.player.block, 5);
+});
+
+test('player defeat takes priority when player Burn ticks while enemy is already at zero', () => {
+  const state = makeBattle();
+  state.player.hp = 1;
+  state.player.statuses.burn = { stacks: 1 };
+  state.enemy.hp = 0;
+  const defeatObserver = power('qa-defeat-observer', 'after_enemy_defeated', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
+  state.activePowers.push({ card: defeatObserver, activationOrder: 0, triggerUses: {} });
+  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(result.result, 'defeat');
+  assert.equal(result.player.block, 0);
+  assert.equal(result.enemyDefeatEventQueued, false);
+});
+
+test('multi-hit damage emits one event for each hit that removes enemy HP', () => {
+  const state = makeBattle();
+  state.hand.push('lightning-arc-bolt');
+  state.enemy.block = 2;
+  const observer = power('qa-hit-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 1 }], { type: 'max_per_turn', max: 20 });
+  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
+  const result = playCard(state, 'lightning-arc-bolt', cardDefinitionsV1);
+  assert.equal(result.state.enemy.hp, 36);
+  assert.equal(result.state.player.block, 2);
+});
+
+test('Silence is checked when a queued Power activation is processed', () => {
+  const state = makeBattle();
+  const silencer = power('qa-silencer', 'after_block_gained', [
+    { kind: 'apply_status', target: 'self', status: 'silence', stacks: 1 },
+    { kind: 'gain_block', target: 'self', amount: 1 },
+  ]);
+  const suppressed = power('qa-suppressed', 'after_block_gained', [
+    { kind: 'gain_block', target: 'self', amount: 5 },
+  ]);
+  state.activePowers.push(
+    { card: silencer, activationOrder: 0, triggerUses: {} },
+    { card: suppressed, activationOrder: 1, triggerUses: {} },
+  );
+  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
+  assert.equal(result.state.player.block, 8);
+  assert.equal(result.state.activePowers[1].triggerUses['turn:1:0'], undefined);
+});
+
+test('Power trigger limits are consumed before their nested events resolve', () => {
+  const state = makeBattle();
+  const loopGuard = power('qa-loop-guard', 'after_block_gained', [
+    { kind: 'gain_block', target: 'self', amount: 1 },
+  ]);
+  state.activePowers.push({ card: loopGuard, activationOrder: 0, triggerUses: {} });
+  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
+  assert.equal(result.state.player.block, 8);
+  assert.equal(result.state.activePowers[0].triggerUses['turn:1:0'], 1);
+});
+
+test('validator rejects empty enemy intents and malformed card targets', () => {
+  const emptyIntentEnemy = {
+    id: 'qa-invalid-enemy', name: 'Invalid', maxHp: 10,
+    intents: [{ id: 'empty', label: 'Empty', kind: 'other', effects: [] }],
+  };
+  assert.equal(validateEnemyDefinitions([emptyIntentEnemy]).valid, false);
+  const invalidCard = customCard('qa-invalid-card', [
+    { kind: 'gain_block', target: 'single_enemy', amount: 5 },
+  ]);
+  assert.equal(validateCardDefinitions([...cardDefinitionsV1, invalidCard]).valid, false);
+});
