@@ -1,22 +1,25 @@
-# Card Effect Data Contract v1 — Implementation Proposal
+# Card Effect Data Contract v1.1 — Implementation Proposal
 
-**Status:** Proposed interface contract; not yet implemented.  
-**Purpose:** Replace ambiguous numeric card stats and prose-parsed effects with explicit, typed game data.  
-**Compatibility:** Designed around the current `CardDefinition` and the combat rules in `docs/combat-rules-v1.md`.
+**Status:** Proposed typed contract for the first deterministic battle prototype; not implemented.  
+**Depends on:** `docs/combat-rules-v1.md`.  
+**Implementation owner:** Antigravity, after Product Owner approval.  
+**Purpose:** Replace ambiguous numeric card stats and prose-parsed effects with explicit, validated game data.
 
 ## 1. Design principles
 
-- The game engine executes structured effect data, never `effectText`.
-- `effectText` is player-facing copy only.
-- Every effect declares its target and numeric values explicitly.
+- The engine executes structured effect data, never `effectText`.
+- `effectText` and `loreText` are presentation copy only.
+- Each effect declares its target and all values that affect resolution.
 - Effects resolve in array order.
-- Persistent Power triggers are separate from one-time play effects.
-- Every repeating trigger has a clear limit and deterministic timing.
-- Unknown effect types must fail validation rather than silently do nothing.
+- Power entry effects and persistent triggers are separate.
+- Every trigger has a bounded activation limit.
+- Every Energy gain uses the shared `grantEnergy` function defined in the Combat Rules.
+- Unknown effect types, status IDs, targets, and trigger events fail validation; they never silently do nothing.
+- The first Battle Engine may use a small tested subset of the 42-card roster. Do not expand the schema to support every proposed card before the core battle loop is stable.
 
-## 2. Proposed TypeScript shape
+## 2. Core types
 
-The following is a design target, not code to paste without checking the current implementation:
+The following is a design target, not code to paste without checking the current implementation.
 
 ~~~ts
 export type EffectTarget =
@@ -37,14 +40,24 @@ export type StatusId =
   | 'silence'
   | 'strength';
 
+export type DamageType = 'attack' | 'spell' | 'true';
+
 export type CardEffect =
   | {
       kind: 'damage';
       target: EffectTarget;
       amount: number;
-      damageType: 'attack' | 'spell' | 'true';
-      hits?: number;
-      scalesWithStrength?: boolean;
+      damageType: DamageType;
+      hits: number;
+      scalesWithStrength: boolean;
+      affectedByWeak: boolean;
+      affectedByVulnerable: boolean;
+    }
+  | {
+      kind: 'lose_hp';
+      target: 'self';
+      amount: number;
+      minRemaining: number;
     }
   | {
       kind: 'gain_block';
@@ -71,6 +84,7 @@ export type CardEffect =
       target: EffectTarget;
       status: StatusId;
       stacks: number;
+      durationTurns?: number;
     }
   | {
       kind: 'cleanse';
@@ -83,20 +97,24 @@ export type CardEffect =
       powerId: string;
     };
 
+export type PowerEvent =
+  | 'player_turn_start'
+  | 'player_turn_end'
+  | 'enemy_turn_start'
+  | 'enemy_turn_end'
+  | 'after_card_played'
+  | 'after_block_gained'
+  | 'after_damage_dealt'
+  | 'after_enemy_defeated';
+
+export type TriggerLimit =
+  | { type: 'once_per_turn' }
+  | { type: 'once_per_battle' }
+  | { type: 'max_per_turn'; max: number };
+
 export interface PowerTrigger {
-  event:
-    | 'player_turn_start'
-    | 'player_turn_end'
-    | 'enemy_turn_start'
-    | 'enemy_turn_end'
-    | 'after_card_played'
-    | 'after_block_gained'
-    | 'after_enemy_defeated'
-    | 'after_damage_dealt';
-  limit: {
-    type: 'once_per_turn' | 'once_per_battle' | 'per_event';
-    max?: number;
-  };
+  event: PowerEvent;
+  limit: TriggerLimit;
   effects: CardEffect[];
 }
 
@@ -107,13 +125,36 @@ export interface CardDefinitionV1 {
   rarity: RarityType;
   cardType: CardType;
   energyCost: number;
-  target: EffectTarget;
   effects: CardEffect[];
   powerTriggers?: PowerTrigger[];
   effectText: string;
   loreText: string;
 }
+
+export interface EnemyIntentV1 {
+  id: string;
+  label: string;
+  kind: 'attack' | 'other';
+  effects: CardEffect[];
+}
+
+export interface EnemyDefinitionV1 {
+  id: string;
+  name: string;
+  maxHp: number;
+  intents: EnemyIntentV1[];
+}
 ~~~
+
+### Damage defaults and validation
+
+Damage modifiers are explicit booleans rather than inferred from card prose:
+- `attack` damage normally sets `scalesWithStrength`, `affectedByWeak`, and `affectedByVulnerable` to `true`.
+- `spell` damage sets all three to `false` in v1.
+- `true` damage sets all three to `false` and bypasses Shield and Block.
+- A card may deliberately choose a different combination only if its design is documented and tested. True damage must never enable these modifiers.
+
+The `hits` field is required and must be an integer from 1 to 5. A single-hit effect uses `hits: 1`.
 
 ## 3. Example card payloads
 
@@ -127,10 +168,23 @@ export interface CardDefinitionV1 {
   rarity: 'common',
   cardType: 'attack',
   energyCost: 1,
-  target: 'single_enemy',
   effects: [
-    { kind: 'damage', target: 'single_enemy', amount: 7, damageType: 'attack', scalesWithStrength: true },
-    { kind: 'apply_status', target: 'single_enemy', status: 'burn', stacks: 2 }
+    {
+      kind: 'damage',
+      target: 'single_enemy',
+      amount: 7,
+      damageType: 'attack',
+      hits: 1,
+      scalesWithStrength: true,
+      affectedByWeak: true,
+      affectedByVulnerable: true
+    },
+    {
+      kind: 'apply_status',
+      target: 'single_enemy',
+      status: 'burn',
+      stacks: 2
+    }
   ],
   effectText: 'Deal 7 damage. Apply 2 Burn.',
   loreText: 'Forged in the first spark of the Emberwood.'
@@ -147,7 +201,6 @@ export interface CardDefinitionV1 {
   rarity: 'common',
   cardType: 'skill',
   energyCost: 1,
-  target: 'self',
   effects: [
     { kind: 'gain_block', target: 'self', amount: 8 },
     { kind: 'draw', target: 'self', amount: 1 }
@@ -167,13 +220,12 @@ export interface CardDefinitionV1 {
   rarity: 'rare',
   cardType: 'spell',
   energyCost: 0,
-  target: 'self',
   effects: [
-    { kind: 'damage', target: 'self', amount: 3, damageType: 'true' },
+    { kind: 'lose_hp', target: 'self', amount: 3, minRemaining: 1 },
     { kind: 'gain_energy', target: 'self', amount: 2 },
     { kind: 'draw', target: 'self', amount: 2 }
   ],
-  effectText: 'Lose 3 HP. Gain 2 Energy and draw 2 cards.',
+  effectText: 'Lose 3 HP. Gain up to 2 Energy and draw 2 cards.',
   loreText: 'The abyss always pays in full, if you pay first.'
 }
 ~~~
@@ -188,14 +240,18 @@ export interface CardDefinitionV1 {
   rarity: 'epic',
   cardType: 'power',
   energyCost: 2,
-  target: 'self',
   effects: [],
   powerTriggers: [
     {
       event: 'after_card_played',
       limit: { type: 'once_per_turn' },
       effects: [
-        { kind: 'apply_status', target: 'single_enemy', status: 'burn', stacks: 1 }
+        {
+          kind: 'apply_status',
+          target: 'single_enemy',
+          status: 'burn',
+          stacks: 1
+        }
       ]
     }
   ],
@@ -204,44 +260,121 @@ export interface CardDefinitionV1 {
 }
 ~~~
 
+### Enemy intent — Ashfang's Claw
+
+~~~ts
+{
+  id: 'ashfang',
+  name: 'Ashfang',
+  maxHp: 45,
+  intents: [
+    {
+      id: 'claw',
+      label: 'Claw — 7 damage',
+      kind: 'attack',
+      effects: [
+        {
+          kind: 'damage',
+          target: 'single_enemy',
+          amount: 7,
+          damageType: 'attack',
+          hits: 1,
+          scalesWithStrength: true,
+          affectedByWeak: true,
+          affectedByVulnerable: true
+        }
+      ]
+    },
+    {
+      id: 'ember-breath',
+      label: 'Ember Breath — apply 2 Burn',
+      kind: 'other',
+      effects: [
+        {
+          kind: 'apply_status',
+          target: 'single_enemy',
+          status: 'burn',
+          stacks: 2
+        }
+      ]
+    }
+  ]
+}
+~~~
+
 ## 4. Validation requirements
 
-Reject a card definition when:
-- `id` is empty or duplicated.
-- `energyCost` is not an integer from 0 to 10.
-- An effect amount, hit count, stack count, or cleanse count is negative, zero where zero is invalid, non-finite, or above a documented safety maximum.
-- The target is incompatible with the effect kind (for example, `gain_block` targeting an enemy in v1).
-- A damage effect has no damage type.
-- A Power has no trigger and no meaningful entry effect.
+Reject a card or enemy definition when:
+- An ID is empty or duplicated.
+- A card Energy cost is not an integer from 0 to 10.
+- An effect amount, hit count, stack count, duration, cleanse count, or trigger maximum is not an allowed positive integer or exceeds its documented safety cap.
+- A target is incompatible with the effect kind (for example, `gain_block` targeting an enemy in v1).
+- A damage effect omits any required modifier boolean or has an invalid damage type.
+- A true-damage effect enables Strength, Weak, or Vulnerable modifiers.
+- A `lose_hp` effect has `minRemaining` below 1 or above the combatant's configured Max HP.
+- A Power has neither a meaningful entry effect nor at least one valid trigger.
 - A non-Power defines passive triggers.
-- A trigger has no event, no limit, or no effects.
-- An effect references an unknown status or power ID.
-- The card's visible effectText contradicts the structured effects (review/test requirement; do not attempt to parse prose to validate semantics).
+- A trigger has no supported event, valid limit, or effects.
+- A `max_per_turn` trigger has no positive integer `max`.
+- An effect references an unknown status or Power ID.
+- An enemy has no intents, an intent has no effects, or an intent kind is missing.
+- A card's visible `effectText` contradicts its structured effects. This is a review/test requirement; do not parse prose to validate semantics.
 
 Suggested safety caps for the first prototype:
-- Damage, Block, healing, draw, and energy values: 0–30 per effect.
-- Status stacks: 0–10 per application.
+- Damage, Block, healing, draw, and Energy request: 1–30 per effect.
+- HP loss: 1–30 per effect.
+- Status stacks: 1–10 per application, subject to each status's lower runtime cap.
+- Timed duration: 1–5 affected turns.
 - Multi-hit count: 1–5.
-- Effects per card: at most 8.
+- Effects per card or enemy intent: at most 8.
 - Power triggers per card: at most 4.
-- Effects per trigger resolution chain: at most 20 events (see combat rules).
+- Effects per trigger: at most 8.
+- Trigger-effect resolutions from one root action/event: at most 20, per Combat Rules §7.
 
-These are guardrails against accidental runaway values, not a final balance target.
+These are safety limits, not balance targets. The shared Energy function may grant less than the requested amount when the +4 turn cap is nearly reached; the card's other valid effects still resolve.
 
-## 5. Migration plan
+## 5. Resolution rules
 
-1. Add the new types and a validator without deleting legacy fields.
-2. Convert the mock cards to explicit `effects` and `powerTriggers`.
-3. Update the Collection UI to display the right presentation values from effect data or a dedicated display summary.
-4. Implement the battle engine against typed effects.
-5. Add tests for every effect kind and invalid payload.
-6. Remove legacy `hp`, `attack`, `def`, and `block` fields only after no UI or saved data depends on them.
+- Effects resolve in array order. If the actor is defeated by an effect, stop the remaining effects except the bounded on-defeat trigger window.
+- `lose_hp` is a cost, not damage: it bypasses Shield and Block, cannot reduce HP below `minRemaining`, and does not emit damage events. If the cost cannot be paid while respecting `minRemaining`, the card cannot be played.
+- `gain_energy` always calls the shared `grantEnergy` function. No card, Power, enemy effect, or Wellspring code may write player Energy directly.
+- `apply_status` uses the Combat Rules glossary defaults unless `durationTurns` is explicitly supplied and valid for that status.
+- Draw effects obey the hand limit. Excess cards are discarded immediately.
+- A Power's one-time entry effects resolve before its passive triggers are registered.
+- Enemy intent effects resolve using the same effect executor as card effects, with targets interpreted relative to the enemy actor.
+- An intent cancelled by Freeze or skipped by Stun is consumed; the enemy advances to the next listed intent.
 
-Do not perform a big-bang schema replacement in the same task as building the battle screen. Keep the migration reviewable and reversible.
+## 6. Migration plan
 
-## 6. Open decisions
+1. Add the new types and runtime validator without deleting legacy fields.
+2. Keep `hp`, `attack`, `def`, and optional `block` as display-only compatibility fields during migration; do not use them in combat calculations.
+3. Convert a small starter/test deck to explicit `effects` and `powerTriggers`. Validate the starter deck costs are all 3 or less.
+4. Add enemy definitions and deterministic intent fixtures.
+5. Update the Collection UI to display presentation values from effect data or a dedicated display summary.
+6. Implement the battle engine against typed effects and the shared Energy helper.
+7. Add tests for every supported effect kind, every supported trigger event, invalid payloads, and enemy intent handling.
+8. Convert the remaining roster cards in small batches. Defer unsupported effects rather than faking them with legacy stats.
+9. Remove legacy fields only after no UI or saved data depends on them.
 
-- True damage bypasses both Block and Shield, as defined in the approved combat-direction draft.
-- Whether a Power's entry effects resolve before its trigger is registered (proposed yes).
-- Whether draw effects can exceed the hand limit (proposed no; overflow is discarded immediately).
-- Whether future summon/unit cards require a separate `unit` type and board model (proposed yes, separate milestone).
+Do not perform a big-bang schema replacement in the same task as building the battle screen. Keep migration reviewable and reversible.
+
+## 7. Explicitly deferred card mechanics
+
+The current 42-card roster contains several concepts not represented by this minimum contract, including:
+- Retaining a portion of Block into the next turn.
+- Damage based on current Block or another changing combatant stat.
+- Player choice between alternative effects.
+- Reactive damage when Block is gained.
+- Preventing a lethal hit.
+- Conditional effects based on HP, status, or prior actions.
+- Multi-target chaining beyond the current single-enemy prototype.
+
+These effects need deliberate schema additions and tests before their cards are implemented. They are not reasons to delay the first deterministic battle loop.
+
+## 8. Open implementation checks
+
+- Confirm the actual runtime validator enforces all limits above.
+- Confirm the selected Starter Deck has 30 cards and every card costs 3 or less.
+- Confirm the first playable enemy has a valid deterministic intent sequence.
+- Confirm every Energy gain source routes through one function.
+- Confirm the 30-cards-per-turn hard limit is enforced by the engine, not only by UI.
