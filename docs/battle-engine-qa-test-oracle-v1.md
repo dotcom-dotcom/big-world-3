@@ -250,9 +250,9 @@ These are mandatory unit-level assertions for the shared damage helper:
 | D-003 | Base 10, Strength 2, Weak 1, Vulnerable 0 | 9 |
 | D-004 | Base 10, Strength 2, Weak 0, Vulnerable 1 | 15 |
 | D-005 | Base 10, Strength 2, Weak 1, Vulnerable 1 | 11 |
-| D-006 | Base 10, Strength 2, Weak 2, Vulnerable 2 | 12 |
+| D-006 | Base 10, Strength 2, Weak 2, Vulnerable 2 | 9 |
 | D-007 | Base 10, Strength 10, Weak 2, Vulnerable 0 | 10 |
-| D-008 | Base 10, Strength 0, Weak 0, Vulnerable 2 | 20 |
+| D-008 | Base 10, Strength 0, Weak 0, Vulnerable 2 | 15 |
 
 Calculation order: add configured Strength; floor after Weak reduction; floor after Vulnerable increase. Spell damage is unchanged by Strength/Weak/Vulnerable. True damage is unchanged by those modifiers and bypasses Shield/Block.
 
