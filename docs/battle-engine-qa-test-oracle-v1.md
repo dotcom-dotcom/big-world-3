@@ -143,9 +143,9 @@ Notation: P = player; E = enemy; HP = current HP; B = Block; Sh = Shield; En = E
 **Assert:** E HP=0; eligible on-defeat trigger resolves within the 20-effect cap; battle result becomes victory; no later card effects, enemy intent, or ordinary queued action executes.
 
 ### QA-024 — Trigger limit enforcement
-**Given:** Power trigger is `once_per_turn`; it has already resolved this turn.
-**When:** Emit the same event again during the same turn.
-**Assert:** Trigger does not resolve a second time. At the next declared reset boundary it becomes eligible again. A `once_per_battle` trigger never resets during the battle.
+**Given:** Power trigger is `once_per_turn`; it has already resolved during the current player turn.
+**When:** Emit the same event again during the same player turn, then begin the next player turn.
+**Assert:** Trigger does not resolve a second time during the current turn. All player Power `once_per_turn` and `max_per_turn` counters reset at the next player turn start, before Regeneration and `player_turn_start`; the trigger is eligible from that turn's start event onward. Enemy turn boundaries do not reset these counters. A `once_per_battle` trigger never resets during the battle.
 
 ### QA-025 — Duplicate Power ID
 **Given:** Power ID `power-test-a` is already active; another copy is in hand.
@@ -237,7 +237,7 @@ Notation: P = player; E = enemy; HP = current HP; B = Block; Sh = Shield; En = E
 ### QA-042 — Trigger limit consumed before effects
 **Given:** Power A trigger is once-per-turn and its first effect emits the same event it listens to.
 **When:** Trigger activates.
-**Assert:** Its once-per-turn limit is consumed before its first effect runs. The nested event cannot activate the same trigger again this turn. The next eligible turn reset makes it eligible again.
+**Assert:** Its once-per-turn limit is consumed before its first effect runs. The nested event cannot activate the same trigger again during this player turn. The counter resets only at the next player turn start, before the `player_turn_start` event.
 
 ## 5. Numeric damage modifier spot checks
 
