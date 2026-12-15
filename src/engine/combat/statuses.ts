@@ -79,7 +79,7 @@ export function decrementTimedStatuses(combatant: CombatantState): void {
 
 export function cleanseStatuses(combatant: CombatantState, count: number): StatusId[] {
   if (!Number.isInteger(count) || count <= 0) throw new Error('Cleanse count must be positive.');
-  const removable: StatusId[] = ['burn', 'poison', 'weak', 'vulnerable', 'silence'];
+  const removable: StatusId[] = ['burn', 'poison', 'freeze', 'stun', 'weak', 'vulnerable', 'silence'];
   const removed: StatusId[] = [];
   for (const status of removable) {
     if (removed.length >= count) break;
