@@ -65,8 +65,10 @@ Every card should define, as applicable:
 
 ### Battle baseline
 - Turn-based combat.
-- Start with 3 energy; gain 1 energy at the start of each turn, up to 10.
-- Draw 5 cards initially and 1 card per turn.
+- Refill to exactly 3 Energy at the start of every player turn; bonus Energy is capped at +4 per turn (maximum 7 Energy available to spend).
+- All bonus Energy sources use one shared grant function; spending Energy never reopens the +4 cap.
+- Draw 5 cards initially and 1 card at the start of each later player turn; maximum hand size 10.
+- A hard limit of 30 cards played per player turn prevents infinite 0-cost loops.
 - Status vocabulary to standardize: Burn, Poison, Freeze, Stun, Shield, Regeneration, Weak, Vulnerable, Silence, Strength.
 - AI difficulties: Easy, Normal, Hard, Expert.
 - Standard constructed deck target: 30 cards. Duplicate limits must be documented by rarity before deck validation is implemented.
@@ -97,6 +99,7 @@ Important gaps:
 | **User / Product Owner** | Final decisions on scope, priorities, feel, and acceptance | Approves milestone completion; protects project scope and backups. |
 | **ChatGPT — Game Director & QA** | Game rules, 42-card roster, ability text, balance pass, task briefs, test plans, review | Prepare decisions and precise implementation briefs before coding tasks are handed off. |
 | **Gemini — Art Director / Independent Reviewer** | Critique visual consistency, rarity hierarchy, readability, and art direction | Review screenshots or samples; provide actionable findings, not broad redesign requests. |
+| **Claude — Independent Systems Reviewer** | Review rules consistency, architecture risks, edge cases, and implementation readiness | Design/review only unless the Product Owner explicitly assigns code work. |
 | **Antigravity — Lead Implementer** | Modify the checked-out project, implement approved tasks, run checks, report changed files | One scoped task at a time. Preserve existing behavior; do not silently expand scope. |
 
 ### Collaboration rules
@@ -125,7 +128,9 @@ Important gaps:
 - [x] Draft distinct elemental identities (see docs/card-roster-v1.md); matchup numbers remain untested.
 - [x] Draft combat keywords, turn timing, damage, and status rules (see docs/combat-rules-v1.md).
 - [ ] Run a first-pass numeric balance review after the combat schema is agreed.
-- [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).\n- [x] Product Owner approved action-card combat direction A on 2026-12-15.\n- [ ] Finalize detailed mechanics and typed schema, then migrate card data; do not parse effectText as game logic.
+- [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).
+- [x] Product Owner approved action-card combat direction A on 2026-12-15.
+- [ ] Finalize detailed mechanics and typed schema, then migrate card data; do not parse effectText as game logic.
 
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
@@ -175,7 +180,9 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-14:** Confirmed the project identity as *Legends of the Eternal Deck*.
 - **2026-12-14:** Chosen art direction: Fantasy Adventure Cartoon × Dark Fantasy; painterly, expressive, coherent, controlled effects.
 - **2026-12-14:** Set the first card-set planning target to 42 cards, six per element; rarity counts remain provisional.
-- **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.\n- **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
+- **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
+- **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
+- **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
 
 
 ## Design documents
