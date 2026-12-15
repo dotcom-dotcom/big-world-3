@@ -32,17 +32,6 @@ const MAX_POWER_RESOLUTIONS_PER_ROOT = 20;
 type Actor = 'player' | 'enemy';
 type EventSource = 'player' | 'enemy' | 'system';
 
-function cloneCombatant(combatant: CombatantState): CombatantState {
-  return {
-    hp: combatant.hp,
-    maxHp: combatant.maxHp,
-    block: combatant.block,
-    statuses: Object.fromEntries(
-      Object.entries(combatant.statuses).map(([key, value]) => [key, value ? { ...value } : undefined]),
-    ) as StatusMap,
-  };
-}
-
 function nextRandom(seed: number): { seed: number; value: number } {
   let next = seed | 0;
   next ^= next << 13;
@@ -76,7 +65,7 @@ function isSilenced(state: BattleState): boolean {
   return (state.player.statuses.silence?.stacks ?? 0) > 0;
 }
 
-function triggerLimitKey(power: ActivePower, triggerIndex: number, turn: number, limitType: string): string {
+function triggerLimitKey(triggerIndex: number, turn: number, limitType: string): string {
   return limitType === 'once_per_battle'
     ? `battle:${triggerIndex}`
     : `turn:${turn}:${triggerIndex}`;
@@ -127,7 +116,7 @@ function executeEffectCore(
 
   switch (effect.kind) {
     case 'damage': {
-      const target = effect.target === 'self' ? self : opponent;
+      const target = opponent;
       for (let hit = 0; hit < effect.hits; hit += 1) {
         if (target.hp <= 0 || state.player.hp <= 0) break;
         const result = resolveDirectHit(target, {
@@ -191,7 +180,6 @@ function executeEffectCore(
 
 function drawCards(state: BattleState, amount: number): void {
   for (let index = 0; index < amount; index += 1) {
-    if (state.hand.length >= MAX_HAND_SIZE) break;
     if (state.drawPile.length === 0 && state.discardPile.length > 0) {
       const shuffled = seededShuffle(state.discardPile, state.randomSeed);
       state.randomSeed = shuffled.seed;
@@ -219,9 +207,12 @@ function activatePower(state: BattleState, card: CardDefinitionV1): void {
 
 function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
   let resolutions = 0;
+  let inDefeatWindow = false;
   while (state.eventQueue.length > 0 && !state.result) {
     const queued = state.eventQueue.shift();
     if (!queued) break;
+    if (inDefeatWindow && queued.event !== 'after_enemy_defeated') continue;
+    if (queued.event === 'after_enemy_defeated') inDefeatWindow = true;
     if (!eventEligible(queued.event, queued.source)) continue;
     const powers = [...state.activePowers].sort((a, b) => a.activationOrder - b.activationOrder);
 
@@ -231,7 +222,7 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
       for (let triggerIndex = 0; triggerIndex < triggers.length; triggerIndex += 1) {
         const trigger = triggers[triggerIndex];
         if (trigger.event !== queued.event) continue;
-        const limitKey = triggerLimitKey(power, triggerIndex, state.turn, trigger.limit.type);
+        const limitKey = triggerLimitKey(triggerIndex, state.turn, trigger.limit.type);
         const used = power.triggerUses[limitKey] ?? 0;
         const max = trigger.limit.type === 'once_per_battle'
           ? 1
@@ -256,6 +247,10 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
         if (state.result || state.eventQueue.length === 0 && state.player.hp <= 0) break;
       }
       if (state.result) break;
+    }
+    if (inDefeatWindow) {
+      state.eventQueue = [];
+      break;
     }
   }
 
@@ -289,7 +284,7 @@ function resolveEndOfTurnStatuses(
   checkTerminal(state);
   if (state.result) return;
   drainPowerQueue(state, cards);
-  decrementTimedStatuses(combatant);
+  if (!state.result) decrementTimedStatuses(combatant);
 }
 
 function beginPlayerTurn(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
@@ -303,9 +298,10 @@ function beginPlayerTurn(state: BattleState, cards: ReadonlyMap<string, CardDefi
   drainPowerQueue(state, cards);
 
   state.playerActionSkipped = (state.player.statuses.stun?.stacks ?? 0) > 0;
-  if (state.playerActionSkipped) return;
-  if (!state.firstPlayerTurn) drawCards(state, 1);
+  const wasFirstPlayerTurn = state.firstPlayerTurn;
   state.firstPlayerTurn = false;
+  if (state.playerActionSkipped) return;
+  if (!wasFirstPlayerTurn) drawCards(state, 1);
 }
 
 export function createBattle(setup: BattleSetup): BattleState {
@@ -326,9 +322,8 @@ export function createBattle(setup: BattleSetup): BattleState {
   }
 
   const seed = setup.randomSeed ?? 0x1234abcd;
-  const shuffled = setup.shuffle
-    ? setup.shuffle([...setup.deck])
-    : seededShuffle([...setup.deck], seed).items;
+  const seeded = seededShuffle([...setup.deck], seed);
+  const shuffled = setup.shuffle ? setup.shuffle([...setup.deck]) : seeded.items;
   const openingHandSize = setup.openingHand ?? OPENING_HAND_SIZE;
   if (!Number.isInteger(openingHandSize) || openingHandSize < 0 || openingHandSize > MAX_HAND_SIZE) {
     throw new Error('Opening hand size must be an integer from 0 to 10.');
@@ -355,7 +350,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     enemyIntentIndex: 0,
     eventQueue: [],
     debugWarnings: [],
-    randomSeed: seed,
+    randomSeed: seeded.seed,
   };
 }
 
@@ -399,7 +394,6 @@ export function playCard(
   }
 
   const map = getCardMap(cards);
-  const preExistingPowerIds = new Set(next.activePowers.map((power) => power.card.id));
   for (const effect of card.effects) {
     resolveEffect(next, effect, 'player', map);
     if (next.result || next.enemy.hp <= 0) break;
@@ -414,9 +408,7 @@ export function playCard(
     drainPowerQueue(next, map);
   }
 
-  // Keep this explicit snapshot to document that a new Power never sees its own play event.
-  void preExistingPowerIds;
-  if (card.cardType !== 'power' && !next.result) next.discardPile.push(cardId);
+  if (card.cardType !== 'power') next.discardPile.push(cardId);
   return { state: next, played: true, cancelledByFreeze: false };
 }
 
