@@ -253,7 +253,6 @@ function resolveEndOfTurnStatuses(
   checkTerminal(state);
   if (state.result) return;
   drainPowerQueue(state, cards);
-  if (!state.result) decrementTimedStatuses(combatant);
 }
 
 function beginPlayerTurn(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
@@ -404,6 +403,7 @@ export function endPlayerTurn(
   emit(next, 'player_turn_end', 'player');
   drainPowerQueue(next, map);
   if (next.result) return next;
+  decrementTimedStatuses(next.player);
   if (next.playerActionSkipped) removeStatus(next.player, 'stun', 1);
 
   next.phase = 'enemy_action';
@@ -443,6 +443,7 @@ function resolveEnemyTurn(
   emit(state, 'enemy_turn_end', 'enemy');
   drainPowerQueue(state, cards);
   if (state.result) return;
+  decrementTimedStatuses(state.enemy);
   if (stunned) removeStatus(state.enemy, 'stun', 1);
 
   state.turn += 1;
