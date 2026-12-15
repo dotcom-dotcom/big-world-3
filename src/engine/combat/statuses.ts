@@ -28,8 +28,12 @@ export function applyStatus(
   const previous = combatant.statuses[status];
   const nextStacks = Math.min(STATUS_STACK_CAPS[status], (previous?.stacks ?? 0) + stacks);
   const next: StatusState = { stacks: nextStacks };
-  if (TIMED_STATUSES.has(status)) {
-    next.durationTurns = durationTurns ?? Math.max(previous?.durationTurns ?? 0, 2);
+  if (status === 'weak' || status === 'vulnerable') {
+    next.durationTurns = durationTurns ?? 2;
+  } else if (status === 'silence') {
+    next.durationTurns = durationTurns ?? 1;
+  } else if (status === 'strength' && (durationTurns !== undefined || previous?.durationTurns !== undefined)) {
+    next.durationTurns = durationTurns ?? previous?.durationTurns;
   }
   combatant.statuses[status] = next;
   return nextStacks - (previous?.stacks ?? 0);
