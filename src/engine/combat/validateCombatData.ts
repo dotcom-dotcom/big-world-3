@@ -120,6 +120,9 @@ export function validateCardDefinitions(cards: readonly CardDefinitionV1[]): Val
     if (!card.name.trim()) issue(issues, path, 'Card name cannot be empty.');
     if (!Number.isInteger(card.energyCost) || card.energyCost < 0 || card.energyCost > 10) issue(issues, path, 'Energy cost must be an integer from 0 to 10.');
     validateEffects(card.effects, `${path}.effects`, issues, powerIds);
+    if (card.cardType === 'attack' && !card.effects.some((effect) => effect.kind === 'damage' && effect.damageType === 'attack')) {
+      issue(issues, path, 'Attack cards must contain at least one Attack damage effect.');
+    }
     const triggers = card.powerTriggers ?? [];
     if (card.cardType === 'power') {
       if (triggers.length > 4) issue(issues, path, 'A Power may define at most 4 triggers.');
