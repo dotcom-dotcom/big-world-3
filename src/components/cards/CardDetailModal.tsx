@@ -13,9 +13,7 @@ export function CardDetailModal({ item, onClose }: CardDetailModalProps): ReactE
   useEffect(() => {
     if (!item) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
+      if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -35,32 +33,30 @@ export function CardDetailModal({ item, onClose }: CardDetailModalProps): ReactE
       onClick={onClose}
     >
       <div
-        className="card-frame card-frame--modal modal-card"
+        className="card-frame card-frame--modal card-frame--action"
         data-element={card.element}
         data-rarity={card.rarity}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
-        <div className="card-inner-bezel" style={{ gap: '0.85rem' }}>
-          <div className="card-top-bar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <span className="energy-crystal">{card.energyCost}</span>
-              <div>
-                <h2 id="card-detail-title" className="card-name" style={{ fontSize: '1.25rem' }}>
-                  {card.name}
-                </h2>
-                <div className="card-meta-line" style={{ gap: '0.5rem', justifyContent: 'flex-start' }}>
-                  <span className="card-element-pill" data-element={card.element}>
-                    <ElementIcon element={card.element} size={13} />
-                    <span>{card.element}</span>
-                  </span>
-                  <span className="card-type-tag">{card.cardType}</span>
-                  <span className={`rarity-${card.rarity}`} style={{ fontWeight: 800 }}>
-                    {RARITY_LABELS[card.rarity]}
-                  </span>
-                </div>
+        <div className="card-inner-bezel card-detail-inner">
+          <div className="card-detail-heading">
+            <span className="energy-crystal" title={`Energy Cost: ${card.energyCost}`}>
+              {card.energyCost}
+            </span>
+            <div className="card-detail-title-group">
+              <h2 id="card-detail-title" className="card-name">{card.name}</h2>
+              <div className="card-meta-line">
+                <span className="card-element-pill" data-element={card.element}>
+                  <ElementIcon element={card.element} size={13} />
+                  <span>{card.element}</span>
+                </span>
+                <span className="card-type-tag">{card.cardType}</span>
+                <span className={`card-rarity-label rarity-${card.rarity}`}>
+                  <span className="card-rarity-dot" aria-hidden="true" />
+                  {RARITY_LABELS[card.rarity]}
+                </span>
               </div>
             </div>
-
             <button type="button" className="fantasy-btn fantasy-btn--ghost" onClick={onClose}>
               Close
             </button>
@@ -68,37 +64,21 @@ export function CardDetailModal({ item, onClose }: CardDetailModalProps): ReactE
 
           <div className="card-art-box card-art-box--modal">
             <CardArtwork cardId={card.id} cardName={card.name} />
-            <span className={`card-rarity-gem rarity-${card.rarity}`}>
-              {RARITY_LABELS[card.rarity]}
-            </span>
           </div>
 
-          <div className="card-stats-grid" aria-label="Card combat stats">
-            <span className="stat-badge stat-badge--hp">
-              <span className="stat-label">HP</span>
-              <strong>{card.hp > 0 ? `+${card.hp}` : card.hp}</strong>
-            </span>
-            <span className="stat-badge stat-badge--atk">
-              <span className="stat-label">ATK</span>
-              <strong>{card.attack}</strong>
-            </span>
-            <span className="stat-badge stat-badge--def">
-              <span className="stat-label">DEF</span>
-              <strong>{card.def}</strong>
-            </span>
-          </div>
-
-          <div className="card-effect-box" style={{ fontSize: '0.95rem', padding: '0.8rem' }}>
+          <section className="card-detail-section" aria-labelledby="card-effect-heading">
+            <h3 id="card-effect-heading">Card Effect</h3>
             <p className="card-skill-text">{card.effectText}</p>
-          </div>
+          </section>
 
-          <p style={{ margin: 0, fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
-            &ldquo;{card.loreText}&rdquo;
-          </p>
+          <blockquote className="card-lore-quote">
+            “{card.loreText}”
+          </blockquote>
 
-          <div className="card-stats-footer" style={{ justifyContent: 'space-between', paddingTop: '0.15rem' }}>
+          <div className="card-stats-footer card-detail-footer">
             <span className="stat-chip">Owned: ×{quantity}</span>
-            <span className="stat-chip">Deck Copy Limit: {copyLimit}</span>
+            <span className="stat-chip">Copy limit: {copyLimit}</span>
+            <span className="stat-chip">{card.id}</span>
           </div>
         </div>
       </div>

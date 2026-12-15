@@ -15,31 +15,26 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
   return (
     <button
       type="button"
-      className="card-frame"
+      className="card-frame card-frame--action"
       data-element={card.element}
       data-rarity={card.rarity}
       onClick={() => onInspect(item)}
-      aria-label={`${card.name}, ${card.element} ${card.rarity} ${card.cardType}, cost ${card.energyCost}, HP ${card.hp}, ATK ${card.attack}, DEF ${card.def}`}
+      aria-label={`${card.name}, ${card.element} ${card.rarity} ${card.cardType}, cost ${card.energyCost}. ${card.effectText}`}
     >
       <div className="card-inner-bezel">
         <div className="card-top-bar">
           <span className="energy-crystal" title={`Energy Cost: ${card.energyCost}`}>
             {card.energyCost}
           </span>
-
           <span className="card-element-pill" data-element={card.element}>
             <ElementIcon element={card.element} size={13} />
             <span>{card.element}</span>
           </span>
-
-          <span className="card-quantity-pill">×{quantity}</span>
+          <span className="card-quantity-pill" title="Owned copies">×{quantity}</span>
         </div>
 
         <div className="card-art-box">
           <CardArtwork cardId={card.id} cardName={card.name} />
-          <span className={`card-rarity-gem rarity-${card.rarity}`}>
-            {RARITY_LABELS[card.rarity]}
-          </span>
         </div>
 
         <div className="card-title-row">
@@ -48,22 +43,16 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
         </div>
 
         <div className="card-effect-box">
+          <span className="card-skill-label">Card Effect</span>
           <p className="card-skill-text">{card.effectText}</p>
         </div>
 
-        <div className="card-stats-grid" aria-label="Card combat stats">
-          <span className="stat-badge stat-badge--hp">
-            <span className="stat-label">HP</span>
-            <strong>{card.hp > 0 ? `+${card.hp}` : card.hp}</strong>
+        <div className="card-bottom-row">
+          <span className={`card-rarity-label rarity-${card.rarity}`}>
+            <span className="card-rarity-dot" aria-hidden="true" />
+            {RARITY_LABELS[card.rarity]}
           </span>
-          <span className="stat-badge stat-badge--atk">
-            <span className="stat-label">ATK</span>
-            <strong>{card.attack}</strong>
-          </span>
-          <span className="stat-badge stat-badge--def">
-            <span className="stat-label">DEF</span>
-            <strong>{card.def}</strong>
-          </span>
+          <span className="card-inspect-hint">Inspect card ↗</span>
         </div>
       </div>
     </button>
