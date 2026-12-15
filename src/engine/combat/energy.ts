@@ -9,8 +9,8 @@ export function createTurnEnergy(): TurnEnergy {
 }
 
 export function grantEnergy(turn: TurnEnergy, requested: number): { turn: TurnEnergy; granted: number } {
-  if (!Number.isInteger(requested) || requested < 0) {
-    throw new Error('Energy request must be a non-negative integer.');
+  if (!Number.isInteger(requested) || requested <= 0) {
+    throw new Error('Energy request must be a positive integer.');
   }
   if (
     !Number.isInteger(turn.energy) || turn.energy < 0 ||
