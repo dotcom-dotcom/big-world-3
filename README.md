@@ -61,17 +61,13 @@ Every card should define, as applicable:
 - Rules-text ability, passive, keywords/status interactions
 - Evolution path and unlock requirements, if supported
 
-**Stat semantics must stay consistent:**
-- HP = how much damage a unit can take before defeat.
-- ATK = the unit's base attack damage.
-- DEF = damage mitigation, with one clearly documented calculation rule.
-- Spell damage and healing must be stated in the effect text and must not be confused with unit ATK.
+**Approved first-battle model (2026-12-15):** action-card combat, not a creature-board battler. The player hero fights an enemy directly; Attack, Skill, Spell, and Power cards are actions/effects, not summonable units. HP, Max HP, Block, Strength, and statuses belong to combatants. Card mechanics must be represented by typed effect data; `effectText` is display copy only. The legacy card `hp` / `attack` / `def` fields are inconsistent and must not be treated as authoritative combat rules.
 
 ### Battle baseline
 - Turn-based combat.
 - Start with 3 energy; gain 1 energy at the start of each turn, up to 10.
 - Draw 5 cards initially and 1 card per turn.
-- Status vocabulary to standardize: Burn, Poison, Freeze, Stun, Shield, Regeneration, Weakness, Silence.
+- Status vocabulary to standardize: Burn, Poison, Freeze, Stun, Shield, Regeneration, Weak, Vulnerable, Silence, Strength.
 - AI difficulties: Easy, Normal, Hard, Expert.
 - Standard constructed deck target: 30 cards. Duplicate limits must be documented by rarity before deck validation is implemented.
 
@@ -120,7 +116,7 @@ Important gaps:
 - [x] Main Menu and first Collection UI prototype committed.
 - [x] Five sample card illustrations added.
 - [ ] Review the five samples against the agreed art direction and fix only high-impact inconsistencies.
-- [ ] Confirm consistent HP / ATK / DEF semantics and card copy.
+- [x] Choose action-card combat (hero versus enemy); legacy HP / ATK / DEF card fields are not the v1 combat model.
 
 ### Milestone 1 — Card-game design package
 **Lead:** ChatGPT (design); **Review:** Gemini; **Approval:** User.
@@ -129,7 +125,7 @@ Important gaps:
 - [x] Draft distinct elemental identities (see docs/card-roster-v1.md); matchup numbers remain untested.
 - [x] Draft combat keywords, turn timing, damage, and status rules (see docs/combat-rules-v1.md).
 - [ ] Run a first-pass numeric balance review after the combat schema is agreed.
-- [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).\n- [ ] Approve the rules/schema, then migrate card data to typed effect payloads; do not parse effectText as game logic.
+- [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).\n- [x] Product Owner approved action-card combat direction A on 2026-12-15.\n- [ ] Finalize detailed mechanics and typed schema, then migrate card data; do not parse effectText as game logic.
 
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
@@ -179,7 +175,7 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-14:** Confirmed the project identity as *Legends of the Eternal Deck*.
 - **2026-12-14:** Chosen art direction: Fantasy Adventure Cartoon × Dark Fantasy; painterly, expressive, coherent, controlled effects.
 - **2026-12-14:** Set the first card-set planning target to 42 cards, six per element; rarity counts remain provisional.
-- **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
+- **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.\n- **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
 
 
 ## Design documents
