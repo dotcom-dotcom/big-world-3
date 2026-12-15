@@ -1,6 +1,6 @@
 # Combat Rules v1.0 — First Playable Prototype
 
-**Status:** Proposed rules contract for implementation review. This document deliberately chooses a small, deterministic ruleset so the first battle can be implemented and tested without hidden interactions.  
+**Status:** Combat direction A approved by the Product Owner on 2026-12-15; detailed mechanics remain a proposed v1 rules contract pending final review. This document deliberately chooses a small, deterministic ruleset so the first battle can be implemented and tested without hidden interactions.  
 **Design owner:** ChatGPT — Game Director & QA. **Review:** Gemini for readability/feedback. **Approval:** User. **Implementation:** Antigravity after approval.  
 **Scope:** Single-player PvE battle prototype. No multiplayer, backend, card summons, equipment, or real-time combat in this milestone.
 
