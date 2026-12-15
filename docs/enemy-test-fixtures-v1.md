@@ -105,9 +105,21 @@ Unless overridden by a scenario:
 | QA-025 | Attempt to activate same Power ID twice. | Reject second activation; no duplicate trigger registration. |
 | QA-026 | Apply a status beyond runtime cap. | Enforce the documented cap consistently; never exceed it. |
 | QA-027 | Apply timed Weak/Vulnerable/Silence/temporary Strength. | Decrement only after affected combatant's end effects. |
-| QA-028 | Both combatants would reach 0 HP from one root resolution. | Engine follows one explicit deterministic lethal-resolution rule; no ordinary action continues after defeat. |
+| QA-028 | Both combatants would reach 0 HP at the same terminal checkpoint. | Player defeat takes precedence; result is `defeat`; do not run the enemy-victory trigger window. |
 | QA-029 | Enemy fixture has no intents, empty intent effects, or player-only effects. | Validator rejects fixture before battle with actionable error. |
 | QA-030 | Card/effect has invalid data or unsupported target. | Validator rejects before runtime; no silent no-op or prose parsing. |
+| QA-031 | Player has Freeze but attempts a rejected play (insufficient Energy, invalid target, or play cap reached). | No Energy spent, no counter increment, no discard, and Freeze remains. |
+| QA-032 | Player has both Stun and Freeze at action gate. | Stun skips the action; Freeze remains for the next eligible Attack. |
+| QA-033 | Stun is applied after the target's action gate has passed. | It does not retroactively cancel the current turn; it skips the next action turn. |
+| QA-034 | Stunned player reaches turn end with Burn/Poison and active start/end Powers. | Boundary triggers and status ticks resolve in canonical order; Stun is consumed after end processing. |
+| QA-035 | Enemy is Stunned while Freeze is also present. | Intent is skipped and advanced once; Freeze remains. |
+| QA-036 | Enemy is defeated by Burn/Poison while player survives. | Open bounded `after_enemy_defeated`; do not emit `after_damage_dealt` for the status tick. |
+| QA-037 | Player is defeated by Burn/Poison on their turn. | Result is `defeat`; no enemy-victory trigger window. |
+| QA-038 | Multi-hit player Attack has Shield/Block absorb some hits and later hits remove HP. | Emit `after_damage_dealt` once per hit that actually removes enemy HP; no event for fully absorbed hits. |
+| QA-039 | Player attempts to gain 0 Block. | Do not emit `after_block_gained`. |
+| QA-040 | A queued Power trigger's owner becomes Silenced before it is processed. | Skip that trigger without consuming its limit. |
+| QA-041 | One Power trigger has multiple effects and generates nested events. | Resolve effects in order; append generated events to FIFO tail; count each effect toward the 20-resolution cap. |
+| QA-042 | A trigger reaches its per-turn/per-battle limit. | Consume limit before effects; later matching events do not resolve until the documented reset. |
 
 ## 5. Power event attribution and queue rules
 
@@ -129,7 +141,7 @@ Follow Combat Rules v1.1:
 - Freeze cancels the next eligible Attack only, not Skills or Spells. A cancelled enemy Attack intent is consumed.
 - Defeat interrupts ordinary actions; only the bounded on-defeat window may continue.
 
-**Precision items to reconcile before implementation:** confirm exact Freeze consumption timing, whether Stun is represented as a one-shot flag or a timed status stack, and whether status damage can enqueue Power events. If source types or existing docs disagree, Antigravity must flag the mismatch for Product Owner review rather than invent semantics.
+**Precision items resolved:** Freeze consumption timing, one-shot Stun representation/consumption, Burn/Poison event attribution, simultaneous defeat priority, and Power queue processing are now normative in `docs/combat-resolution-clarifications-v1.md`. They are no longer open questions for implementation.
 
 ## 7. Exit criteria
 
