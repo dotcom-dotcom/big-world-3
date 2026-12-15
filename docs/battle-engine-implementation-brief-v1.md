@@ -118,7 +118,7 @@ Implement test-only fixtures from [Enemy Test Fixtures & Battle QA v1](enemy-tes
 
 All fixture stats and damage values are test-only. Keep them out of production enemy balance/catalogue unless separately approved. They are five single enemy combatants, not summons or units on a board.
 
-Automate QA-001 through QA-030. If any scenario cannot be automated in this milestone, document the reason and provide a repeatable manual procedure; do not silently omit it.
+Automate QA-001 through QA-042. If any scenario cannot be automated in this milestone, document the reason and provide a repeatable manual procedure; do not silently omit it.
 
 ### Checkpoint E — Build and regression gate
 
@@ -219,7 +219,7 @@ Antigravity must report after each checkpoint:
 - Known limitations and unresolved rule questions.
 - Confirmation that forbidden files/features were not changed.
 
-At final handoff include a concise table mapping QA-001–QA-030 to automated test names or documented manual procedures.
+At final handoff include a concise table mapping QA-001–QA-042 to automated test names or documented manual procedures.
 
 ## 10. Definition of Done
 
@@ -227,7 +227,7 @@ This task is complete only when:
 - The pure engine can initialize and run a deterministic one-enemy battle without React/UI dependencies.
 - Typed effects and enemy intents are validated before battle execution.
 - Core turn, Energy, damage, status, deck, intent, Power, and defeat rules match the approved docs.
-- QA-001 through QA-030 are covered and repeatable.
+- QA-001 through QA-042 are covered and repeatable.
 - Test command, build, and lint all pass.
 - Collection UI and all forbidden areas remain untouched.
 - Antigravity provides commit SHAs, file list, test evidence, and known limitations.
