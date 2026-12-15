@@ -4,6 +4,7 @@ import App from './App.tsx';
 import './styles/theme.css';
 import './styles/card-polish.css';
 import './styles/shop.css';
+import './styles/shop-immersive.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
