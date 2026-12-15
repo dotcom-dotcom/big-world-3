@@ -16,6 +16,16 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'dark-nightfall': '/art/cards/08-void-portal.png',
   'nature-worldroot-titan': '/art/cards/09-worldroot.png',
   'lightning-stormbreaker': '/art/cards/10-lightning-strike.png',
+  'fire-cinder-guard': '/art/cards/01-cinder-guard.png',
+  'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
+  'fire-scorch-script': '/art/cards/03-scorching-sigil.png',
+  'fire-inferno-heart': '/art/cards/04-inferno-heart.png',
+  'fire-eternal-phoenix': '/art/cards/05-eternal-phoenix.png',
+  'water-river-parry': '/art/cards/06-river-parry.png',
+  'water-riptide-cut': '/art/cards/07-riptide-cut.png',
+  'water-frostbind': '/art/cards/08-frostbind.png',
+  'water-leviathan-oath': '/art/cards/09-oath-of-the-deep.png',
+  'nature-thorn-whip': '/art/cards/10-thorn-whip.png',
 };
 
 interface CardArtworkProps {
