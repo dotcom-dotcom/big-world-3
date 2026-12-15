@@ -37,6 +37,7 @@ Do not add a database or paid service just to publish this frontend preview. Bac
 - Planned resource: one Render Static Site, generated name `legends-eternal-deck-preview-dm6x`.
 - Manual environment variables: none.
 - Databases, workers, cron jobs, and paid compute services: none.
+- GitHub Actions CI run [#4](https://github.com/dotcom-dotcom/big-world-3/actions/runs/49461321997) passed on commit `2c15e03576f1aa6281c835a52020e360b96eb7b0`: dependency install, lint, and production build all succeeded.
 
 [Review the planned Render sync](https://dashboard.render.com/blueprint/exs-dcgbsoon74is73e96u90/sync/exe-dcgbsp0n74is73e96v00).
 
