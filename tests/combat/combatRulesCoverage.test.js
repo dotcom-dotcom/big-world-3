@@ -378,3 +378,65 @@ test('cleanse removes one full debuff, including Freeze and Stun', () => {
   assert.equal(combatant.statuses.stun.stacks, 1);
   assert.equal(combatant.statuses.shield.stacks, 1);
 });
+
+
+test('Stunned player still resolves turn-boundary Powers and status ticks', () => {
+  const state = makeBattle();
+  state.player.statuses.stun = { stacks: 1 };
+  state.player.statuses.burn = { stacks: 2 };
+  const startPower = power('qa-start-boundary', 'player_turn_start', [
+    { kind: 'gain_block', target: 'self', amount: 3 },
+  ]);
+  const endPower = power('qa-end-boundary', 'player_turn_end', [
+    { kind: 'gain_block', target: 'self', amount: 2 },
+  ]);
+  state.activePowers.push(
+    { card: startPower, activationOrder: 0, triggerUses: {} },
+    { card: endPower, activationOrder: 1, triggerUses: {} },
+  );
+  const skippedTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(skippedTurn.playerActionSkipped, true);
+  assert.equal(skippedTurn.hand.length, 5);
+  assert.equal(skippedTurn.player.block, 3);
+  assert.equal(skippedTurn.activePowers[0].triggerUses['turn:2:0'], 1);
+  assert.equal(skippedTurn.activePowers[1].triggerUses['turn:1:0'], 1);
+  const afterSkip = endPlayerTurn(skippedTurn, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(afterSkip.player.statuses.stun, undefined);
+  assert.equal(afterSkip.player.hp, 43);
+  assert.equal(afterSkip.hand.length, 6);
+});
+
+test('zero-Block card data is rejected before it can emit after_block_gained', () => {
+  const state = makeBattle();
+  const zeroBlock = customCard('qa-zero-block', [
+    { kind: 'gain_block', target: 'self', amount: 0 },
+  ]);
+  const observer = power('qa-block-observer', 'after_block_gained', [
+    { kind: 'gain_block', target: 'self', amount: 5 },
+  ]);
+  state.hand.push(zeroBlock.id);
+  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
+  const result = playCard(state, zeroBlock.id, [...cardDefinitionsV1, zeroBlock]);
+  assert.equal(result.played, false);
+  assert.equal(result.state.player.block, 0);
+  assert.equal(result.state.activePowers[0].triggerUses['turn:1:0'], undefined);
+});
+
+test('Power trigger effects finish in order before their nested events are processed', () => {
+  const state = makeBattle();
+  const producer = power('qa-event-producer', 'after_card_played', [
+    { kind: 'gain_block', target: 'self', amount: 1 },
+    { kind: 'apply_status', target: 'self', status: 'silence', stacks: 1 },
+  ]);
+  const nestedObserver = power('qa-nested-observer', 'after_block_gained', [
+    { kind: 'apply_status', target: 'self', status: 'poison', stacks: 1 },
+  ]);
+  state.activePowers.push(
+    { card: producer, activationOrder: 0, triggerUses: {} },
+    { card: nestedObserver, activationOrder: 1, triggerUses: {} },
+  );
+  const result = playCard(state, 'water-riptide-cut', cardDefinitionsV1);
+  assert.equal(result.state.player.block, 1);
+  assert.equal(result.state.player.statuses.silence.stacks, 1);
+  assert.equal(result.state.player.statuses.poison, undefined);
+});
