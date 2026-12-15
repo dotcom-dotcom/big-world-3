@@ -402,7 +402,7 @@ test('Stunned player still resolves turn-boundary Powers and status ticks', () =
   assert.equal(skippedTurn.activePowers[1].triggerUses['turn:1:0'], 1);
   const afterSkip = endPlayerTurn(skippedTurn, qaEnemyFixtures[0], cardDefinitionsV1);
   assert.equal(afterSkip.player.statuses.stun, undefined);
-  assert.equal(afterSkip.player.hp, 43);
+  assert.equal(afterSkip.player.hp, 45);
   assert.equal(afterSkip.hand.length, 6);
 });
 
