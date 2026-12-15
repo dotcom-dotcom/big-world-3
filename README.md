@@ -206,5 +206,7 @@ Check package.json before relying on a script name; not every environment may de
 - [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): structured design payloads for all 70 cards; not yet runtime data.
 - [70-Card Catalogue Structural Validation Report](docs/card-catalogue-validation-report-v1.md): records a clean structural validation of all 70 payloads; not a balance or runtime sign-off.
 - [70-Card Numerical & Interaction Audit](docs/card-balance-audit-70-v1.md): static cost-to-value review, Power/status risks, and deterministic playtest matrix.
-- [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 30 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
+- [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 44 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
+- [Battle Engine QA Test Oracle v1](docs/battle-engine-qa-test-oracle-v1.md): concrete preconditions, actions, expected state transitions, event counts, and eight numeric damage vectors for QA-001–QA-044.
+- [Power Trigger Registry v1](docs/power-trigger-registry-v1.md): exact event/limit/effect registry for all 16 Powers, Power-specific acceptance tests, and one explicit cleanse-rule blocker.
 - [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped Antigravity handoff, checkpoints, allowed files, test requirements, and definition of done.
