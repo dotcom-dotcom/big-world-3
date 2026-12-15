@@ -3,7 +3,7 @@
 **Status:** Ready for implementation handoff; design contract only until Antigravity starts work.  
 **Product Owner:** User. **Implementation lead:** Antigravity. **Rules / QA:** ChatGPT.  
 **Target branch:** `design/combat-rules-v1.1-review` (confirm current checkout before editing).  
-**Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
+**Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
 
 ## 1. Mission
 
@@ -197,7 +197,11 @@ If an unlisted file must change, stop and explain why before editing it.
 - Keep combat state independent of permanent collection ownership and Adventure run persistence.
 - Keep enemy fixture values clearly marked QA-only in names, comments, and exports.
 
-## 8. Commit and reporting protocol
+## 8. Mandatory resolution clarifications
+
+Before implementing combat timing, Power events, or defeat handling, follow [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md) as the normative precision addendum. It records the Product Owner-approved decisions for Burn/Poison event attribution, Stun consumption, Freeze cancellation timing, event ownership, FIFO trigger processing, and player-defeat precedence. These rules are not open for implementer reinterpretation. If the clarification conflicts with an older sentence in another design document, follow the clarification for the specific behavior it resolves and report the discrepancy; do not silently rewrite unrelated rules.
+
+## 9. Commit and reporting protocol
 
 Use a Git checkpoint before each meaningful implementation checkpoint. Do not squash all work into one opaque change.
 
@@ -217,7 +221,7 @@ Antigravity must report after each checkpoint:
 
 At final handoff include a concise table mapping QA-001–QA-030 to automated test names or documented manual procedures.
 
-## 9. Definition of Done
+## 10. Definition of Done
 
 This task is complete only when:
 - The pure engine can initialize and run a deterministic one-enemy battle without React/UI dependencies.
