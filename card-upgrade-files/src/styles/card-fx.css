@@ -49,3 +49,6 @@
 @keyframes art-flicker { to { transform: scaleY(.8) scaleX(1.1); opacity: .5; } }
 .art-wave { animation: art-drift 3s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .art-ring, .art-layer, .art-flame, .art-wave { animation: none; } }
+
+/* Cinzel has no Vietnamese glyphs; browser translation sets lang="vi". */
+:lang(vi) { --font-display: 'Georgia', 'Times New Roman', serif; }
