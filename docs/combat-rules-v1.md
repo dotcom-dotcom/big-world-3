@@ -215,7 +215,7 @@ Durations are measured in the affected combatant's own turns. Timed statuses dec
 
 ## 8. Deck and card-data contract
 
-- The starting battle deck contains 12 cards. The player expands it gradually through card recruitment and collection progression.
+- The starting battle deck contains 12 cards. Its exact proposed composition and the recruitment loop are specified in [Starter Deck & Card Recruitment v1](starter-deck-and-recruitment-v1.md). The player expands it gradually through card recruitment and collection progression.
 - The battle deck may grow from 12 to a hard maximum of 30 cards; 30 is an upper limit, not a required target.
 - Newly recruited cards enter the permanent collection first. The player chooses whether to add them to the battle deck, replacing or expanding the deck between battles.
 - Cards selected for the initial 12-card deck must each cost 3 Energy or less. This restriction does not apply to the full card catalog.
