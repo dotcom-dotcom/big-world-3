@@ -120,6 +120,8 @@ Unless overridden by a scenario:
 | QA-040 | A queued Power trigger's owner becomes Silenced before it is processed. | Skip that trigger without consuming its limit. |
 | QA-041 | One Power trigger has multiple effects and generates nested events. | Resolve effects in order; append generated events to FIFO tail; count each effect toward the 20-resolution cap. |
 | QA-042 | A trigger reaches its per-turn/per-battle limit. | Consume limit before effects; later matching events do not resolve until the documented reset. |
+| QA-043 | Enemy has Burn 2 and Poison 3 at end turn; Burn tick is lethal. | Resolve Burn first; enemy defeat and bounded on-defeat window occur immediately; Poison does not tick after terminal victory; no ordinary end-turn queue continues. |
+| QA-044 | Player has Burn 2 and Poison 3 at end turn; Burn tick is lethal. | Player defeat occurs immediately after Burn; Poison does not tick after terminal defeat; no enemy turn or victory trigger window begins. |
 
 ## 5. Power event attribution and queue rules
 
