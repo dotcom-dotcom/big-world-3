@@ -39,7 +39,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | fire-coal-runner | Coal Runner | Common / Attack | 1 | Deal 5 Attack damage. | A lighter, lower-damage alternative to Ember Slash without Burn. |
 | fire-kindling-veil | Kindling Veil | Rare / Skill | 2 | Gain 9 Block; apply 1 Strength to self for 1 affected turn. | Defensive setup that enables a stronger following Attack. |
-| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | At the end of each player turn, apply 1 Burn to the enemy. Limit: once per turn. | A second Fire Power with a clear, steady burn plan; distinct art and deck identity from Inferno Heart should be maintained. |
+| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | Whenever you deal Attack damage, apply 1 Burn to the enemy. Limit: once per turn. | Rewards an Attack-heavy Fire turn; unlike Inferno Heart, it triggers from a successful Attack hit rather than at turn end. |
 | fire-solar-cataclysm | Solar Cataclysm | Legendary / Spell | 4 | Deal 18 Spell damage; apply 2 Burn. | A high-cost finisher that combines immediate and delayed damage. |
 
 ### Water — Control
@@ -66,7 +66,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | lightning-sparkshot | Sparkshot | Common / Spell | 1 | Deal 5 Spell damage. | Reliable low-cost Lightning spell. |
 | lightning-overcharge | Overcharge | Rare / Skill | 2 | Gain 1 Energy through the shared `grantEnergy` function; draw 1 card. | A compact tempo tool; the Energy gain remains subject to the +4 bonus cap. |
-| lightning-livewire | Livewire Engine | Epic / Power | 3 | At the start of each player turn, draw 1 card. Limit: once per turn. | Alternative card-flow Power to Thunderhead; duplicate draw triggers still obey hand-size rules. |
+| lightning-livewire | Livewire Engine | Epic / Power | 3 | The first time you deal Attack damage each player turn, apply 1 Weak to the enemy. Limit: once per turn. | Converts Lightning's fast offense into a brief control window; it does not duplicate Thunderhead's draw effect. |
 | lightning-stormbreaker | Stormbreaker | Legendary / Attack | 4 | Deal 6 Attack damage 3 times. | Multi-hit finisher that pressures Shield and Block hit by hit. |
 
 ### Earth — Fortification
@@ -93,7 +93,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | dark-grave-offering | Grave Offering | Common / Skill | 1 | Lose 1 HP (minimum 1 HP remaining); gain 6 Block. | A modest, accessible risk/reward defense card. |
 | dark-wither | Wither | Rare / Spell | 2 | Deal 6 Spell damage; apply 2 Poison. | A direct damage-and-corruption tool. |
-| dark-abyssal-throne | Abyssal Throne | Epic / Power | 3 | At the end of each player turn, heal 2 HP. Limit: once per turn. | A long-fight sustain Power; intentionally does not require enemy defeat events. |
+| dark-abyssal-throne | Abyssal Throne | Epic / Power | 3 | At the end of each player turn, heal 1 HP and gain 3 Block. Limit: once per turn. | A small sustain-and-fortify loop; distinct from the pure healing Powers. |
 | dark-nightfall | Nightfall | Mythic / Spell | 4 | Deal 20 Spell damage; lose 2 HP (minimum 1 HP remaining). | A high-impact Dark finisher with a clear, payable cost. |
 
 ## 4. Per-element totals after expansion
