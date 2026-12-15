@@ -387,12 +387,11 @@ export function endPlayerTurn(
   if (next.phase !== 'player_action' || next.result) return next;
   const map = getCardMap(cards);
   resolveEndOfTurnStatuses(next, 'player', map);
-  if (!next.result) {
-    emit(next, 'player_turn_end', 'player');
-    drainPowerQueue(next, map);
-  }
-  if (next.playerActionSkipped) removeStatus(next.player, 'stun', 1);
   if (next.result) return next;
+  emit(next, 'player_turn_end', 'player');
+  drainPowerQueue(next, map);
+  if (next.result) return next;
+  if (next.playerActionSkipped) removeStatus(next.player, 'stun', 1);
 
   next.phase = 'enemy_action';
   resolveEnemyTurn(next, enemy, map);
@@ -424,14 +423,14 @@ function resolveEnemyTurn(
     }
   }
 
+  if (state.result) return;
   state.enemyIntentIndex = (state.enemyIntentIndex + 1) % enemy.intents.length;
   resolveEndOfTurnStatuses(state, 'enemy', cards);
-  if (!state.result) {
-    emit(state, 'enemy_turn_end', 'enemy');
-    drainPowerQueue(state, cards);
-  }
-  if (stunned) removeStatus(state.enemy, 'stun', 1);
   if (state.result) return;
+  emit(state, 'enemy_turn_end', 'enemy');
+  drainPowerQueue(state, cards);
+  if (state.result) return;
+  if (stunned) removeStatus(state.enemy, 'stun', 1);
 
   state.turn += 1;
   beginPlayerTurn(state, cards);
