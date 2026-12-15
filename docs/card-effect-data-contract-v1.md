@@ -28,6 +28,8 @@ export type EffectTarget =
   | 'all_enemies'
   | 'random_enemy';
 
+export type DamageTarget = 'single_enemy' | 'all_enemies' | 'random_enemy';
+
 export type StatusId =
   | 'burn'
   | 'poison'
@@ -45,7 +47,7 @@ export type DamageType = 'attack' | 'spell' | 'true';
 export type CardEffect =
   | {
       kind: 'damage';
-      target: EffectTarget;
+      target: DamageTarget;
       amount: number;
       damageType: DamageType;
       hits: number;
@@ -308,7 +310,7 @@ Reject a card or enemy definition when:
 - An ID is empty or duplicated.
 - A card Energy cost is not an integer from 0 to 10.
 - An effect amount, hit count, stack count, duration, cleanse count, or trigger maximum is not an allowed positive integer or exceeds its documented safety cap.
-- A target is incompatible with the effect kind (for example, `gain_block` targeting an enemy in v1).
+- A target is incompatible with the effect kind (for example, `gain_block` targeting an enemy in v1). Damage effects must target an enemy; self HP costs use `lose_hp`, not `damage`.
 - A damage effect omits any required modifier boolean or has an invalid damage type.
 - A true-damage effect enables Strength, Weak, or Vulnerable modifiers.
 - A `lose_hp` effect has `minRemaining` below 1 or above the combatant's configured Max HP.
