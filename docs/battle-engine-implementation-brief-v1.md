@@ -1,8 +1,8 @@
 # Battle Engine v1 — Antigravity Implementation Brief
 
-**Status:** Ready for implementation handoff; design contract only until Antigravity starts work.  
-**Product Owner:** User. **Implementation lead:** Antigravity. **Rules / QA:** ChatGPT.  
-**Target branch:** `design/combat-rules-v1.1-review` (confirm current checkout before editing).  
+**Status:** Implementation in progress on `feat/battle-engine-v1`; the initial deterministic engine and verification suite are present, while UI integration and full QA-001–QA-042 coverage remain outstanding.  
+**Product Owner:** User. **Implementation:** ChatGPT (temporary primary coder while Antigravity is unavailable). **Rules / QA:** ChatGPT.  
+**Design source branch:** `design/combat-rules-v1.1-review`. **Implementation branch:** `feat/battle-engine-v1`.  
 **Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
 
 ## 1. Mission
@@ -233,3 +233,19 @@ This task is complete only when:
 - Antigravity provides commit SHAs, file list, test evidence, and known limitations.
 
 **Do not describe the game as playable or production-ready merely because the engine modules compile.** A playable battle UI and subsequent end-to-end playtest are separate milestones.
+
+
+## 11. Current implementation checkpoint — 2026-12-15
+
+The following runtime files are now present on `feat/battle-engine-v1`:
+- Typed effect/combat state models and card/enemy/deck validators.
+- Runtime copy of the 70-card typed catalogue and fixed 12-card starter deck.
+- Five QA-only deterministic enemy fixtures.
+- Energy, damage, status, Power queue, and deterministic single-enemy battle modules.
+- Public exports at `src/engine/combat/index.ts`.
+- Node built-in tests under `tests/combat/` and a GitHub Actions verification workflow.
+
+Verified checkpoint commit: `1b1a153467799e016395e80a642c0ff5b870e2a9`.
+At that commit, `npm test`, `npm run build`, and `npm run lint` all passed in GitHub Actions. The automated suite then contained 16 passing tests. The implementation branch has since received runtime documentation and export-surface additions; those latest additions require a fresh CI run before they are considered verified.
+
+**Remaining before the engine milestone can be called complete:** expand automated coverage to QA-001–QA-042, add the remaining validation/edge-case assertions, run a full fresh CI pass, then separately implement the battle UI and end-to-end playtest. Do not merge this branch into `main` without Product Owner approval.
