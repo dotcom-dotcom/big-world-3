@@ -337,7 +337,7 @@ export function createBattle(setup: BattleSetup): BattleState {
     enemy: { hp: setup.enemy.maxHp, maxHp: setup.enemy.maxHp, block: 0, statuses: {} },
     energy: createTurnEnergy(),
     cardsCommittedThisTurn: 0,
-    firstPlayerTurn: true,
+    firstPlayerTurn: false,
     drawPile,
     hand,
     discardPile: [],
