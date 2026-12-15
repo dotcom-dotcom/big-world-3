@@ -48,48 +48,20 @@ The first prototype uses one fixed, balanced training deck. All cards are Common
 - The 30-card-per-turn play limit is a separate anti-loop rule; it does not define deck size.
 - Draw pile, hand, discard pile, and temporary battle card states reset at the start of each battle. Permanent card ownership and the configured deck persist.
 
-## 4. Recruitment loop
+## 4. Recruitment — Gacha
 
-Recruitment means **adding a card to the player's permanent collection**, not summoning a creature onto the combat board.
+Recruitment is a dedicated gacha section, not a free card-choice reward after battles. Players earn Recruitment Tickets and Summoning Crystals through Adventure, Elite/Boss victories, daily/weekly objectives, achievements, and limited in-game shop offers. They spend these resources on Standard, Featured, or Mythic banner families and receive random cards.
 
-### Reward flow
+- The first 12-card Starter Deck remains a fixed tutorial grant and is never RNG-gated.
+- Gacha pulls add cards to permanent Collection first; the player chooses whether to add or swap them into the active deck at a safe point.
+- Adventure rewards normally provide recruitment resources, not direct card choices.
+- Duplicate cards convert to Card Shards when the ownership cap is reached.
+- Pulls support 1x and 10x. A 10x pull resolves as ten ordered single pulls, with pity applied at each position.
+- Pity thresholds: 10 Rare+, 30 Epic+, 60 Legendary+, 90 Mythic. Four independent counters are tracked per banner family.
+- Pity carries across rotations of the same banner family (Standard, Featured, or Mythic) and never transfers between different families.
+- Exact rates, pity behavior, banner rules, currency proposal, duplicate compensation, server transaction rules, UX, and acceptance tests are specified in [Recruitment Gacha System v1](recruitment-gacha-v1.md).
 
-1. Complete an eligible Adventure encounter.
-2. When the encounter offers a card reward, show **3 card choices** from the eligible reward pool.
-3. The player chooses **one** card to recruit, or skips the reward.
-4. The recruited card is added to permanent ownership.
-5. The player may add it to the active deck at the next safe deck-edit point. If the deck already has 30 cards, the new card stays in the collection until the player swaps something out.
-
-### Reward-source policy (first prototype)
-
-| Source | Proposed reward |
-|---|---|
-| First tutorial victory | One guaranteed Common card choice; choose 1 of 3. |
-| Ordinary Adventure battle | Card reward at selected reward nodes, not after every single fight. |
-| Elite victory | One higher-quality card offer; at least one Rare option when the pool permits. |
-| Boss victory | One premium reward choice; guaranteed Rare-or-better when eligible cards remain in the pool. |
-| Shop | Buy a displayed card using the game's future shop currency; exact prices are not set here. |
-| Event | Special card recruitment, transformation, or trade choice; event rules are authored individually. |
-
-Avoid guaranteeing a new card after every battle. Too many cards too quickly would make recruitment feel routine and overwhelm the player with deck edits.
-
-## 5. Reward offer rules
-
-- Show three distinct card IDs whenever the eligible pool has at least three cards.
-- Never offer a card the player already owns at its duplicate limit.
-- Respect the rarity duplicate limits already proposed: Common 3, Rare 3, Epic 2, Legendary 1, Mythic 1. These remain provisional until deck-rule tests.
-- Do not offer cards that are not implemented and validated in the current build.
-- For a rarity-guaranteed reward, roll only within the eligible implemented pool. If no eligible card exists at that rarity, show the best available lower rarity and log a content-pool warning; do not fabricate a card.
-- Skipping a card reward is allowed. If a reward node has a separate non-card reward, the player may take that instead.
-- Random offers must be reproducible from the Adventure run seed for debugging and save recovery.
-
-## 6. Duplicate handling and collection
-
-- Ownership is tracked per card ID and count.
-- A recruited copy increases the owned count only up to the rarity duplicate limit.
-- The deck validator checks both deck size and copies per card ID.
-- A card cannot be included in the active deck more times than the player owns or the rarity duplicate limit, whichever is lower.
-- Do not automatically convert excess duplicate rewards into currency in v1. Prefer excluding ineligible duplicates from offers; conversion can be designed later.
+The detailed gacha document supersedes the old three-card Adventure reward-choice model in this file.
 
 ## 7. Starter-to-grown deck pacing
 
