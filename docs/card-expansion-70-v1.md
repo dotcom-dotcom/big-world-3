@@ -39,7 +39,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | fire-coal-runner | Coal Runner | Common / Attack | 1 | Deal 5 Attack damage. | A lighter, lower-damage alternative to Ember Slash without Burn. |
 | fire-kindling-veil | Kindling Veil | Rare / Skill | 2 | Gain 9 Block; apply 1 Strength to self for 1 affected turn. | Defensive setup that enables a stronger following Attack. |
-| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | Whenever you deal Attack damage, apply 1 Burn to the enemy. Limit: once per turn. | Rewards an Attack-heavy Fire turn; unlike Inferno Heart, it triggers from a successful Attack hit rather than at turn end. |
+| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | Whenever you play a card that resolves successfully, apply 1 Burn to the enemy. Limit: once per turn. | Rewards an Attack-heavy Fire turn; unlike Inferno Heart, it triggers from a successful Attack hit rather than at turn end. |
 | fire-solar-cataclysm | Solar Cataclysm | Legendary / Spell | 4 | Deal 18 Spell damage; apply 2 Burn. | A high-cost finisher that combines immediate and delayed damage. |
 
 ### Water — Control
@@ -66,7 +66,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | lightning-sparkshot | Sparkshot | Common / Spell | 1 | Deal 5 Spell damage. | Reliable low-cost Lightning spell. |
 | lightning-overcharge | Overcharge | Rare / Skill | 2 | Gain 1 Energy through the shared `grantEnergy` function; draw 1 card. | A compact tempo tool; the Energy gain remains subject to the +4 bonus cap. |
-| lightning-livewire | Livewire Engine | Epic / Power | 3 | The first time you deal Attack damage each player turn, apply 1 Weak to the enemy. Limit: once per turn. | Converts Lightning's fast offense into a brief control window; it does not duplicate Thunderhead's draw effect. |
+| lightning-livewire | Livewire Engine | Epic / Power | 3 | At the end of each player turn, apply 1 Weak to the enemy. Limit: once per turn. | Converts Lightning's fast offense into a brief control window; it does not duplicate Thunderhead's draw effect. |
 | lightning-stormbreaker | Stormbreaker | Legendary / Attack | 4 | Deal 6 Attack damage 3 times. | Multi-hit finisher that pressures Shield and Block hit by hit. |
 
 ### Earth — Fortification
