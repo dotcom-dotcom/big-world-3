@@ -198,6 +198,7 @@ Check package.json before relying on a script name; not every environment may de
 - [42-Card Set v1.0 Proposal](docs/card-set-v1.0-proposal.md): first-pass costs, effects, roles, rarity, and contract constraints for all 42 cards.
 - [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): original concept roster and elemental identities.
 - [Combat Rules v1.1](docs/combat-rules-v1.md): approved turn sequence, Energy, Block, Freeze, Stun, statuses, and test matrix.
+- [Combat Resolution Clarifications v1](docs/combat-resolution-clarifications-v1.md): approved event attribution, exact Freeze/Stun timing, Power queue semantics, and lethal-resolution precedence.
 - [Starter Deck & Card Recruitment v1](docs/starter-deck-and-recruitment-v1.md): exact 12-card opening deck and 12–30-card growth.
 - [Recruitment Gacha System v1](docs/recruitment-gacha-v1.md): banner families, rarity odds, pity carry-over, 1x/10x pulls, currencies, duplicates, and anti-exploit requirements.
 - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
