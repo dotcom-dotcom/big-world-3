@@ -30,7 +30,7 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
             <ElementIcon element={card.element} size={13} />
             <span>{card.element}</span>
           </span>
-          <span className="card-quantity-pill" title="Owned copies">×{quantity}</span>
+          <span className={`card-quantity-pill ${quantity === 0 ? "card-quantity-pill--unowned" : ""}`} title={quantity > 0 ? "Owned copies" : "Not yet recruited"}>{quantity > 0 ? `×${quantity}` : "UNOWNED"}</span>
         </div>
 
         <div className="card-art-box">
