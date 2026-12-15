@@ -274,4 +274,4 @@ Calculation order: add configured Strength; floor after Weak reduction; floor af
 - Validation tests must assert actionable error paths, not only `toThrow()`.
 - Power queue tests must expose resolution order and number of trigger-effect executions.
 - On failure, report scenario ID, fixture ID, turn number, intent index, actor/target, and relevant state snapshot.
-- QA-001 through QA-042 and D-001 through D-008 are acceptance requirements for the first engine checkpoint sequence. Passing this oracle does not mean a battle UI or full game is complete.
+- QA-001 through QA-044 and D-001 through D-008 are acceptance requirements for the first engine checkpoint sequence. Passing this oracle does not mean a battle UI or full game is complete.
