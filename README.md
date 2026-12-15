@@ -139,8 +139,9 @@ Important gaps:
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
 - [ ] Integrate approved card data without breaking the existing Collection.
+- [ ] Implement the 12-card opening deck and recruitment loop (docs/starter-deck-and-recruitment-v1.md).
 - [ ] Finish card detail/readability states and responsive layouts.
-- [ ] Implement deck editing and 12–30-card validation with documented duplicate limits.
+- [ ] Implement the 12-card opening deck, card recruitment rewards, and 12–30-card deck editing with documented duplicate limits.
 - [ ] Add tests for card data validation and deck rules.
 
 ### Milestone 3 — Playable battle prototype
@@ -196,4 +197,5 @@ Check package.json before relying on a script name; not every environment may de
 - [42-Card Set v1.0 Proposal](docs/card-set-v1.0-proposal.md): first-pass costs, effects, roles, rarity, and contract constraints for all 42 cards.
 - [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): original concept roster and elemental identities.
 - [Combat Rules v1.1](docs/combat-rules-v1.md): approved turn sequence, Energy, Block, Freeze, Stun, statuses, and test matrix.
+- [Starter Deck & Card Recruitment v1](docs/starter-deck-and-recruitment-v1.md): exact 12-card opening deck, recruitment rewards, 12–30-card growth, UX, and acceptance tests.
 - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
