@@ -1,8 +1,7 @@
 import { useMemo, useState, type ReactElement } from 'react';
 import { ScreenHeader } from '../components/common/ScreenHeader.tsx';
-import { cardDefinitionsV1 } from '../data/cardCatalogue.ts';
 import {
-  formatShopNumber, getRemainingStock, loadShopSave, purchaseShopItem,
+  formatShopNumber, getRemainingStock, loadShopSave, openEquipmentChest, purchaseShopItem,
   saveShopSave, SHOP_ITEMS, summonCard, type ShopCategory, type ShopItem, type ShopSave,
 } from '../engine/shopStorage.ts';
 
@@ -42,11 +41,9 @@ export function ShopScreen({ onBack }: ShopScreenProps): ReactElement {
     }
     commitSave(result.save);
     if (item.id === 'equipment-chest') {
-      const gear = ['Emberforged Ring', 'Tideglass Pendant', 'Rootbound Charm', 'Stormcall Band', 'Dusksteel Buckle'];
-      const reward = gear[Math.floor(Math.random() * gear.length)];
-      const next = { ...result.save, equipmentItems: [...result.save.equipmentItems, reward] };
-      commitSave(next);
-      setChestReward(reward);
+      const chest = openEquipmentChest(result.save);
+      commitSave(chest.save);
+      setChestReward(chest.reward);
       setNotice({ message: `The chest revealed: ${reward}!`, success: true });
     } else {
       setNotice({ message: `Purchased ${item.name} — ${item.rewardLabel}.`, success: true });

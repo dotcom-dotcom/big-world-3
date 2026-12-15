@@ -83,3 +83,9 @@ export function summonCard(banner: 'standard' | 'premium', current: ShopSave): {
   return { save: next, card };
 }
 export function formatShopNumber(value: number): string { return new Intl.NumberFormat('en-US').format(value); }
+
+const EQUIPMENT_CHEST_POOL = ['Emberforged Ring', 'Tideglass Pendant', 'Rootbound Charm', 'Stormcall Band', 'Dusksteel Buckle'];
+export function openEquipmentChest(current: ShopSave): { save: ShopSave; reward: string } {
+  const reward = EQUIPMENT_CHEST_POOL[Math.floor(Math.random() * EQUIPMENT_CHEST_POOL.length)];
+  return { save: { ...current, equipmentItems: [...current.equipmentItems, reward] }, reward };
+}
