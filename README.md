@@ -2,7 +2,7 @@
 
 A mobile- and desktop-friendly fantasy collectible card game with turn-based battles and roguelite adventure progression.
 
-> **Project status:** Early foundation + first Collection UI/art prototype. The current repository is a starter implementation, not a complete game. Keep scope controlled and ship in verified milestones.
+> **Project status:** Early foundation + first Collection UI/art prototype. A Render Static Site preview Blueprint and CI checks are now prepared on `design/combat-rules-v1.1-review`; the current repository is still a starter implementation, not a complete game. Battle Engine and core gameplay runtime remain unimplemented.
 
 ## Product vision
 
@@ -209,4 +209,5 @@ Check package.json before relying on a script name; not every environment may de
 - [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 44 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
 - [Battle Engine QA Test Oracle v1](docs/battle-engine-qa-test-oracle-v1.md): concrete preconditions, actions, expected state transitions, event counts, and eight numeric damage vectors for QA-001–QA-044.
 - [Power Trigger Registry v1](docs/power-trigger-registry-v1.md): exact event/limit/effect registry for all 16 Powers, Power-specific acceptance tests, and one explicit cleanse-rule blocker.
+- [Render Deployment v1](docs/render-deployment-v1.md): preview-site setup, CI/deploy gates, limitations, and rollback instructions.
 - [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped Antigravity handoff, checkpoints, allowed files, test requirements, and definition of done.
