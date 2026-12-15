@@ -178,6 +178,7 @@ function activatePower(state: BattleState, card: CardDefinitionV1): void {
 function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
   let resolutions = 0;
   let inDefeatWindow = false;
+  let capReached = false;
   while (state.eventQueue.length > 0 && !state.result) {
     const queued = state.eventQueue.shift();
     if (!queued) break;
@@ -203,6 +204,7 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
           if (resolutions >= MAX_POWER_RESOLUTIONS_PER_ROOT) {
             state.debugWarnings.push(`Power resolution cap reached for ${queued.event}; ${state.eventQueue.length} events remain queued.`);
             state.eventQueue = [];
+            capReached = true;
             break;
           }
           resolutions += 1;
@@ -210,10 +212,11 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
           checkTerminal(state);
           if (state.result) break;
         }
-        if (state.result || state.eventQueue.length === 0 && state.player.hp <= 0) break;
+        if (state.result || capReached) break;
       }
-      if (state.result) break;
+      if (state.result || capReached) break;
     }
+    if (capReached) break;
     if (inDefeatWindow) {
       state.eventQueue = [];
       break;
