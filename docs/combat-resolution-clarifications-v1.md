@@ -93,6 +93,12 @@ If one atomic root resolution can produce both HP values of 0 before a terminal 
 8. A trigger whose owner becomes Silenced before its queued activation is processed is skipped and does not consume its limit.
 9. A newly played Power is not active for its own `after_card_played` event. It registers only after that event window closes.
 
+## 6.1 Per-turn trigger counter reset boundary
+
+All `once_per_turn` and `max_per_turn` counters on player-owned Powers reset **once, at the start of each player turn**, before Regeneration and before the `player_turn_start` event is emitted. This is the single reset boundary for every supported Power event, including triggers listening to enemy-turn events. Do not reset a counter at enemy turn start/end or at the moment a particular event is emitted. `once_per_battle` counters never reset during the battle.
+
+This ordering ensures a Power listening to `player_turn_start` is eligible on every player turn, including the turn-start event immediately following the reset. If the player turn is Stunned, counters still reset and the turn-start event still resolves; Stun skips only the action phase.
+
 ## 7. Turn-boundary canonical order
 
 Use this exact order unless the combat rules explicitly state an exception:
