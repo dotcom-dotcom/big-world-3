@@ -35,6 +35,8 @@ export interface BattleState {
   enemyId: string;
   enemyIntentCount: number;
   playerActionSkipped: boolean;
+  enemyDefeatEventQueued: boolean;
+  randomSeed: number;
   turn: number;
   player: CombatantState;
   enemy: CombatantState;
@@ -57,4 +59,5 @@ export interface BattleSetup {
   deck: readonly string[];
   openingHand?: number;
   shuffle?: (cards: string[]) => string[];
+  randomSeed?: number;
 }
