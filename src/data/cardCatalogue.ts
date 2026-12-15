@@ -1744,6 +1744,37 @@ export const cardDefinitionsV1: CardDefinitionV1[] = [
 
 
 /**
+ * Stable catalogue identifiers.
+ *
+ * Treat each card's `id` above as permanent data: save and transmit this value,
+ * never the card's display name or its array position. Renaming a card must not
+ * change its ID.
+ */
+export type CardId = string;
+
+const cardIds = cardDefinitionsV1.map((card) => card.id);
+if (new Set(cardIds).size !== cardIds.length) {
+  throw new Error('Duplicate card IDs detected in cardDefinitionsV1.');
+}
+
+/** O(1) lookup of a card definition by its stable ID. */
+export const CARD_DEFINITIONS_BY_ID: ReadonlyMap<CardId, CardDefinitionV1> =
+  new Map(cardDefinitionsV1.map((card) => [card.id, card]));
+
+/** Resolve a stable card ID; returns undefined for unknown IDs. */
+export function getCardDefinitionById(
+  cardId: CardId,
+): CardDefinitionV1 | undefined {
+  return CARD_DEFINITIONS_BY_ID.get(cardId);
+}
+
+/** Check untrusted saved/network data before using it as a catalogue ID. */
+export function isKnownCardId(value: string): value is CardId {
+  return CARD_DEFINITIONS_BY_ID.has(value);
+}
+
+
+/**
  * Runtime collection entries for the 70-card catalogue.
  * Quantities are assigned by the app's current demo ownership map.
  * Legacy numeric stats remain zeroed and are not combat-authoritative.
