@@ -1,0 +1,679 @@
+diff --git a/src/components/cards/CardArtwork.tsx b/src/components/cards/CardArtwork.tsx
+index 6a12d27..c941151 100644
+--- a/src/components/cards/CardArtwork.tsx
++++ b/src/components/cards/CardArtwork.tsx
+@@ -1,4 +1,6 @@
+ import type { ReactElement } from 'react';
++import type { CardType, ElementType } from '../../types/card.ts';
++import { ProceduralArt } from './ProceduralArt.tsx';
+ 
+ const GENERATED_ART_MAP: Record<string, string> = {
+   'fire-ember-slash': '/art/cards/fire-ember-slash.jpg',
+@@ -11,11 +13,15 @@ const GENERATED_ART_MAP: Record<string, string> = {
+ interface CardArtworkProps {
+   cardId: string;
+   cardName: string;
++  element: ElementType;
++  cardType: CardType;
+ }
+ 
+ export function CardArtwork({
+   cardId,
+   cardName,
++  element,
++  cardType,
+ }: CardArtworkProps): ReactElement {
+   const assetSrc = GENERATED_ART_MAP[cardId];
+ 
+@@ -30,10 +36,5 @@ export function CardArtwork({
+     );
+   }
+ 
+-  return (
+-    <div className="card-art-placeholder" aria-label={`${cardName} illustration pending`}>
+-      <span className="card-art-placeholder-badge">Illustration Pending</span>
+-      <span className="card-art-placeholder-sub">Awaiting Phase 2 Art Batch</span>
+-    </div>
+-  );
++  return <ProceduralArt seed={cardId} label={cardName} element={element} cardType={cardType} />;
+ }
+diff --git a/src/components/cards/CardDetailModal.tsx b/src/components/cards/CardDetailModal.tsx
+index 789f68c..1fc0925 100644
+--- a/src/components/cards/CardDetailModal.tsx
++++ b/src/components/cards/CardDetailModal.tsx
+@@ -63,7 +63,7 @@ export function CardDetailModal({ item, onClose }: CardDetailModalProps): ReactE
+           </div>
+ 
+           <div className="card-art-box card-art-box--modal">
+-            <CardArtwork cardId={card.id} cardName={card.name} />
++            <CardArtwork cardId={card.id} cardName={card.name} element={card.element} cardType={card.cardType} />
+           </div>
+ 
+           <section className="card-detail-section" aria-labelledby="card-effect-heading">
+diff --git a/src/components/cards/CardView.tsx b/src/components/cards/CardView.tsx
+index 2977553..549a933 100644
+--- a/src/components/cards/CardView.tsx
++++ b/src/components/cards/CardView.tsx
+@@ -1,4 +1,4 @@
+-import type { ReactElement } from 'react';
++import type { PointerEvent, ReactElement } from 'react';
+ import { RARITY_LABELS } from '../../engine/cardRules.ts';
+ import type { OwnedCard } from '../../types/card.ts';
+ import { ElementIcon } from '../icons/FantasyIcons.tsx';
+@@ -9,6 +9,19 @@ interface CardViewProps {
+   onInspect: (item: OwnedCard) => void;
+ }
+ 
++function tilt(event: PointerEvent<HTMLButtonElement>): void {
++  if (event.pointerType !== 'mouse') return;
++  const el = event.currentTarget;
++  const box = el.getBoundingClientRect();
++  el.style.setProperty('--px', String((event.clientX - box.left) / box.width));
++  el.style.setProperty('--py', String((event.clientY - box.top) / box.height));
++}
++
++function resetTilt(event: PointerEvent<HTMLButtonElement>): void {
++  event.currentTarget.style.removeProperty('--px');
++  event.currentTarget.style.removeProperty('--py');
++}
++
+ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
+   const { card, quantity } = item;
+ 
+@@ -19,8 +32,11 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
+       data-element={card.element}
+       data-rarity={card.rarity}
+       onClick={() => onInspect(item)}
++      onPointerMove={tilt}
++      onPointerLeave={resetTilt}
+       aria-label={`${card.name}, ${card.element} ${card.rarity} ${card.cardType}, cost ${card.energyCost}. ${card.effectText}`}
+     >
++      <span className="card-foil" aria-hidden="true" />
+       <div className="card-inner-bezel">
+         <div className="card-top-bar">
+           <span className="energy-crystal" title={`Energy Cost: ${card.energyCost}`}>
+@@ -39,7 +55,7 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
+         </div>
+ 
+         <div className="card-art-box">
+-          <CardArtwork cardId={card.id} cardName={card.name} />
++          <CardArtwork cardId={card.id} cardName={card.name} element={card.element} cardType={card.cardType} />
+         </div>
+ 
+         <div className="card-title-row">
+diff --git a/src/components/cards/ProceduralArt.tsx b/src/components/cards/ProceduralArt.tsx
+new file mode 100644
+index 0000000..f82c69e
+--- /dev/null
++++ b/src/components/cards/ProceduralArt.tsx
+@@ -0,0 +1,68 @@
++import { useId, type ReactElement } from 'react';
++import type { CardType, ElementType } from '../../types/card.ts';
++
++const SKY: Record<ElementType, [string, string, string]> = {
++  fire: ['#2a0a12', '#a3271b', '#ffb347'],
++  water: ['#04142e', '#0e5a8a', '#9be8ff'],
++  nature: ['#05201a', '#17694a', '#b7f56b'],
++  lightning: ['#12082e', '#4c2a9e', '#f0d9ff'],
++  earth: ['#1d120b', '#7a4a22', '#f2c57c'],
++  light: ['#3a2a10', '#b98a25', '#fffbe0'],
++  dark: ['#08030f', '#3b0f52', '#f08cff'],
++};
++
++const SIGIL: Record<CardType, string> = {
++  attack: 'M100 38 L110 52 V112 H128 V122 H106 V146 H94 V122 H72 V112 H90 V52Z',
++  skill: 'M100 45 L140 60 V95 Q136 128 100 145 Q64 128 60 95 V60Z',
++  power: 'M100 40 L112 80 L154 92 L112 106 L100 148 L88 106 L46 92 L88 80Z',
++  spell: 'M100 45 a48 48 0 1 0 .1 0Z M100 58 L133 118 H67Z',
++};
++
++/** Deterministic number generator, so a card always gets the same picture. */
++function seeded(text: string): () => number {
++  let h = 2166136261;
++  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
++  return () => {
++    h = Math.imul(h ^ (h >>> 15), 2246822519) + 0x6d2b79f5;
++    return ((h >>> 0) % 1000) / 1000;
++  };
++}
++
++function motif(element: ElementType, x: number, s: number): string {
++  const y = 180;
++  switch (element) {
++    case 'fire': return `M${x - 18} ${y} Q${x - 24} ${y - s * .6} ${x + 4} ${y - s} Q${x - 2} ${y - s * .5} ${x + 22} ${y}Z`;
++    case 'water': return `M${x - 60} ${y} Q${x - 20} ${y - s * .7} ${x + 20} ${y - s * .25} T${x + 80} ${y}Z`;
++    case 'nature': return `M${x} ${y} Q${x - s * .5} ${y - s * .5} ${x} ${y - s} Q${x + s * .5} ${y - s * .5} ${x} ${y}Z`;
++    case 'lightning': return `M${x} 0 L${x - 14} ${s} L${x} ${s} L${x - 10} ${s + 55} L${x + 20} ${s - 14} L${x + 5} ${s - 14} L${x + 18} 0Z`;
++    case 'earth': return `M${x - 55} ${y} L${x} ${y - s} L${x + 55} ${y}Z`;
++    case 'light': return `M100 80 L${x * 2 - 100} 180 L${x * 2 - 80} 180Z`;
++    case 'dark': return `M${x - 8} ${y} L${x} ${y - s * 1.2} L${x + 10} ${y}Z`;
++  }
++}
++
++export function ProceduralArt({ seed, label, element, cardType }: {
++  seed: string; label: string; element: ElementType; cardType: CardType;
++}): ReactElement {
++  const id = useId();
++  const rand = seeded(seed);
++  const [deep, mid, glow] = SKY[element];
++  const shapes = Array.from({ length: 6 }, (_, i) => motif(element, i * 36 + rand() * 30, 45 + rand() * 70));
++  const sparks = Array.from({ length: 14 }, () => ({ x: rand() * 200, y: rand() * 170, r: .6 + rand() * 1.8, d: rand() * 4 }));
++
++  return (
++    <svg className="card-art-img" viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`${label} emblem art`}>
++      <defs>
++        <radialGradient id={id} cx={.3 + rand() * .4} cy=".42" r=".75">
++          <stop offset="0" stopColor={glow} />
++          <stop offset=".3" stopColor={mid} />
++          <stop offset="1" stopColor={deep} />
++        </radialGradient>
++      </defs>
++      <rect width="200" height="180" fill={`url(#${id})`} />
++      {shapes.map((d, i) => <path key={i} d={d} fill={i % 2 ? deep : glow} opacity={i % 2 ? .7 : .28} />)}
++      <path d={SIGIL[cardType]} fill={deep} fillOpacity=".55" fillRule="evenodd" stroke={glow} strokeWidth="2.5" />
++      {sparks.map((p, i) => <circle key={i} className="art-spark" cx={p.x} cy={p.y} r={p.r} fill={glow} style={{ animationDelay: `-${p.d}s` }} />)}
++    </svg>
++  );
++}
+diff --git a/src/data/cardCatalogue.ts b/src/data/cardCatalogue.ts
+index 8812d87..1be9534 100644
+--- a/src/data/cardCatalogue.ts
++++ b/src/data/cardCatalogue.ts
+@@ -1,4 +1,5 @@
+ import type { CardEffect, CardType, ElementType, OwnedCard, PowerTrigger, RarityType } from '../types/card.ts';
++import { expansionCards } from './expansionCards.ts';
+ 
+ export interface CardDefinitionV1 {
+   id: string;
+@@ -1744,11 +1745,11 @@ export const cardDefinitionsV1: CardDefinitionV1[] = [
+ 
+ 
+ /**
+- * Runtime collection entries for the 70-card catalogue.
++ * Runtime collection entries for the catalogue.
+  * Quantities are assigned by the app's current demo ownership map.
+  * Legacy numeric stats remain zeroed and are not combat-authoritative.
+  */
+-export const CARD_CATALOGUE: OwnedCard[] = cardDefinitionsV1.map((card) => ({
++export const CARD_CATALOGUE: OwnedCard[] = [...cardDefinitionsV1, ...expansionCards].map((card) => ({
+   card: { ...card, hp: 0, attack: 0, def: 0 },
+   quantity: 0,
+ }));
+diff --git a/src/data/expansionCards.ts b/src/data/expansionCards.ts
+new file mode 100644
+index 0000000..77ec4c6
+--- /dev/null
++++ b/src/data/expansionCards.ts
+@@ -0,0 +1,355 @@
++import type { CardDefinitionV1 } from './cardCatalogue.ts';
++
++/** Expansion batch of 14 cards, two per element. Not yet balance-audited. */
++export const expansionCards: CardDefinitionV1[] = [
++  {
++    "id": "fire-magma-lance",
++    "name": "Magma Lance",
++    "element": "fire",
++    "rarity": "epic",
++    "cardType": "attack",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 13,
++        "damageType": "attack",
++        "hits": 1,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      },
++      {
++        "kind": "apply_status",
++        "target": "single_enemy",
++        "status": "burn",
++        "stacks": 2
++      }
++    ],
++    "effectText": "Deal 13 Attack damage. Apply 2 Burn.",
++    "loreText": "It remembers being a mountain."
++  },
++  {
++    "id": "fire-phoenix-feather",
++    "name": "Phoenix Feather",
++    "element": "fire",
++    "rarity": "rare",
++    "cardType": "skill",
++    "energyCost": 1,
++    "effects": [
++      {
++        "kind": "heal",
++        "target": "self",
++        "amount": 4
++      },
++      {
++        "kind": "draw",
++        "target": "self",
++        "amount": 1
++      }
++    ],
++    "effectText": "Heal 4 HP. Draw 1.",
++    "loreText": "Still warm after a hundred winters."
++  },
++  {
++    "id": "water-coral-bulwark",
++    "name": "Coral Bulwark",
++    "element": "water",
++    "rarity": "common",
++    "cardType": "skill",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "gain_block",
++        "target": "self",
++        "amount": 11
++      },
++      {
++        "kind": "heal",
++        "target": "self",
++        "amount": 2
++      }
++    ],
++    "effectText": "Gain 11 Block. Heal 2 HP.",
++    "loreText": "The reef gives ground to no tide."
++  },
++  {
++    "id": "water-abyss-tide",
++    "name": "Abyss Tide",
++    "element": "water",
++    "rarity": "legendary",
++    "cardType": "spell",
++    "energyCost": 3,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "all_enemies",
++        "amount": 11,
++        "damageType": "spell",
++        "hits": 1,
++        "scalesWithStrength": false,
++        "affectedByWeak": false,
++        "affectedByVulnerable": false
++      },
++      {
++        "kind": "apply_status",
++        "target": "all_enemies",
++        "status": "freeze",
++        "stacks": 1
++      }
++    ],
++    "effectText": "Deal 11 Spell damage to all enemies. Apply 1 Freeze to all enemies.",
++    "loreText": "The deep rises without a sound."
++  },
++  {
++    "id": "nature-fang-vine",
++    "name": "Fang Vine",
++    "element": "nature",
++    "rarity": "common",
++    "cardType": "attack",
++    "energyCost": 1,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 6,
++        "damageType": "attack",
++        "hits": 1,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      },
++      {
++        "kind": "apply_status",
++        "target": "single_enemy",
++        "status": "poison",
++        "stacks": 2
++      }
++    ],
++    "effectText": "Deal 6 Attack damage. Apply 2 Poison.",
++    "loreText": "It bites, then waits."
++  },
++  {
++    "id": "nature-moonlit-grove",
++    "name": "Moonlit Grove",
++    "element": "nature",
++    "rarity": "epic",
++    "cardType": "skill",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "apply_status",
++        "target": "self",
++        "status": "regeneration",
++        "stacks": 3
++      },
++      {
++        "kind": "gain_block",
++        "target": "self",
++        "amount": 6
++      }
++    ],
++    "effectText": "Gain 3 Regeneration. Gain 6 Block.",
++    "loreText": "Rest is a kind of armour."
++  },
++  {
++    "id": "lightning-twin-bolts",
++    "name": "Twin Bolts",
++    "element": "lightning",
++    "rarity": "common",
++    "cardType": "attack",
++    "energyCost": 1,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 4,
++        "damageType": "attack",
++        "hits": 2,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      }
++    ],
++    "effectText": "Deal 4 Attack damage 2 times.",
++    "loreText": "Thunder only needs to be heard once."
++  },
++  {
++    "id": "lightning-sky-dragon-roar",
++    "name": "Sky Dragon Roar",
++    "element": "lightning",
++    "rarity": "mythic",
++    "cardType": "spell",
++    "energyCost": 3,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 18,
++        "damageType": "spell",
++        "hits": 1,
++        "scalesWithStrength": false,
++        "affectedByWeak": false,
++        "affectedByVulnerable": false
++      },
++      {
++        "kind": "gain_energy",
++        "target": "self",
++        "amount": 1
++      },
++      {
++        "kind": "draw",
++        "target": "self",
++        "amount": 1
++      }
++    ],
++    "effectText": "Deal 18 Spell damage. Gain 1 temporary Energy. Draw 1.",
++    "loreText": "The clouds answer to one voice."
++  },
++  {
++    "id": "earth-boulder-toss",
++    "name": "Boulder Toss",
++    "element": "earth",
++    "rarity": "common",
++    "cardType": "attack",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 14,
++        "damageType": "attack",
++        "hits": 1,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      }
++    ],
++    "effectText": "Deal 14 Attack damage.",
++    "loreText": "Simple plans rarely miss."
++  },
++  {
++    "id": "earth-crystal-carapace",
++    "name": "Crystal Carapace",
++    "element": "earth",
++    "rarity": "rare",
++    "cardType": "skill",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "gain_block",
++        "target": "self",
++        "amount": 13
++      },
++      {
++        "kind": "apply_status",
++        "target": "self",
++        "status": "strength",
++        "stacks": 1
++      }
++    ],
++    "effectText": "Gain 13 Block. Gain 1 Strength.",
++    "loreText": "Pressure made it, pressure cannot break it."
++  },
++  {
++    "id": "light-lantern-vow",
++    "name": "Lantern Vow",
++    "element": "light",
++    "rarity": "common",
++    "cardType": "skill",
++    "energyCost": 1,
++    "effects": [
++      {
++        "kind": "gain_block",
++        "target": "self",
++        "amount": 5
++      },
++      {
++        "kind": "draw",
++        "target": "self",
++        "amount": 1
++      }
++    ],
++    "effectText": "Gain 5 Block. Draw 1.",
++    "loreText": "Someone keeps the road lit."
++  },
++  {
++    "id": "light-solar-lion",
++    "name": "Solar Lion",
++    "element": "light",
++    "rarity": "legendary",
++    "cardType": "attack",
++    "energyCost": 3,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 20,
++        "damageType": "attack",
++        "hits": 1,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      },
++      {
++        "kind": "heal",
++        "target": "self",
++        "amount": 5
++      }
++    ],
++    "effectText": "Deal 20 Attack damage. Heal 5 HP.",
++    "loreText": "Its mane is the first hour of day."
++  },
++  {
++    "id": "dark-night-fang",
++    "name": "Night Fang",
++    "element": "dark",
++    "rarity": "rare",
++    "cardType": "attack",
++    "energyCost": 1,
++    "effects": [
++      {
++        "kind": "damage",
++        "target": "single_enemy",
++        "amount": 9,
++        "damageType": "attack",
++        "hits": 1,
++        "scalesWithStrength": true,
++        "affectedByWeak": true,
++        "affectedByVulnerable": true
++      },
++      {
++        "kind": "apply_status",
++        "target": "single_enemy",
++        "status": "vulnerable",
++        "stacks": 1
++      }
++    ],
++    "effectText": "Deal 9 Attack damage. Apply 1 Vulnerable.",
++    "loreText": "You feel it after it is gone."
++  },
++  {
++    "id": "dark-eclipse-oracle",
++    "name": "Eclipse Oracle",
++    "element": "dark",
++    "rarity": "epic",
++    "cardType": "spell",
++    "energyCost": 2,
++    "effects": [
++      {
++        "kind": "apply_status",
++        "target": "all_enemies",
++        "status": "weak",
++        "stacks": 2
++      },
++      {
++        "kind": "draw",
++        "target": "self",
++        "amount": 2
++      }
++    ],
++    "effectText": "Apply 2 Weak to all enemies. Draw 2.",
++    "loreText": "She reads only the unlit stars."
++  }
++];
+diff --git a/src/main.tsx b/src/main.tsx
+index d28fe0f..4965796 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
+ import App from './App.tsx';
+ import './styles/theme.css';
+ import './styles/card-polish.css';
++import './styles/card-fx.css';
+ 
+ createRoot(document.getElementById('root')!).render(
+   <StrictMode>
+diff --git a/src/screens/CollectionScreen.tsx b/src/screens/CollectionScreen.tsx
+index a8fc1b8..56ee102 100644
+--- a/src/screens/CollectionScreen.tsx
++++ b/src/screens/CollectionScreen.tsx
+@@ -55,9 +55,28 @@ const INITIAL_FILTER: CollectionFilter = {
+   sortBy: 'rarity',
+ };
+ 
++const CARD_THEMES = [['classic', 'Classic'], ['fullart', 'Full art'], ['parchment', 'Parchment']] as const;
++
++function savedTheme(): string {
++  try {
++    return localStorage.getItem('card-theme') ?? 'classic';
++  } catch {
++    return 'classic';
++  }
++}
++
+ export function CollectionScreen({ items, onBack }: CollectionScreenProps): ReactElement {
+   const [filter, setFilter] = useState<CollectionFilter>(INITIAL_FILTER);
+   const [showcaseOnly, setShowcaseOnly] = useState<boolean>(true);
++  const [theme, setTheme] = useState(savedTheme);
++  const chooseTheme = (id: string): void => {
++    setTheme(id);
++    try {
++      localStorage.setItem('card-theme', id);
++    } catch {
++      // Storage blocked: the choice lasts for this visit only.
++    }
++  };
+   const [selectedItem, setSelectedItem] = useState<OwnedCard | null>(null);
+ 
+   const visibleItems = useMemo(() => {
+@@ -186,7 +205,14 @@ export function CollectionScreen({ items, onBack }: CollectionScreenProps): Reac
+         </div>
+       </div>
+ 
+-      {visibleItems.length === 0 ? (
++        <div className="theme-picker" role="group" aria-label="Card style">
++          <span>Card style</span>
++          {CARD_THEMES.map(([id, name]) => (
++            <button key={id} type="button" aria-pressed={theme === id} onClick={() => chooseTheme(id)}>{name}</button>
++          ))}
++        </div>
++
++              {visibleItems.length === 0 ? (
+         <div className="fantasy-panel placeholder-panel">
+           <h2 style={{ margin: 0 }}>No matching relics</h2>
+           <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+@@ -194,7 +220,7 @@ export function CollectionScreen({ items, onBack }: CollectionScreenProps): Reac
+           </p>
+         </div>
+       ) : (
+-        <div className="collection-grid vault-grid">
++<div data-card-theme={theme} className="collection-grid vault-grid">
+           {visibleItems.map((item) => (
+             <CardView key={item.card.id} item={item} onInspect={setSelectedItem} />
+           ))}
+diff --git a/src/styles/card-fx.css b/src/styles/card-fx.css
+new file mode 100644
+index 0000000..3ec44ae
+--- /dev/null
++++ b/src/styles/card-fx.css
+@@ -0,0 +1,41 @@
++/* Tilt, foil, sparks, reveal and card themes. */
++.card-foil { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: color-dodge; transition: opacity .25s;
++  background:
++    radial-gradient(circle at calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%), rgba(255,255,255,.35), transparent 40%),
++    linear-gradient(115deg, transparent 30%, rgba(80,220,255,.28) 43%, rgba(255,110,220,.25) 50%, rgba(255,220,100,.28) 57%, transparent 70%);
++  background-size: 100% 100%, 250% 250%;
++  background-position: 0 0, calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%); }
++.card-frame--action:is([data-rarity='rare'], [data-rarity='common']):hover .card-foil { opacity: .3; }
++.card-frame--action:is([data-rarity='epic'], [data-rarity='legendary'], [data-rarity='mythic']):hover .card-foil { opacity: .9; }
++.card-frame.card-frame--action:not(.card-frame--modal):hover {
++  transform: perspective(900px) rotateX(calc((.5 - var(--py, .5)) * 12deg)) rotateY(calc((var(--px, .5) - .5) * 14deg)) translateY(-6px);
++  transition: transform .08s linear; }
++.card-frame[data-rarity='mythic'] { animation: mythic-pulse 3s ease-in-out infinite; }
++@keyframes mythic-pulse { 50% { box-shadow: 0 0 30px var(--rarity-glow); } }
++.art-spark { animation: spark 4s ease-in-out infinite; }
++@keyframes spark { 0%, 100% { opacity: .1; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-6px); } }
++.card-frame--modal { animation: reveal .55s cubic-bezier(.2,.8,.2,1); }
++@keyframes reveal { from { opacity: 0; transform: perspective(1000px) rotateY(-90deg) scale(.85); } }
++
++.theme-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
++.theme-picker button { padding: .4rem .9rem; border-radius: 99px; border: 1px solid var(--border-arcane); background: var(--bg-panel); color: var(--text-secondary); cursor: pointer; }
++.theme-picker button[aria-pressed='true'] { border-color: var(--border-gold-bright); color: var(--gold-400); }
++
++/* Full art: the picture fills the card, text floats on a shade. */
++[data-card-theme='fullart'] .card-art-box { position: absolute; inset: 0; aspect-ratio: auto; border: 0; z-index: 0; }
++[data-card-theme='fullart'] .card-inner-bezel { position: relative; overflow: hidden; }
++[data-card-theme='fullart'] :is(.card-top-bar, .card-title-row, .card-effect-box, .card-bottom-row) { position: relative; z-index: 1; }
++[data-card-theme='fullart'] .card-title-row { margin-top: auto; text-shadow: 0 1px 6px #000; }
++[data-card-theme='fullart'] .card-effect-box { flex: 0; backdrop-filter: blur(5px); background: rgba(5,8,18,.7); }
++[data-card-theme='fullart'] .card-bottom-row { background: rgba(5,8,18,.7); border-radius: 6px; padding: 0 .4rem; }
++
++/* Parchment: old spellbook pages. */
++[data-card-theme='parchment'] .card-frame--action .card-inner-bezel { background: radial-gradient(circle at 50% 30%, #f6e7c1, #cfae72); }
++[data-card-theme='parchment'] :is(.card-name, .card-rarity-label, .card-inspect-hint, .card-type-tag) { color: #3b2410; text-shadow: none; }
++[data-card-theme='parchment'] .card-effect-box { background: rgba(255,248,225,.65); }
++[data-card-theme='parchment'] :is(.card-skill-text, .card-skill-label) { color: #35210f; }
++
++@media (prefers-reduced-motion: reduce) {
++  .card-frame, .art-spark, .card-frame--modal { animation: none !important; }
++  .card-frame.card-frame--action:not(.card-frame--modal):hover { transform: none; }
++}
