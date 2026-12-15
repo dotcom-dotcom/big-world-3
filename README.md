@@ -203,7 +203,8 @@ Check package.json before relying on a script name; not every environment may de
 - [Recruitment Gacha System v1](docs/recruitment-gacha-v1.md): banner families, rarity odds, pity carry-over, 1x/10x pulls, currencies, duplicates, and anti-exploit requirements.
 - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
 - [70-Card Expansion Proposal](docs/card-expansion-70-v1.md): expands the catalogue to ten cards per element; the TypeScript payload catalogue is authoritative for exact effects.
-- [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): structured design payloads for all 70 cards; not yet runtime data.
+- [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): authoritative structured design payloads for all 70 cards; copied into `src/data/cardCatalogue.ts` for runtime use.
 - [70-Card Numerical & Interaction Audit](docs/card-balance-audit-70-v1.md): static cost-to-value review, Power/status risks, and deterministic playtest matrix.
-- [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 30 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
-- [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped Antigravity handoff, checkpoints, allowed files, test requirements, and definition of done.
+- [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 42 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
+- [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped implementation handoff, checkpoints, allowed files, test requirements, and definition of done.
+- [Battle Engine Runtime v1](docs/battle-engine-runtime-v1.md): implemented engine modules, API example, current limitations, and verification commands.
