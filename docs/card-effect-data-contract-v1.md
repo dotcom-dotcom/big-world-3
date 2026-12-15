@@ -318,6 +318,7 @@ Reject a card or enemy definition when:
 - A `max_per_turn` trigger has no positive integer `max`.
 - An effect references an unknown status or Power ID.
 - An enemy has no intents, an intent has no effects, or an intent kind is missing.
+- An enemy intent uses player-only effects (`draw`, `gain_energy`, or `add_power`) in v1. An enemy Attack intent must contain at least one `damageType: 'attack'` effect targeting `single_enemy`.
 - A card's visible `effectText` contradicts its structured effects. This is a review/test requirement; do not parse prose to validate semantics.
 
 Suggested safety caps for the first prototype:
@@ -343,7 +344,7 @@ These are safety limits, not balance targets. The shared Energy function may gra
 - Draw effects obey the hand limit. Excess cards are discarded immediately.
 - A non-Power card emits `after_card_played` only after all its effects resolve. For a Power, resolve entry effects, emit `after_card_played` to Powers that were active before this card was committed, then register the new Power's triggers. A Power never triggers itself on the same play.
 - A card cancelled by Freeze does not emit `after_card_played`.
-- Enemy intent effects resolve using the same effect executor as card effects, with targets interpreted relative to the enemy actor.
+- Enemy intent effects resolve using the same effect executor as card effects, with targets interpreted relative to the enemy actor. In v1, enemy intents cannot draw cards, gain player Energy, or add Powers.
 - An intent cancelled by Freeze or skipped by Stun is consumed; the enemy advances to the next listed intent.
 
 ## 6. Migration plan
