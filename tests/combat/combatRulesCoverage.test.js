@@ -235,3 +235,43 @@ test('validator rejects empty enemy intents and malformed card targets', () => {
   ]);
   assert.equal(validateCardDefinitions([...cardDefinitionsV1, invalidCard]).valid, false);
 });
+
+
+test('player Block protects through the enemy turn and resets at next player start', () => {
+  const state = makeBattle();
+  state.player.block = 10;
+  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(nextTurn.player.hp, 50);
+  assert.equal(nextTurn.player.block, 0);
+  assert.equal(nextTurn.turn, 2);
+});
+
+test('enemy Block protects through the player action and resets at enemy turn start', () => {
+  const state = makeBattle();
+  state.enemy.block = 9;
+  const played = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
+  assert.equal(played.state.enemy.block, 2);
+  const nextTurn = endPlayerTurn(played.state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(nextTurn.enemy.block, 0);
+});
+
+test('discard pile is reshuffled deterministically when the draw pile is empty', () => {
+  const state = makeBattle();
+  const drawCard = customCard('qa-reshuffle', [{ kind: 'draw', target: 'self', amount: 1 }]);
+  state.hand.push(drawCard.id);
+  state.drawPile = [];
+  state.discardPile = ['fire-cinder-guard'];
+  const result = playCard(state, drawCard.id, [...cardDefinitionsV1, drawCard]);
+  assert.equal(result.state.hand.includes('fire-cinder-guard'), true);
+  assert.equal(result.state.discardPile.includes('fire-cinder-guard'), false);
+});
+
+test('player defeat interrupts the enemy turn before its end-of-turn status ticks', () => {
+  const state = makeBattle();
+  state.player.hp = 4;
+  state.enemy.statuses.burn = { stacks: 2 };
+  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
+  assert.equal(result.result, 'defeat');
+  assert.equal(result.enemy.hp, 40);
+  assert.equal(result.enemy.statuses.burn.stacks, 2);
+});
