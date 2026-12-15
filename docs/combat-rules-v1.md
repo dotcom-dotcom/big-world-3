@@ -98,7 +98,8 @@ function grantEnergy(turn: TurnEnergy, requested: number) {
     turn.energy < 0 ||
     !Number.isInteger(turn.bonusGranted) ||
     turn.bonusGranted < 0 ||
-    turn.bonusGranted > BONUS_CAP
+    turn.bonusGranted > BONUS_CAP ||
+    turn.energy > BASE_ENERGY + turn.bonusGranted
   ) {
     throw new Error('Invalid turn Energy state');
   }
@@ -140,9 +141,10 @@ Use one shared damage pipeline for player and enemy actions.
 2. If `damageType` is `attack`, add Strength when the effect is configured to scale with Strength.
 3. Apply Weak to the attacker: reduce Attack damage by 25% per Weak stack, rounded down, minimum 0.
 4. Apply Vulnerable to the defender: increase Attack damage by 25% per Vulnerable stack, rounded down. Weak and Vulnerable each cap at 2 stacks (maximum 50%).
-5. Apply any explicitly defined card-specific modifier.
-6. If the damage type is `true`, bypass Shield and Block. Otherwise, consume one Shield charge to negate the entire direct-damage hit; if no Shield is present, consume Block, then reduce HP by the remainder.
-7. Emit damage events only for damage that was actually applied. A fully blocked or Shield-negated hit does not emit `after_damage_dealt`.
+5. If the damage type is `true`, bypass Shield and Block. Otherwise, consume one Shield charge to negate the entire direct-damage hit; if no Shield is present, consume Block, then reduce HP by the remainder.
+6. Emit damage events only for damage that was actually applied. A fully blocked or Shield-negated hit does not emit `after_damage_dealt`.
+
+For Attack damage, the exact modifier order is: add configured Strength, floor after Weak reduction, then floor after Vulnerable increase. Do not reorder these operations. Card-specific damage modifiers are deferred until a typed modifier and its position in this pipeline are explicitly designed and tested.
 
 Defaults:
 - `attack` damage is affected by Weak and Vulnerable and may scale with Strength when its effect data says so.
