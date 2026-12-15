@@ -330,3 +330,32 @@
   font-size: .62rem;
   line-height: 1.35;
 }
+
+
+/* Catalogue polish: elemental identity and a quiet, readable unowned state. */
+.card-frame--action[data-element='fire'] { --card-accent: #f07843; }
+.card-frame--action[data-element='water'] { --card-accent: #55b8ed; }
+.card-frame--action[data-element='nature'] { --card-accent: #72bd78; }
+.card-frame--action[data-element='lightning'] { --card-accent: #e6c85c; }
+.card-frame--action[data-element='earth'] { --card-accent: #c49a69; }
+.card-frame--action[data-element='light'] { --card-accent: #f0df9a; }
+.card-frame--action[data-element='dark'] { --card-accent: #a58bd8; }
+
+.card-frame--action .card-quantity-pill--unowned {
+  padding: .24rem .45rem;
+  border: 1px solid rgba(203, 213, 225, .18);
+  border-radius: 999px;
+  background: rgba(148, 163, 184, .08);
+  color: rgba(226, 232, 240, .7);
+  font-size: .52rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.card-frame--action .card-effect-box {
+  border-top: 1px solid color-mix(in srgb, var(--card-accent) 36%, transparent);
+}
+
+.card-frame--action .card-rarity-label {
+  color: color-mix(in srgb, var(--card-accent) 68%, #f8fafc);
+}
