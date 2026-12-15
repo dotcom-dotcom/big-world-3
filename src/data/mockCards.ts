@@ -97,7 +97,7 @@ export const MOCK_COLLECTION: OwnedCard[] = [
       effectText: 'Gain 6 Block. Heal 5 HP and cleanse 1 debuff.',
       loreText: 'Petals of the World Tree mend bone and spirit alike.',
     },
-    quantity: 2,
+    quantity: 3,
   },
   {
     card: {
@@ -146,7 +146,7 @@ export const MOCK_COLLECTION: OwnedCard[] = [
       effectText: 'Gain 14 Block. Retain up to 6 Block next turn.',
       loreText: 'Mountains do not flinch when thunder speaks.',
     },
-    quantity: 2,
+    quantity: 3,
   },
   {
     card: {
@@ -179,7 +179,7 @@ export const MOCK_COLLECTION: OwnedCard[] = [
       effectText: 'Gain 7 Block. Grant 2 Strength this turn.',
       loreText: 'Dawn breaks sharpest on the edge of defeat.',
     },
-    quantity: 2,
+    quantity: 3,
   },
   {
     card: {
@@ -212,7 +212,7 @@ export const MOCK_COLLECTION: OwnedCard[] = [
       effectText: 'Lose 3 HP. Gain 2 Energy and draw 2 cards.',
       loreText: 'The abyss always pays in full, if you pay first.',
     },
-    quantity: 2,
+    quantity: 3,
   },
   {
     card: {
