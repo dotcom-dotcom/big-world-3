@@ -2,7 +2,7 @@
 
 **Status:** Design draft only. Names, roles, and effect concepts are proposed for review; numeric balance is intentionally not locked.  
 **Set target:** 42 cards, six per element.  
-**Compatibility target:** Existing `CardDefinition` fields in `src/types/card.ts` (attack / skill / power / spell).  
+**Compatibility target:** The proposed typed-effect contract in `docs/card-effect-data-contract-v1.md`; current legacy `hp` / `attack` / `def` fields are display-only during migration.  
 **Owner:** ChatGPT — Game Director & QA. **Review:** Gemini for visual identity. **Approval:** User. **Implementation:** Antigravity only after approval.
 
 ## Roster distribution
