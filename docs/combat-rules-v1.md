@@ -1,4 +1,4 @@
-# Combat Rules v1.0 — First Playable Prototype
+# Combat Rules v1.1 — First Playable Prototype
 
 **Status:** Combat direction A approved by the Product Owner on 2026-12-15; detailed mechanics remain a proposed v1 rules contract pending final review. This document deliberately chooses a small, deterministic ruleset so the first battle can be implemented and tested without hidden interactions.  
 **Design owner:** ChatGPT — Game Director & QA. **Review:** Gemini for readability/feedback. **Approval:** User. **Implementation:** Antigravity after approval.  
@@ -57,8 +57,9 @@ Rules:
 ### Player turn
 1. **Turn reset:** set player Block to 0, set Energy to exactly 3, reset bonus Energy granted this turn to 0, and reset cards played this turn to 0.
 2. **Start effects:** resolve Regeneration, then active Power start-of-turn triggers in activation order. Any Energy gain uses the shared `grantEnergy` function.
-3. **Draw:** on the first player turn, do not draw again because the opening hand already contains 5 cards. On every later player turn, draw 1 card.
-4. **Play:** play legal cards while Energy, target, status, and the 30-card turn limit allow.
+3. **Stun check:** if the player is Stunned, skip the draw and card-play steps, then proceed to end-of-turn effects. Start-of-turn statuses and Power triggers have already resolved.
+4. **Draw:** if not Stunned, on the first player turn do not draw again because the opening hand already contains 5 cards. On every later player turn, draw 1 card.
+5. **Play:** if not Stunned, play legal cards while Energy, target, status, and the 30-card turn limit allow.
 5. **End turn:** resolve player end-of-turn effects in this order: Burn, Poison, then Power end-of-turn triggers. Decrement timed statuses after their end-of-turn resolution.
 6. Resolve defeat immediately if a combatant reaches 0 HP, subject only to the lethal-hit trigger rule in §7.
 
@@ -76,6 +77,44 @@ If a combatant reaches 0 HP, stop ordinary actions and turn steps immediately. T
 - **Base Energy:** exactly 3 at the start of every player turn. It does not increase with turn count.
 - **Bonus Energy:** all gains beyond the base 3 must use one shared `grantEnergy` path. The total bonus granted during a turn is capped at +4. Spending Energy never reduces the bonus counter or reopens the cap.
 - **Maximum Energy available to spend in one turn:** 7 total (3 base + up to 4 bonus), regardless of how much Energy has already been spent when a gain occurs.
+
+The shared helper is the only permitted way to increase Energy during a turn:
+
+~~~ts
+const BASE_ENERGY = 3;
+const BONUS_CAP = 4;
+
+interface TurnEnergy {
+  energy: number;
+  bonusGranted: number;
+}
+
+function grantEnergy(turn: TurnEnergy, requested: number) {
+  if (!Number.isInteger(requested) || requested <= 0) {
+    throw new Error('Invalid Energy gain');
+  }
+  if (
+    !Number.isInteger(turn.energy) ||
+    turn.energy < 0 ||
+    !Number.isInteger(turn.bonusGranted) ||
+    turn.bonusGranted < 0 ||
+    turn.bonusGranted > BONUS_CAP
+  ) {
+    throw new Error('Invalid turn Energy state');
+  }
+
+  const granted = Math.min(requested, BONUS_CAP - turn.bonusGranted);
+  return {
+    turn: {
+      energy: turn.energy + granted,
+      bonusGranted: turn.bonusGranted + granted,
+    },
+    granted,
+  };
+}
+~~~
+
+Only the turn-start procedure may set Energy directly to the base value of 3 and reset `bonusGranted` to 0. Card costs may subtract Energy; all gains must use this helper. A request that exceeds the remaining cap is partially granted (or grants 0); the card's other valid effects still resolve.
 - Unspent Energy is lost at the end of the turn. Energy never carries over.
 - Wellspring, when integrated later, is one optional +1 bonus grant per eligible battle. It may be activated at any point during that battle; it is consumed only if at least 1 Energy is actually granted. It is not a card or Power and does not trigger Power events.
 - **Card-play limit:** at most 30 cards may be played by the player in one turn. Every committed play counts, including 0-cost cards, Powers, cards auto-played by effects, and Attack cards cancelled by Freeze after their cost is paid. Once the limit is reached, further cards cannot be played and remain in hand; no Energy is spent for a rejected play. The counter resets at the next player turn.
@@ -160,7 +199,7 @@ Durations are measured in the affected combatant's own turns. Timed statuses dec
 ## 7. Permanent powers and trigger safety
 
 - A Power's Energy cost is paid before its entry effects resolve.
-- Resolve a Power's one-time entry effects first. Register its passive triggers only if the entry effects complete and the battle is still active.
+- Resolve a Power's one-time entry effects first. Emit the `after_card_played` event to Powers that were already active before this card was committed. Then register the newly played Power's passive triggers if its entry effects completed and the battle is still active. A Power does not trigger itself on the same play.
 - A Power with the same ID cannot be activated twice in one battle. If already active, it cannot be played and remains in hand.
 - Active Powers resolve in activation order; triggers within one Power resolve in declaration order.
 - Each trigger must define an event and an explicit limit: once per turn, once per battle, or a numeric per-turn cap. Unbounded `per_event` triggers are invalid.
