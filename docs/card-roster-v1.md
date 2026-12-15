@@ -100,14 +100,28 @@
 | dark-void-eater | Void Eater | Epic | power | When an enemy is defeated, gain a limited resource or heal a little. |
 | dark-void-reaper | Void Reaper | Mythic | attack | Heavy finisher; on a kill, heal and draw, with once-per-turn/battle limits as needed. |
 
-## Rules and data decisions required before implementation
+## Rules and data alignment before implementation
 
-1. **HP / ATK / DEF / Block:** Current mock data uses `hp`, `attack`, `def`, and optional `block`, but their runtime meaning is not yet sufficiently clear. Decide whether cards are units with persistent HP or one-shot actions. Do not infer that `def` and `block` are interchangeable.
-2. **Card type behavior:** Existing types are `attack`, `skill`, `power`, and `spell`. Define whether powers remain active, whether spells resolve once, and whether attack/skill cards can ever represent units.
-3. **Status timing:** Specify when Burn/Poison tick, how Freeze/Stun consume turns, how Shield/Block expire, and whether Weakness/Silence stack or refresh.
-4. **Energy rules:** Keep the documented 3-start / +1-per-turn / 10-cap baseline unless playtesting proves otherwise. Prevent energy-generation loops.
-5. **Copy limits:** Existing rules currently define Common 3, Rare 3, Epic 2, Legendary 1, Mythic 1. Treat these as provisional until the deck system is tested.
-6. **Numeric balance:** Assign costs and numeric values only after the battle model and status timing are agreed. The concepts above are not balanced card text yet.
+The Product Owner approved action-card combat direction A on 2026-12-15:
+- The player hero fights one enemy directly.
+- Attack, Skill, Spell, and Power cards are actions, not summoned units.
+- Attack / Skill / Spell resolve once and are discarded; Power remains active for the battle.
+- Card mechanics must use typed effects; `effectText` is display copy only.
+- Base Energy refills to 3 every player turn; bonus Energy is capped at +4 per turn through one shared grant function.
+- Starter Deck cards must cost 3 Energy or less. Higher costs remain allowed in the full catalog.
+- A hard limit of 30 cards played per player turn is planned for the Battle Engine.
+
+The following remain implementation requirements rather than open combat-direction decisions:
+
+1. **Typed effects:** migrate cards away from legacy `hp`, `attack`, `def`, and `block` fields as sources of combat logic. Keep those fields display-only during migration.
+2. **Status timing:** implement the exact timing, stack caps, and durations in `docs/combat-rules-v1.md`.
+3. **Power triggers:** every trigger needs an explicit event and limit; all chains must obey the 20-resolution safety cap.
+4. **Enemy intents:** use typed, deterministic intent definitions. Do not execute intent prose.
+5. **Roster compatibility:** some proposed concepts (Block retention, damage scaling from current Block, choice effects, reactive damage, lethal-hit prevention, and conditional effects) are not in the minimum effect contract. Defer those cards or extend the schema deliberately with tests.
+6. **Numeric balance:** card costs and values remain provisional until tested in actual battles.
+7. **Starter Deck:** define and validate a 30-card deck whose every card costs 3 or less before Adventure progression is balanced around it.
+
+The 42-card roster is a content target, not a requirement to implement all 42 cards before the first deterministic battle loop is playable.
 
 ## Review checklist
 
