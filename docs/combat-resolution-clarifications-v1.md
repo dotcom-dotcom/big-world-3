@@ -106,10 +106,11 @@ Use this exact order unless the combat rules explicitly state an exception:
 ### Player turn start
 1. Reset player Block to 0.
 2. Set Energy to 3; reset bonus Energy granted to 0 and cards committed this turn to 0.
-3. Resolve Regeneration.
-4. Emit and resolve `player_turn_start`.
-5. Check Stun. If Stunned, skip draw and card-play phase.
-6. If not Stunned: on the first player turn, do not draw; on later turns, draw 1.
+3. Reset all player Power `once_per_turn` and `max_per_turn` counters.
+4. Resolve Regeneration.
+5. Emit and resolve `player_turn_start`.
+6. Check Stun. If Stunned, skip draw and card-play phase.
+7. If not Stunned: on the first player turn, do not draw; on later turns, draw 1.
 
 ### Player turn end
 1. Resolve Burn tick.
