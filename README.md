@@ -126,13 +126,13 @@ Important gaps:
 ### Milestone 1 — Card-game design package
 **Lead:** ChatGPT (design); **Review:** Gemini; **Approval:** User.
 - [x] Draft the 42-card roster: six proposed cards per element (see docs/card-roster-v1.md).
-- [ ] Assign final rarity, type, cost, stats, role, ability, and concise rules text to every card.
+- [x] Assign first-pass rarity, type, cost, role, ability, and concise rules text to all 42 cards (docs/card-set-v1.0-proposal.md); numeric balance remains provisional.
 - [x] Draft distinct elemental identities (see docs/card-roster-v1.md); matchup numbers remain untested.
 - [x] Draft combat keywords, turn timing, damage, and status rules (see docs/combat-rules-v1.md).
 - [ ] Run a first-pass numeric balance review after the combat schema is agreed.
 - [x] Draft a typed card-effect data contract (docs/card-effect-data-contract-v1.md).
 - [x] Product Owner approved action-card combat direction A on 2026-12-15.
-- [ ] Finalize detailed mechanics and typed schema, then migrate card data; do not parse effectText as game logic.
+- [x] Finalize core v1 combat decisions and typed-schema proposal; source migration and implementation remain pending.
 
 ### Milestone 2 — Collection and deck building
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
@@ -185,6 +185,8 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
 - **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
 - **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
+- **2026-12-15:** Product Owner approved Block reset at the owner's next turn start, Freeze-cancelled Attacks still consuming Energy and being discarded, Stun skipping the action turn while turn-boundary effects resolve, and a 30-card-per-turn play cap.
+- **2026-12-15:** Added a concrete 42-card v1 design proposal. All card costs/effects remain provisional until playtesting; the Starter Deck will be a separate validated 30-card selection.
 - **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
 
 
