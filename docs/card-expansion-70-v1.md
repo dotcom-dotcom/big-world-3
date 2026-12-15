@@ -39,7 +39,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | fire-coal-runner | Coal Runner | Common / Attack | 1 | Deal 5 Attack damage. | A lighter, lower-damage alternative to Ember Slash without Burn. |
 | fire-kindling-veil | Kindling Veil | Rare / Skill | 2 | Gain 9 Block; apply 1 Strength to self for 1 affected turn. | Defensive setup that enables a stronger following Attack. |
-| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | Whenever you play a card that resolves successfully, apply 1 Burn to the enemy. Limit: once per turn. | Rewards an Attack-heavy Fire turn; unlike Inferno Heart, it triggers from a successful Attack hit rather than at turn end. |
+| fire-furnace-heart | Furnace Heart | Epic / Power | 3 | The first time you deal damage each turn, apply 1 Burn to the enemy and gain 2 Block. | Rewards successful damage; unlike Inferno Heart, it also converts the first damaging event into a small defensive benefit. |
 | fire-solar-cataclysm | Solar Cataclysm | Legendary / Spell | 4 | Deal 18 Spell damage; apply 2 Burn. | A high-cost finisher that combines immediate and delayed damage. |
 
 ### Water — Control
@@ -75,7 +75,7 @@ This is a proposed distribution, not a locked gacha rate table. Rarity distribut
 |---|---|---|---:|---|---|
 | earth-gravel-crush | Gravel Crush | Common / Attack | 1 | Deal 7 Attack damage. | A straightforward Earth attack with no conditional requirement. |
 | earth-ironroot-stance | Ironroot Stance | Rare / Skill | 2 | Gain 12 Block. | A defensive option between Stonewall and Granite Bastion in cost and value. |
-| earth-deep-mountain | Deep Mountain | Epic / Power | 3 | At the start of each player turn, gain 5 Block. Limit: once per turn. | Persistent fortification with a lower per-turn value than The Mountain King. |
+| earth-deep-mountain | Deep Mountain | Epic / Power | 3 | At the start of each player turn, gain 3 Block and 1 Strength for 1 affected turn. | A smaller defensive engine that also creates a short Attack-damage window. |
 | earth-worldbreaker | Worldbreaker | Legendary / Spell | 4 | Deal 17 Spell damage; gain 7 Block. | A high-cost spell that preserves the Earth offense/defense identity. |
 
 ### Light — Protection and cleansing
@@ -126,7 +126,7 @@ The existing 42-card proposal already contains complete first-pass values and ef
 - [x] Expand the catalogue target from 42 to 70 cards.
 - [x] Add four proposed cards for each of the seven elements.
 - [x] Give each new card a cost, rarity, type, complete readable effect, and intended role.
-- [x] Produce exact typed-effect TypeScript payloads for all 70 cards in [card-catalogue-70-effects-v1.ts](card-catalogue-70-effects-v1.ts). The file is a design artifact and is not wired into runtime code.
+- [x] Produce exact typed-effect TypeScript payloads for all 70 cards in [card-catalogue-70-effects-v1.ts](card-catalogue-70-effects-v1.ts). This TypeScript catalogue is the authoritative source for card effects; the readable card tables must stay synchronized with it. The file is a design artifact and is not wired into runtime code.
 - [x] Run structural validation: 70 unique IDs; exactly 10 cards per element; rarity totals 21 Common, 19 Rare, 15 Epic, 10 Legendary, 5 Mythic; all costs/effect values within the contract's basic bounds; all Powers have triggers; no non-Power has triggers; no structural validation errors.
 - [ ] Run numeric and interaction balance tests against defined enemy encounters and a playable battle engine.
 - [ ] Obtain Product Owner approval.
