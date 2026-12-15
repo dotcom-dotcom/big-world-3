@@ -9,7 +9,7 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'fire-coal-runner': '/art/cards/01-flaming-sword.png',
   'water-tidal-ward': '/art/cards/02-crystal-shield.png',
   'fire-solar-cataclysm': '/art/cards/03-meteor.png',
-  'nature-elder-bloom': '/art/cards/04-healing-sigil.png',
+  'nature-ancient-bloom': '/art/cards/04-healing-sigil.png',
   'light-seraphic-aegis': '/art/cards/05-golden-ascension.png',
   'dark-grave-whisper': '/art/cards/06-arcane-grimoire.png',
   'water-leviathan-deluge': '/art/cards/07-water-vortex.png',
