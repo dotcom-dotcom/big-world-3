@@ -60,7 +60,7 @@ Rules:
 3. **Stun check:** if the player is Stunned, skip the draw and card-play steps, then proceed to end-of-turn effects. Start-of-turn statuses and Power triggers have already resolved.
 4. **Draw:** if not Stunned, on the first player turn do not draw again because the opening hand already contains 5 cards. On every later player turn, draw 1 card.
 5. **Play:** if not Stunned, play legal cards while Energy, target, status, and the 30-card turn limit allow.
-5. **End turn:** resolve player end-of-turn effects in this order: Burn, Poison, then Power end-of-turn triggers. Decrement timed statuses after their end-of-turn resolution.
+6. **End turn:** resolve player end-of-turn effects in this order: Burn, Poison, then Power end-of-turn triggers. Decrement timed statuses after their end-of-turn resolution.
 6. Resolve defeat immediately if a combatant reaches 0 HP, subject only to the lethal-hit trigger rule in §7.
 
 ### Enemy turn
