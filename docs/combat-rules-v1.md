@@ -1,6 +1,6 @@
 # Combat Rules v1.1 — First Playable Prototype
 
-**Status:** Combat direction A approved by the Product Owner on 2026-12-15; detailed mechanics remain a proposed v1 rules contract pending final review. This document deliberately chooses a small, deterministic ruleset so the first battle can be implemented and tested without hidden interactions.  
+**Status:** Combat direction A and the core v1 combat decisions are approved by the Product Owner on 2026-12-15. This remains a design contract; implementation has not started. This document deliberately chooses a small, deterministic ruleset so the first battle can be implemented and tested without hidden interactions.  
 **Design owner:** ChatGPT — Game Director & QA. **Review:** Gemini for readability/feedback. **Approval:** User. **Implementation:** Antigravity after approval.  
 **Scope:** Single-player PvE battle prototype. No multiplayer, backend, card summons, equipment, or real-time combat in this milestone.
 
@@ -61,7 +61,7 @@ Rules:
 4. **Draw:** if not Stunned, on the first player turn do not draw again because the opening hand already contains 5 cards. On every later player turn, draw 1 card.
 5. **Play:** if not Stunned, play legal cards while Energy, target, status, and the 30-card turn limit allow.
 6. **End turn:** resolve player end-of-turn effects in this order: Burn, Poison, then Power end-of-turn triggers. Decrement timed statuses after their end-of-turn resolution.
-6. Resolve defeat immediately if a combatant reaches 0 HP, subject only to the lethal-hit trigger rule in §7.
+7. Resolve defeat immediately if a combatant reaches 0 HP, subject only to the lethal-hit trigger rule in §7.
 
 ### Enemy turn
 1. **Turn reset:** set enemy Block to 0.
@@ -238,7 +238,7 @@ The current `CardDefinition` contains `hp`, `attack`, `def`, optional `block`, a
 - Add schema validation so invalid targets, missing values, negative costs, unsupported effects, and unbounded triggers are rejected.
 - Unsupported roster concepts (for example, Block retention, damage scaling from current Block, choice effects, and reactive damage) must be deferred or added to the schema deliberately. Do not approximate them with unrelated fields.
 
-This is a design contract only. No source code has been changed in this review branch.
+This is an approved design contract only. No source code has been changed in this review branch.
 
 ## 9. Minimum test matrix
 
