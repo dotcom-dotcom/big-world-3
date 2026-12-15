@@ -5,7 +5,7 @@ import { getCollectionSummary } from './engine/cardRules.ts';
 import { loadSettings, saveSettings } from './engine/settingsStorage.ts';
 import { AdventurePlaceholderScreen } from './screens/AdventurePlaceholderScreen.tsx';
 import { CollectionScreen } from './screens/CollectionScreen.tsx';
-import { DeckBuilderPlaceholderScreen } from './screens/DeckBuilderPlaceholderScreen.tsx';
+import { DeckBuilderScreen } from './screens/DeckBuilderScreen.tsx';
 import { MainMenuScreen } from './screens/MainMenuScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { ShopScreen } from './screens/ShopScreen.tsx';
@@ -63,7 +63,7 @@ export function App(): ReactElement {
       )}
 
       {activeScreen === 'deck-builder' && (
-        <DeckBuilderPlaceholderScreen onBack={() => setActiveScreen('menu')} />
+        <DeckBuilderScreen items={collection} onBack={() => setActiveScreen('menu')} />
       )}
 
       {activeScreen === 'shop' && (

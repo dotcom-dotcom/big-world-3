@@ -5,6 +5,7 @@ import './styles/theme.css';
 import './styles/card-polish.css';
 import './styles/shop.css';
 import './styles/shop-immersive.css';
+import './styles/deck-builder.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
