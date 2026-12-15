@@ -44,7 +44,7 @@ export function ShopScreen({ onBack }: ShopScreenProps): ReactElement {
       const chest = openEquipmentChest(result.save);
       commitSave(chest.save);
       setChestReward(chest.reward);
-      setNotice({ message: `The chest revealed: ${reward}!`, success: true });
+      setNotice({ message: `The chest revealed: ${chest.reward}!`, success: true });
     } else {
       setNotice({ message: `Purchased ${item.name} — ${item.rewardLabel}.`, success: true });
     }
