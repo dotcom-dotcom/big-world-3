@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { MOCK_COLLECTION } from './data/mockCards.ts';
+import { CARD_CATALOGUE } from './data/cardCatalogue.ts';
 import { getCollectionSummary } from './engine/cardRules.ts';
 import { loadSettings, saveSettings } from './engine/settingsStorage.ts';
 import { AdventurePlaceholderScreen } from './screens/AdventurePlaceholderScreen.tsx';
@@ -14,7 +15,14 @@ export function App(): ReactElement {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('menu');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
 
-  const summary = useMemo(() => getCollectionSummary(MOCK_COLLECTION), []);
+  const collection = useMemo(() => {
+    const demoQuantities = new Map(MOCK_COLLECTION.map(({ card, quantity }) => [card.id, quantity]));
+    return CARD_CATALOGUE.map((item) => ({
+      ...item,
+      quantity: demoQuantities.get(item.card.id) ?? 0,
+    }));
+  }, []);
+  const summary = useMemo(() => getCollectionSummary(collection), [collection]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -42,7 +50,7 @@ export function App(): ReactElement {
 
       {activeScreen === 'collection' && (
         <CollectionScreen
-          items={MOCK_COLLECTION}
+          items={collection}
           onBack={() => setActiveScreen('menu')}
         />
       )}
