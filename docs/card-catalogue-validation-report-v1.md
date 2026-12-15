@@ -46,7 +46,11 @@ The TypeScript catalogue payload was extracted and parsed as structured card dat
 - Block, healing, draw, Energy, HP-cost, and cleanse numeric fields satisfy the documented positive integer safety bounds.
 - HP-cost effects include a valid minimum remaining HP value.
 
-## 4. What this does not prove
+## 4. Presentation-text spot check
+
+A heuristic scan comparing visible numerals in `effectText` against numeric values in typed effects surfaced 11 review candidates. Manual inspection found these were expected wording differences: hit counts expressed as “twice/three times”, one-turn duration values, and `minRemaining: 1` clauses. No numeric contradiction was identified in those candidates. This is a targeted spot check, not a full natural-language equivalence proof.
+
+## 5. What this does not prove
 
 This is a structural validation of the design payload, not a simulation or a balance sign-off.
 
@@ -60,10 +64,10 @@ It does not prove:
 
 Those checks remain separate acceptance gates. In particular, use the Battle Engine QA Test Oracle and the 70-Card Numerical & Interaction Audit during implementation and playtesting.
 
-## 5. Starter Deck cross-check
+## 6. Starter Deck cross-check
 
 The 12 entries in `docs/starter-deck-and-recruitment-v1.md` were cross-checked against the 70-card catalogue by card name. All 12 are present, and each has the same card type and Energy cost (all cost 1). The starter-deck effect summaries were also checked against the catalogue's visible effect text; no mismatch was found. This verifies design-data alignment only, not runtime wiring.
 
-## 6. Revalidation
+## 7. Revalidation
 
 Re-run these structural checks whenever the catalogue changes. Treat this report as stale if the catalogue blob SHA differs from the input SHA above. Do not edit the catalogue merely to make the report pass; report the exact invalid card ID and field for Product Owner review.
