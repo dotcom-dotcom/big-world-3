@@ -225,6 +225,20 @@ At final handoff include a concise table mapping QA-001–QA-042 to automated te
 
 Use [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md) as the expected-results source when implementing automated tests. Every QA test name must include its scenario ID. Cover QA-001–QA-042 and numeric damage vectors D-001–D-008; assert intermediate invariants, final state, event counts, intent advancement, and actionable validation errors. If source behavior appears to conflict with the oracle, stop and report the exact mismatch instead of changing expected values or silently weakening a test.
 
+## 12. Recovery handoff after implementation-agent interruption
+
+The previous Antigravity preflight reported a local checkout on `main` at `3a41282`, behind `origin/main`, while the design specification lives on `origin/design/combat-rules-v1.1-review`. The preflight reported a clean worktree and no source edits. Do not resume from that stale local `main` checkout.
+
+Latest documented design handoff checkpoint at the time this section was added: `5028e5e7a038fd32b16c2c10c4598bf1e1f5cff8` on `design/combat-rules-v1.1-review`. This checkpoint contains the 70-card structural validation report and starter-deck cross-check, in addition to the approved combat clarifications and QA oracle. Before any implementation:
+1. Inspect local `git status`; preserve or report any unexpected local changes.
+2. Fetch origin and verify the target branch exists.
+3. Check out `design/combat-rules-v1.1-review` and fast-forward to the current remote head. Do not reset, force-push, or implement on `main`.
+4. Confirm the checked-out HEAD contains this brief, `combat-resolution-clarifications-v1.md`, `battle-engine-qa-test-oracle-v1.md`, and `card-catalogue-validation-report-v1.md`.
+5. Repeat the original preflight against the current checkout; repository state may have changed since the previous report.
+6. Only then begin Checkpoint A. Do not assume any Battle Engine source or tests have been implemented.
+
+If the named checkpoint is no longer the branch head, the current remote branch head takes precedence. The SHA above is a recovery landmark, not permission to overwrite newer commits.
+
 ## 11. Definition of Done
 
 This task is complete only when:
