@@ -110,11 +110,14 @@ All values below are proposed. “Attack damage” uses the normal Attack damage
 | Void Eater | Epic / Power | 3 | At the end of each player turn, heal 2 HP. | Dark sustain; no kill-trigger dependency in single-enemy v1. |
 | Void Reaper | Mythic / Attack | 4 | Deal 18 Attack damage. | High-impact single-target finisher. |
 
-## Starter Deck constraints
+## Starting deck and growth constraints
 
-- The Starter Deck must contain 30 cards and every included card must cost 3 Energy or less.
-- The four-cost cards in this proposal are The Eternal Phoenix, Worldroot Guardian, The Mountain King, Celestial Edict, Tempest Sovereign, and Void Reaper. They are full-catalog cards, not Starter Deck cards.
-- The 30-card Starter Deck composition is a separate deliverable. Do not infer that every Common card must be included or that rarity alone determines starter eligibility.
+- The player begins with a **12-card battle deck**. This is the initial onboarding size, not the final deck size.
+- Through recruitment and progression, the player may expand the battle deck gradually up to a **hard maximum of 30 cards**. Thirty is a ceiling, not a mandatory target.
+- Recruited cards enter the permanent collection first. The player chooses whether to add them to the active battle deck, replacing or expanding the deck between battles; recruitment must not silently stuff cards into the deck.
+- Every card in the initial 12-card deck must cost 3 Energy or less. This restriction does not apply to the full card catalogue.
+- The four-cost cards in this proposal are The Eternal Phoenix, Worldroot Guardian, The Mountain King, Celestial Edict, Tempest Sovereign, and Void Reaper. They are not eligible for the initial deck under the current cost rule, but may be recruited and used later.
+- The exact 12-card starting composition and the progression milestones for increasing deck capacity are separate balance deliverables. Do not infer that every Common card must be included or that rarity alone determines starter eligibility.
 - Duplicate limits remain provisional: Common 3, Rare 3, Epic 2, Legendary 1, Mythic 1.
 
 ## Contract compatibility and deferred mechanics
