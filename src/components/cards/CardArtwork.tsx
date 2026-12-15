@@ -6,6 +6,16 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'water-glacier-mirror': '/art/cards/water-glacier-mirror.jpg',
   'lightning-storm-conduit': '/art/cards/lightning-storm-conduit.jpg',
   'dark-void-reaper': '/art/cards/dark-void-reaper.jpg',
+  'fire-coal-runner': '/art/cards/01-flaming-sword.png',
+  'water-tidal-ward': '/art/cards/02-crystal-shield.png',
+  'fire-solar-cataclysm': '/art/cards/03-meteor.png',
+  'nature-elder-bloom': '/art/cards/04-healing-sigil.png',
+  'light-seraphic-aegis': '/art/cards/05-golden-ascension.png',
+  'dark-grave-whisper': '/art/cards/06-arcane-grimoire.png',
+  'water-leviathan-deluge': '/art/cards/07-water-vortex.png',
+  'dark-nightfall': '/art/cards/08-void-portal.png',
+  'nature-worldroot-titan': '/art/cards/09-worldroot.png',
+  'lightning-stormbreaker': '/art/cards/10-lightning-strike.png',
 };
 
 interface CardArtworkProps {
