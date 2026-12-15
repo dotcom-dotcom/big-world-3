@@ -126,10 +126,11 @@ The existing 42-card proposal already contains complete first-pass values and ef
 - [x] Expand the catalogue target from 42 to 70 cards.
 - [x] Add four proposed cards for each of the seven elements.
 - [x] Give each new card a cost, rarity, type, complete readable effect, and intended role.
-- [ ] Produce exact typed-effect JSON/TypeScript payloads for all 70 cards.
-- [ ] Run numeric and interaction balance tests.
+- [x] Produce exact typed-effect TypeScript payloads for all 70 cards in [card-catalogue-70-effects-v1.ts](card-catalogue-70-effects-v1.ts). The file is a design artifact and is not wired into runtime code.
+- [x] Run structural validation: 70 unique IDs; exactly 10 cards per element; rarity totals 21 Common, 19 Rare, 15 Epic, 10 Legendary, 5 Mythic; all costs/effect values within the contract's basic bounds; all Powers have triggers; no non-Power has triggers; no structural validation errors.
+- [ ] Run numeric and interaction balance tests against defined enemy encounters and a playable battle engine.
 - [ ] Obtain Product Owner approval.
 - [ ] Obtain visual review.
 - [ ] Only then create an implementation task for Antigravity.
 
-**No game source code has been changed by this proposal.**
+**No game source code has been changed by this proposal.** The payload catalogue is a standalone design artifact for review; its locally declared types mirror the effect contract and should be reconciled with the eventual runtime types during implementation.
