@@ -146,7 +146,7 @@ Follow Combat Rules v1.1:
 ## 7. Exit criteria
 
 - All fixtures pass the same validator as production enemy definitions.
-- QA-001 through QA-030 are automated tests or explicitly documented as manual.
+- QA-001 through QA-042 are automated tests or explicitly documented as manual.
 - Tests pass repeatedly from clean state with deterministic inputs.
 - Failure output includes scenario ID, fixture ID, turn, intent index, and relevant combatant state.
 - Fixture values are not copied into production balance without separate approval.
