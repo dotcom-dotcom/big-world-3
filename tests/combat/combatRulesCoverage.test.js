@@ -260,10 +260,10 @@ test('discard pile is reshuffled deterministically when the draw pile is empty',
   const drawCard = customCard('qa-reshuffle', [{ kind: 'draw', target: 'self', amount: 1 }]);
   state.hand.push(drawCard.id);
   state.drawPile = [];
-  state.discardPile = ['fire-cinder-guard'];
+  state.discardPile = ['earth-stonewall'];
   const result = playCard(state, drawCard.id, [...cardDefinitionsV1, drawCard]);
-  assert.equal(result.state.hand.includes('fire-cinder-guard'), true);
-  assert.equal(result.state.discardPile.includes('fire-cinder-guard'), false);
+  assert.equal(result.state.hand.includes('earth-stonewall'), true);
+  assert.equal(result.state.discardPile.includes('earth-stonewall'), false);
 });
 
 test('player defeat interrupts the enemy turn before its end-of-turn status ticks', () => {
