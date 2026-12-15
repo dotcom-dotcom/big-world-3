@@ -60,6 +60,10 @@ It does not prove:
 
 Those checks remain separate acceptance gates. In particular, use the Battle Engine QA Test Oracle and the 70-Card Numerical & Interaction Audit during implementation and playtesting.
 
-## 5. Revalidation
+## 5. Starter Deck cross-check
+
+The 12 entries in `docs/starter-deck-and-recruitment-v1.md` were cross-checked against the 70-card catalogue by card name. All 12 are present, and each has the same card type and Energy cost (all cost 1). The starter-deck effect summaries were also checked against the catalogue's visible effect text; no mismatch was found. This verifies design-data alignment only, not runtime wiring.
+
+## 6. Revalidation
 
 Re-run these structural checks whenever the catalogue changes. Treat this report as stale if the catalogue blob SHA differs from the input SHA above. Do not edit the catalogue merely to make the report pass; report the exact invalid card ID and field for Product Owner review.
