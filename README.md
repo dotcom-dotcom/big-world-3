@@ -39,7 +39,7 @@ Rarity should communicate both collectibility and presentation, **not just raw s
 
 ### Initial card-set target
 
-Target **42 launch cards**, distributed evenly across the seven elements (six cards per element). Proposed overall rarity target:
+Original baseline: **42 cards**, six per element. This has since been expanded into a **70-card design proposal**, with ten cards per element; see the 70-card expansion document below. The original 42-card rarity table remains the baseline distribution:
 
 | Rarity | Target |
 | --- | ---: |
@@ -201,3 +201,6 @@ Check package.json before relying on a script name; not every environment may de
 - [Starter Deck & Card Recruitment v1](docs/starter-deck-and-recruitment-v1.md): exact 12-card opening deck and 12–30-card growth.
 - [Recruitment Gacha System v1](docs/recruitment-gacha-v1.md): banner families, rarity odds, pity carry-over, 1x/10x pulls, currencies, duplicates, and anti-exploit requirements.
 - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
+- [70-Card Expansion Proposal](docs/card-expansion-70-v1.md): expands the catalogue to ten cards per element; the TypeScript payload catalogue is authoritative for exact effects.
+- [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): structured design payloads for all 70 cards; not yet runtime data.
+- [70-Card Numerical & Interaction Audit](docs/card-balance-audit-70-v1.md): static cost-to-value review, Power/status risks, and deterministic playtest matrix.
