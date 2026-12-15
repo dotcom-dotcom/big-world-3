@@ -239,6 +239,16 @@ Notation: P = player; E = enemy; HP = current HP; B = Block; Sh = Shield; En = E
 **When:** Trigger activates.
 **Assert:** Its once-per-turn limit is consumed before its first effect runs. The nested event cannot activate the same trigger again during this player turn. The counter resets only at the next player turn start, before the `player_turn_start` event.
 
+### QA-043 — Lethal Burn stops later Poison tick
+**Given:** E HP=2, Burn=2, Poison=3; P HP=50.
+**When:** Resolve E end-of-turn status processing.
+**Assert:** Burn tick reduces E HP to 0; bounded `after_enemy_defeated` window runs if eligible; battle becomes victory if P survives. Poison does not tick after terminal victory; no ordinary end-turn event or intent processing continues.
+
+### QA-044 — Lethal player Burn stops later Poison tick
+**Given:** P HP=2, Burn=2, Poison=3; E HP>0.
+**When:** Resolve P end-of-turn status processing.
+**Assert:** Burn tick reduces P HP to 0; result is defeat immediately. Poison does not tick after terminal defeat; no ordinary player-turn-end work or enemy turn begins.
+
 ## 5. Numeric damage modifier spot checks
 
 These are mandatory unit-level assertions for the shared damage helper:
