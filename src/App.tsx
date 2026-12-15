@@ -16,7 +16,9 @@ export function App(): ReactElement {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
 
   const collection = useMemo(() => {
-    const demoQuantities = new Map(MOCK_COLLECTION.map(({ card, quantity }) => [card.id, quantity]));
+    const demoQuantities = new Map<string, number>(
+      MOCK_COLLECTION.map(({ card, quantity }) => [card.id, quantity] as const),
+    );
     return CARD_CATALOGUE.map((item) => ({
       ...item,
       quantity: demoQuantities.get(item.card.id) ?? 0,
