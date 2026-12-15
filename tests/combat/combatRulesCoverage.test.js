@@ -4,6 +4,9 @@ import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
 import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
 import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
 import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
+import { resolveDirectHit } from '../../src/engine/combat/damage.ts';
+import { createTurnEnergy, grantEnergy } from '../../src/engine/combat/energy.ts';
+import { validateBattleDeck } from '../../src/engine/combat/validateCombatData.ts';
 import { applyStatus, decrementTimedStatuses, resolveDamageOverTime } from '../../src/engine/combat/statuses.ts';
 import { validateCardDefinitions, validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
 
@@ -277,8 +280,7 @@ test('player defeat interrupts the enemy turn before its end-of-turn status tick
 });
 
 
-test('Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step', async () => {
-  const { resolveDirectHit } = await import('../../src/engine/combat/damage.ts');
+test('Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step', () => {
   const target = { hp: 30, maxHp: 30, block: 0, statuses: { vulnerable: { stacks: 1 } } };
   const result = resolveDirectHit(target, {
     amount: 5, damageType: 'attack', strength: 1, weakStacks: 1, vulnerableStacks: 1,
@@ -288,8 +290,7 @@ test('Attack modifiers apply Strength, Weak, then Vulnerable with floor at each 
   assert.equal(result.hpLost, 5);
 });
 
-test('True damage bypasses both Shield and Block', async () => {
-  const { resolveDirectHit } = await import('../../src/engine/combat/damage.ts');
+test('True damage bypasses both Shield and Block', () => {
   const target = { hp: 20, maxHp: 20, block: 5, statuses: { shield: { stacks: 1 } } };
   const result = resolveDirectHit(target, {
     amount: 8, damageType: 'true', strength: 10, weakStacks: 2, vulnerableStacks: 2,
@@ -316,7 +317,6 @@ test('Weak, Vulnerable, Silence and Strength use their distinct duration default
 });
 
 test('deck validator enforces 12–30 cards and rarity copy limits', () => {
-  const { validateBattleDeck } = await import('../../src/engine/combat/validateCombatData.ts');
   assert.equal(validateBattleDeck(STARTER_DECK_IDS.slice(0, 11), cardDefinitionsV1).valid, false);
   assert.equal(validateBattleDeck(cardDefinitionsV1.slice(0, 31).map((card) => card.id), cardDefinitionsV1).valid, false);
   const overCopies = [
@@ -355,8 +355,7 @@ test('once-per-battle Power limit survives the next player turn', () => {
   assert.equal(second.state.activePowers[0].triggerUses['battle:0'], 1);
 });
 
-test('a single +5 Energy request is clamped to the remaining +4 cap', async () => {
-  const { createTurnEnergy, grantEnergy } = await import('../../src/engine/combat/energy.ts');
+test('a single +5 Energy request is clamped to the remaining +4 cap', () => {
   const result = grantEnergy(createTurnEnergy(), 5);
   assert.equal(result.granted, 4);
   assert.equal(result.turn.energy, 7);
