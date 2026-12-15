@@ -28,7 +28,7 @@
 - **Test-only stats:** 55 Max HP; starts at 55 HP; 0 Block; no statuses.
 - **Intent loop:**
   1. quick_combo — 3 Attack damage × 3 hits.
-  2. windup — no effect; consumes one intent turn.
+  2. windup — gain 1 Block; consumes one intent turn. This is a test-only typed placeholder because QA-029 rejects empty intent effect lists.
   3. crushing_blow — 11 Attack damage, one hit.
 - **Purpose:** Multi-hit damage, Block/Shield consumption per hit, Strength, Weak, and Vulnerable.
 
