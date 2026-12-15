@@ -275,3 +275,90 @@ test('player defeat interrupts the enemy turn before its end-of-turn status tick
   assert.equal(result.enemy.hp, 40);
   assert.equal(result.enemy.statuses.burn.stacks, 2);
 });
+
+
+test('Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step', async () => {
+  const { resolveDirectHit } = await import('../../src/engine/combat/damage.ts');
+  const target = { hp: 30, maxHp: 30, block: 0, statuses: { vulnerable: { stacks: 1 } } };
+  const result = resolveDirectHit(target, {
+    amount: 5, damageType: 'attack', strength: 1, weakStacks: 1, vulnerableStacks: 1,
+    scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true,
+  });
+  assert.equal(result.damage, 5);
+  assert.equal(result.hpLost, 5);
+});
+
+test('True damage bypasses both Shield and Block', async () => {
+  const { resolveDirectHit } = await import('../../src/engine/combat/damage.ts');
+  const target = { hp: 20, maxHp: 20, block: 5, statuses: { shield: { stacks: 1 } } };
+  const result = resolveDirectHit(target, {
+    amount: 8, damageType: 'true', strength: 10, weakStacks: 2, vulnerableStacks: 2,
+    scalesWithStrength: false, affectedByWeak: false, affectedByVulnerable: false,
+  });
+  assert.equal(result.hpLost, 8);
+  assert.equal(target.block, 5);
+  assert.equal(target.statuses.shield.stacks, 1);
+});
+
+test('Weak, Vulnerable, Silence and Strength use their distinct duration defaults', () => {
+  const combatant = { hp: 20, maxHp: 20, block: 0, statuses: {} };
+  applyStatus(combatant, 'weak', 1);
+  applyStatus(combatant, 'vulnerable', 1);
+  applyStatus(combatant, 'silence', 1);
+  applyStatus(combatant, 'strength', 1);
+  assert.equal(combatant.statuses.weak.durationTurns, 2);
+  assert.equal(combatant.statuses.vulnerable.durationTurns, 2);
+  assert.equal(combatant.statuses.silence.durationTurns, 1);
+  assert.equal(combatant.statuses.strength.durationTurns, undefined);
+  decrementTimedStatuses(combatant);
+  assert.equal(combatant.statuses.silence, undefined);
+  assert.equal(combatant.statuses.strength.stacks, 1);
+});
+
+test('deck validator enforces 12–30 cards and rarity copy limits', () => {
+  const { validateBattleDeck } = await import('../../src/engine/combat/validateCombatData.ts');
+  assert.equal(validateBattleDeck(STARTER_DECK_IDS.slice(0, 11), cardDefinitionsV1).valid, false);
+  assert.equal(validateBattleDeck(cardDefinitionsV1.slice(0, 31).map((card) => card.id), cardDefinitionsV1).valid, false);
+  const overCopies = [
+    'fire-ember-slash', 'fire-ember-slash', 'fire-ember-slash', 'fire-ember-slash',
+    ...STARTER_DECK_IDS.slice(1, 9),
+  ];
+  assert.equal(validateBattleDeck(overCopies, cardDefinitionsV1).valid, false);
+});
+
+test('battle rejects a shuffle function that drops or duplicates cards', () => {
+  assert.throws(() => createBattle({
+    playerMaxHp: 50,
+    enemy: qaEnemyFixtures[0],
+    cards: cardDefinitionsV1,
+    deck: [...STARTER_DECK_IDS],
+    shuffle: () => ['fire-ember-slash'],
+  }), /exact permutation/);
+});
+
+test('endPlayerTurn rejects an enemy definition from another encounter', () => {
+  const state = makeBattle();
+  assert.throws(() => endPlayerTurn(state, qaEnemyFixtures[1], cardDefinitionsV1), /mismatched/);
+});
+
+test('once-per-battle Power limit survives the next player turn', () => {
+  const state = makeBattle();
+  const oneShot = power('qa-once-battle', 'after_card_played', [
+    { kind: 'gain_block', target: 'self', amount: 1 },
+  ], { type: 'once_per_battle' });
+  state.activePowers.push({ card: oneShot, activationOrder: 0, triggerUses: {} });
+  const first = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
+  assert.equal(first.state.player.block, 8);
+  const nextTurn = endPlayerTurn(first.state, qaEnemyFixtures[0], cardDefinitionsV1);
+  const second = playCard(nextTurn, 'water-riptide-cut', cardDefinitionsV1);
+  assert.equal(second.state.player.block, 0);
+  assert.equal(second.state.activePowers[0].triggerUses['battle:0'], 1);
+});
+
+test('a single +5 Energy request is clamped to the remaining +4 cap', async () => {
+  const { createTurnEnergy, grantEnergy } = await import('../../src/engine/combat/energy.ts');
+  const result = grantEnergy(createTurnEnergy(), 5);
+  assert.equal(result.granted, 4);
+  assert.equal(result.turn.energy, 7);
+  assert.equal(result.turn.bonusGranted, 4);
+});
