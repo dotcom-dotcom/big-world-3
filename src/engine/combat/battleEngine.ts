@@ -5,10 +5,8 @@ import type {
   PowerEvent,
 } from '../../types/cardEffects.ts';
 import type {
-  ActivePower,
   BattleSetup,
   BattleState,
-  CombatantState,
 } from '../../types/combat.ts';
 import { grantEnergy, createTurnEnergy } from './energy.ts';
 import { resolveDirectHit } from './damage.ts';
