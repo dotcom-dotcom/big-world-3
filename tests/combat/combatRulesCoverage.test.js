@@ -7,7 +7,7 @@ import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/b
 import { resolveDirectHit } from '../../src/engine/combat/damage.ts';
 import { createTurnEnergy, grantEnergy } from '../../src/engine/combat/energy.ts';
 import { validateBattleDeck } from '../../src/engine/combat/validateCombatData.ts';
-import { applyStatus, decrementTimedStatuses, resolveDamageOverTime } from '../../src/engine/combat/statuses.ts';
+import { applyStatus, cleanseStatuses, decrementTimedStatuses, resolveDamageOverTime } from '../../src/engine/combat/statuses.ts';
 import { validateCardDefinitions, validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
 
 function makeBattle() {
@@ -360,4 +360,21 @@ test('a single +5 Energy request is clamped to the remaining +4 cap', () => {
   assert.equal(result.granted, 4);
   assert.equal(result.turn.energy, 7);
   assert.equal(result.turn.bonusGranted, 4);
+});
+
+
+test('cleanse removes one full debuff, including Freeze and Stun', () => {
+  const combatant = {
+    hp: 20, maxHp: 20, block: 0,
+    statuses: {
+      freeze: { stacks: 1 },
+      stun: { stacks: 1 },
+      shield: { stacks: 1 },
+    },
+  };
+  const removed = cleanseStatuses(combatant, 1);
+  assert.deepEqual(removed, ['freeze']);
+  assert.equal(combatant.statuses.freeze, undefined);
+  assert.equal(combatant.statuses.stun.stacks, 1);
+  assert.equal(combatant.statuses.shield.stacks, 1);
 });
