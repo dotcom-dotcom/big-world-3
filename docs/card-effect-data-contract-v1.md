@@ -40,7 +40,7 @@ export type StatusId =
 export type CardEffect =
   | {
       kind: 'damage';
-      target: Exclude<EffectTarget, 'self'>;
+      target: EffectTarget;
       amount: number;
       damageType: 'attack' | 'spell' | 'true';
       hits?: number;
@@ -241,7 +241,7 @@ Do not perform a big-bang schema replacement in the same task as building the ba
 
 ## 6. Open decisions
 
-- Whether `true` damage should bypass Block (proposed yes) and Shield (proposed yes).
+- True damage bypasses both Block and Shield, as defined in the approved combat-direction draft.
 - Whether a Power's entry effects resolve before its trigger is registered (proposed yes).
 - Whether draw effects can exceed the hand limit (proposed no; overflow is discarded immediately).
 - Whether future summon/unit cards require a separate `unit` type and board model (proposed yes, separate milestone).
