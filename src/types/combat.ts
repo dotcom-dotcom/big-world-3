@@ -42,7 +42,6 @@ export interface BattleState {
   enemy: CombatantState;
   energy: TurnEnergy;
   cardsCommittedThisTurn: number;
-  firstPlayerTurn: boolean;
   drawPile: string[];
   hand: string[];
   discardPile: string[];
