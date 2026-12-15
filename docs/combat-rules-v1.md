@@ -205,7 +205,7 @@ Durations are measured in the affected combatant's own turns. Timed statuses dec
 - A Power with the same ID cannot be activated twice in one battle. If already active, it cannot be played and remains in hand.
 - Active Powers resolve in activation order; triggers within one Power resolve in declaration order.
 - Each trigger must define an event and an explicit limit: once per turn, once per battle, or a numeric per-turn cap. Unbounded `per_event` triggers are invalid.
-- Supported v1 events: `player_turn_start`, `player_turn_end`, `enemy_turn_start`, `enemy_turn_end`, `after_card_played`, `after_block_gained`, `after_damage_dealt`, and `after_enemy_defeated`.
+- Supported v1 events: `player_turn_start`, `player_turn_end`, `enemy_turn_start`, `enemy_turn_end`, `after_card_played`, `after_block_gained`, `after_damage_dealt`, and `after_enemy_defeated`. These triggers belong to the player's Powers: `after_card_played` is emitted for resolved player cards, `after_block_gained` when the player gains Block, `after_damage_dealt` when the player actually removes enemy HP, and `after_enemy_defeated` when the enemy reaches 0 HP.
 - A cancelled card due to Freeze counts toward the 30-card limit but does not emit `after_card_played`, because its card effects did not resolve.
 - Silence suppresses passive Power triggers while active; it does not remove Powers or cancel one-time card effects.
 - Trigger events use a FIFO queue. Events created by a trigger are appended to the queue; process each queued event at most once.
