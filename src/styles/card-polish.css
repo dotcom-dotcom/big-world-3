@@ -279,3 +279,54 @@
     animation: none;
   }
 }
+
+
+/* Honest art placeholders: atmospheric elemental panels, never fake finished art. */
+.card-frame--action .card-art-placeholder {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--card-accent, #64748b) 24%, transparent), transparent 58%),
+    linear-gradient(145deg, rgba(24,31,52,.98), rgba(7,10,20,.98));
+}
+
+.card-frame--action .card-art-placeholder::before,
+.card-frame--action .card-art-placeholder::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.card-frame--action .card-art-placeholder::before {
+  width: 58%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #94a3b8) 42%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--card-accent, #94a3b8) 5%, transparent),
+    0 0 42px color-mix(in srgb, var(--card-accent, #94a3b8) 18%, transparent);
+}
+
+.card-frame--action .card-art-placeholder::after {
+  inset: 12%;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #94a3b8) 16%, transparent);
+  transform: rotate(45deg);
+}
+
+.card-frame--action .card-art-placeholder-badge {
+  padding: .3rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--card-accent, #94a3b8) 35%, transparent);
+  border-radius: 999px;
+  background: rgba(5,8,18,.72);
+  color: var(--card-accent, var(--text-secondary));
+  font-size: .62rem;
+}
+
+.card-frame--action .card-art-placeholder-sub {
+  max-width: 24ch;
+  color: rgba(226,232,240,.64);
+  font-size: .62rem;
+  line-height: 1.35;
+}
