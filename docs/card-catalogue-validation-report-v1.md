@@ -8,7 +8,7 @@
 
 ## 1. Result
 
-<badge>70 / 70 structurally valid</badge>
+**70 / 70 structurally valid**
 
 The TypeScript catalogue payload was extracted and parsed as structured card data. All 70 entries passed the checks listed below. No catalogue content was modified during validation.
 
