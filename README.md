@@ -55,11 +55,13 @@ This is a planning target, not a locked balance sheet. Final counts may change a
 ### Card data and combat rules
 
 Every card should define, as applicable:
-- Stable ID, name, element, rarity, card type, art key
+- Stable ID, name, element, rarity, card type, and art key
 - Energy cost
-- HP, ATK, DEF where relevant to that card type
-- Rules-text ability, passive, keywords/status interactions
+- Explicit typed effects, targets, status applications, and bounded Power triggers
+- Player-facing rules text and lore copy
 - Evolution path and unlock requirements, if supported
+
+Combatant HP, Max HP, Block, Strength, and statuses belong to the hero/enemy state, not to action-card stat fields. Legacy card `hp`, `attack`, and `def` values are display-only during migration.
 
 **Approved first-battle model (2026-12-15):** action-card combat, not a creature-board battler. The player hero fights an enemy directly; Attack, Skill, Spell, and Power cards are actions/effects, not summonable units. HP, Max HP, Block, Strength, and statuses belong to combatants. Card mechanics must be represented by typed effect data; `effectText` is display copy only. The legacy card `hp` / `attack` / `def` fields are inconsistent and must not be treated as authoritative combat rules.
 
@@ -183,8 +185,9 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-14:** Agreed to conserve Antigravity implementation quota by completing design and review work before the next coding task.
 - **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
 - **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
+- **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
 
 
 ## Design documents
 
-- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.\n- [Combat Rules v1.0](docs/combat-rules-v1.md): proposed turn sequence, card-type semantics, damage, Block, statuses, targeting, and test matrix.\n- [Card Effect Data Contract v1](docs/card-effect-data-contract-v1.md): proposed typed effect payloads, Power triggers, validation rules, and safe migration steps.
+- [First 42 Cards — Roster Draft v0.1](docs/card-roster-v1.md): proposed six-card lineup for each element, rarity distribution, element identities, and open rules/balance decisions.\n- [Combat Rules v1.1 draft](docs/combat-rules-v1.md): proposed turn sequence, card-type semantics, damage, Block, statuses, targeting, and test matrix.\n- [Card Effect Data Contract v1.1 draft](docs/card-effect-data-contract-v1.md): proposed typed effect payloads, Power triggers, validation rules, and safe migration steps.
