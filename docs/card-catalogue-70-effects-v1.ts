@@ -1105,12 +1105,17 @@ export const cardDefinitionsV1: CardDefinitionV1[] = [
             "target": "single_enemy",
             "status": "burn",
             "stacks": 1
+          },
+          {
+            "kind": "gain_block",
+            "target": "self",
+            "amount": 2
           }
         ]
       }
     ],
-    "effectText": "The first time you deal damage each turn, apply 1 Burn.",
-    "loreText": "A second furnace burns beneath the first."
+    "effectText": "The first time you deal damage each turn, apply 1 Burn and gain 2 Block.",
+    "loreText": "A deeper furnace turns every strike into heat and shelter."
   },
   {
     "id": "fire-solar-cataclysm",
@@ -1493,13 +1498,20 @@ export const cardDefinitionsV1: CardDefinitionV1[] = [
           {
             "kind": "gain_block",
             "target": "self",
-            "amount": 5
+            "amount": 3
+          },
+          {
+            "kind": "apply_status",
+            "target": "self",
+            "status": "strength",
+            "stacks": 1,
+            "durationTurns": 1
           }
         ]
       }
     ],
-    "effectText": "At the start of each player turn, gain 5 Block.",
-    "loreText": "A mountain's patience is its greatest weapon."
+    "effectText": "At the start of each player turn, gain 3 Block and 1 Strength for 1 affected turn.",
+    "loreText": "A mountain yields ground only to gather strength."
   },
   {
     "id": "earth-worldbreaker",
