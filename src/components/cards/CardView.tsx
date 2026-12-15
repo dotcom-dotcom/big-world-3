@@ -21,11 +21,15 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
       onClick={() => onInspect(item)}
       aria-label={`${card.name}, ${card.element} ${card.rarity} ${card.cardType}, cost ${card.energyCost}. ${card.effectText}`}
     >
+      <span
+        className="card-energy-cost-badge"
+        title={`Energy Cost: ${card.energyCost}`}
+        aria-hidden="true"
+      >
+        {card.energyCost}
+      </span>
       <div className="card-inner-bezel">
         <div className="card-top-bar">
-          <span className="energy-crystal" title={`Energy Cost: ${card.energyCost}`}>
-            {card.energyCost}
-          </span>
           <span className="card-element-pill" data-element={card.element}>
             <ElementIcon element={card.element} size={13} />
             <span>{card.element}</span>
