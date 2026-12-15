@@ -266,10 +266,8 @@ function beginPlayerTurn(state: BattleState, cards: ReadonlyMap<string, CardDefi
   drainPowerQueue(state, cards);
 
   state.playerActionSkipped = (state.player.statuses.stun?.stacks ?? 0) > 0;
-  const wasFirstPlayerTurn = state.firstPlayerTurn;
-  state.firstPlayerTurn = false;
   if (state.playerActionSkipped) return;
-  if (!wasFirstPlayerTurn) drawCards(state, 1);
+  drawCards(state, 1);
 }
 
 export function createBattle(setup: BattleSetup): BattleState {
@@ -310,7 +308,6 @@ export function createBattle(setup: BattleSetup): BattleState {
     enemy: { hp: setup.enemy.maxHp, maxHp: setup.enemy.maxHp, block: 0, statuses: {} },
     energy: createTurnEnergy(),
     cardsCommittedThisTurn: 0,
-    firstPlayerTurn: false,
     drawPile,
     hand,
     discardPile: [],
