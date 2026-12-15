@@ -21,11 +21,11 @@ import {
   resolveRegeneration,
 } from './statuses.ts';
 import { validateBattleDeck, validateCardDefinitions, validateEnemyDefinitions } from './validateCombatData.ts';
+import { getPowerTriggerMaximum, getPowerTriggerUsageKey, isPowerEventEligible, MAX_POWER_RESOLUTIONS_PER_ROOT } from './powerQueue.ts';
 
 const MAX_CARDS_PER_TURN = 30;
 const MAX_HAND_SIZE = 10;
 const OPENING_HAND_SIZE = 5;
-const MAX_POWER_RESOLUTIONS_PER_ROOT = 20;
 
 type Actor = 'player' | 'enemy';
 type EventSource = 'player' | 'enemy' | 'system';
@@ -61,29 +61,6 @@ function emit(state: BattleState, event: PowerEvent, source: EventSource): void 
 
 function isSilenced(state: BattleState): boolean {
   return (state.player.statuses.silence?.stacks ?? 0) > 0;
-}
-
-function triggerLimitKey(triggerIndex: number, turn: number, limitType: string): string {
-  return limitType === 'once_per_battle'
-    ? `battle:${triggerIndex}`
-    : `turn:${turn}:${triggerIndex}`;
-}
-
-function eventEligible(event: PowerEvent, source: EventSource): boolean {
-  switch (event) {
-    case 'player_turn_start':
-    case 'player_turn_end':
-    case 'enemy_turn_start':
-    case 'enemy_turn_end':
-    case 'after_enemy_defeated':
-      return true;
-    case 'after_card_played':
-    case 'after_block_gained':
-    case 'after_damage_dealt':
-      return source === 'player';
-    default:
-      return false;
-  }
 }
 
 function checkTerminal(state: BattleState): void {
@@ -208,7 +185,7 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
     if (!queued) break;
     if (inDefeatWindow && queued.event !== 'after_enemy_defeated') continue;
     if (queued.event === 'after_enemy_defeated') inDefeatWindow = true;
-    if (!eventEligible(queued.event, queued.source)) continue;
+    if (!isPowerEventEligible(queued.event, queued.source)) continue;
     const powers = [...state.activePowers].sort((a, b) => a.activationOrder - b.activationOrder);
 
     for (const power of powers) {
@@ -217,13 +194,9 @@ function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefi
       for (let triggerIndex = 0; triggerIndex < triggers.length; triggerIndex += 1) {
         const trigger = triggers[triggerIndex];
         if (trigger.event !== queued.event) continue;
-        const limitKey = triggerLimitKey(triggerIndex, state.turn, trigger.limit.type);
+        const limitKey = getPowerTriggerUsageKey(triggerIndex, state.turn, trigger.limit);
         const used = power.triggerUses[limitKey] ?? 0;
-        const max = trigger.limit.type === 'once_per_battle'
-          ? 1
-          : trigger.limit.type === 'once_per_turn'
-            ? 1
-            : trigger.limit.max;
+        const max = getPowerTriggerMaximum(trigger.limit);
         if (used >= max) continue;
 
         // Consume the limit before resolving effects to prevent recursive re-entry.
