@@ -40,14 +40,18 @@ export function resolveDirectHit(target: CombatantState, input: DamageInput): Da
     return { damage: 0, hpLost: 0, blockLost: 0, shieldConsumed: false, defeated: target.hp <= 0 };
   }
 
-  if (input.damageType !== 'true') {
-    const shield = target.statuses.shield;
-    if ((shield?.stacks ?? 0) > 0) {
-      const remaining = (shield?.stacks ?? 0) - 1;
-      if (remaining === 0) delete target.statuses.shield;
-      else target.statuses.shield = { stacks: remaining };
-      return { damage, hpLost: 0, blockLost: 0, shieldConsumed: true, defeated: target.hp <= 0 };
-    }
+  if (input.damageType === 'true') {
+    const hpLost = Math.min(target.hp, damage);
+    target.hp = Math.max(0, target.hp - hpLost);
+    return { damage, hpLost, blockLost: 0, shieldConsumed: false, defeated: target.hp === 0 };
+  }
+
+  const shield = target.statuses.shield;
+  if ((shield?.stacks ?? 0) > 0) {
+    const remaining = (shield?.stacks ?? 0) - 1;
+    if (remaining === 0) delete target.statuses.shield;
+    else target.statuses.shield = { stacks: remaining };
+    return { damage, hpLost: 0, blockLost: 0, shieldConsumed: true, defeated: target.hp <= 0 };
   }
 
   const blockLost = Math.min(target.block, damage);
