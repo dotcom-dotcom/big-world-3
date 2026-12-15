@@ -3,6 +3,7 @@ export type ScreenId =
   | 'adventure'
   | 'collection'
   | 'deck-builder'
+  | 'shop'
   | 'settings';
 
 export interface MenuItemConfig {

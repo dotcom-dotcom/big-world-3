@@ -23,6 +23,14 @@ function renderMenuIcon(id: string): ReactElement {
       return <CardsIcon size={22} />;
     case 'deck-builder':
       return <DeckIcon size={22} />;
+    case 'shop':
+      return (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9H20L18.5 21H5.5L4 9Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M8 9V6A4 4 0 0 1 16 6V9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path d="M9 13H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
     case 'arena':
       return <LockIcon size={22} />;
     case 'settings':
@@ -65,12 +73,13 @@ export function MainMenuScreen({
       <nav className="fantasy-panel fantasy-panel--gold menu-nav-panel" aria-label="Main Menu">
         {MAIN_MENU_ITEMS.map((item) => {
           const isFeatured = item.id === 'adventure';
+          const isShop = item.id === 'shop';
           return (
             <button
               key={item.id}
               type="button"
               disabled={item.locked}
-              className={`menu-nav-btn ${isFeatured ? 'menu-nav-btn--featured' : ''}`}
+              className={`menu-nav-btn ${isFeatured ? 'menu-nav-btn--featured' : ''} ${isShop ? 'menu-nav-btn--shop' : ''}`}
               onClick={() => {
                 if (!item.locked && item.id !== 'arena') {
                   onNavigate(item.id);

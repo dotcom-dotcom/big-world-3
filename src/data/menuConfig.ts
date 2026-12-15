@@ -19,6 +19,12 @@ export const MAIN_MENU_ITEMS: readonly MenuItemConfig[] = [
     subtitle: 'Forge your 30-card Eternal Deck',
   },
   {
+    id: 'shop',
+    label: 'The Gilded Exchange',
+    subtitle: 'Trade earned coins for recruitment resources',
+    badge: 'Shop',
+  },
+  {
     id: 'arena',
     label: 'Arena',
     subtitle: 'Ranked duels & seasonal trials',

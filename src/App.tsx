@@ -8,6 +8,7 @@ import { CollectionScreen } from './screens/CollectionScreen.tsx';
 import { DeckBuilderPlaceholderScreen } from './screens/DeckBuilderPlaceholderScreen.tsx';
 import { MainMenuScreen } from './screens/MainMenuScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
+import { ShopScreen } from './screens/ShopScreen.tsx';
 import type { ScreenId } from './types/navigation.ts';
 import type { GameSettings } from './types/settings.ts';
 
@@ -63,6 +64,10 @@ export function App(): ReactElement {
 
       {activeScreen === 'deck-builder' && (
         <DeckBuilderPlaceholderScreen onBack={() => setActiveScreen('menu')} />
+      )}
+
+      {activeScreen === 'shop' && (
+        <ShopScreen onBack={() => setActiveScreen('menu')} />
       )}
 
       {activeScreen === 'settings' && (
