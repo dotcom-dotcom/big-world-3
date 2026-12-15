@@ -38,7 +38,7 @@
 | Halo of Mercy | 3 | `player_turn_start` | Once per turn | Cleanse 1 status from self. |
 | Abyssal Throne | 3 | `player_turn_end` | Once per turn | Heal 1 HP, then gain 3 Block. |
 
-**Registry totals:** 16 Powers; 12 listen to `player_turn_start`, 3 listen to `player_turn_end`, 1 listens to `after_card_played`, 1 listens to `after_block_gained`, 1 listens to `after_damage_dealt`. One Power uses `once_per_battle`; all others use `once_per_turn`. (Event counts overlap only if interpreted as separate groups; the table is authoritative.)
+**Registry totals:** 16 Powers; 9 listen to `player_turn_start`, 4 listen to `player_turn_end`, 1 listens to `after_card_played`, 1 listens to `after_block_gained`, and 1 listens to `after_damage_dealt`. One Power uses `once_per_battle`; the other 15 use `once_per_turn`.
 
 ## 3. Interaction-specific implementation notes
 
@@ -93,9 +93,13 @@ Each test name must carry the `PWR-` ID.
 | PWR-012 | Activate Venom Bloom; end two player turns. | Apply Poison 1 each player-turn end, subject to Poison cap 10. |
 | PWR-013 | Activate Livewire Engine; end player turn. | Apply Weak 1; timed status duration follows the card's explicit/default contract and decrements at affected combatant end turn only after end triggers. |
 | PWR-014 | Activate Deep Mountain; begin player turn, then resolve an Attack during that turn. | Gain Block 3; Strength 1 applies to configured Attack damage during that turn and expires after player end effects. |
-| PWR-015 | Activate Halo of Mercy with at least one removable status; begin player turn. | Cleanse exactly one status according to deterministic cleanse ordering; no status is removed if none are eligible. |
-| PWR-016 | Activate Abyssal Throne; end player turn while missing HP. | Heal 1 then gain Block 3; if heal or Block is already at cap, resolve as no-op for that effect but continue the next effect. |
+| PWR-015 | Activate Halo of Mercy with at least one removable status; begin player turn. | BLOCKED pending Product Owner decision on which statuses are cleanseable and the deterministic removal priority. Do not invent a cleanse order or silently pick a status. |
+| PWR-016 | Activate Abyssal Throne; end player turn while missing HP. | Heal 1 then gain Block 3; if already at Max HP, healing is a no-op and Block 3 still resolves. |
 
-## 5. Known boundary
+## 5. Open Product Owner decision
+
+**Cleanse semantics are not specified precisely enough for implementation.** The current contract says `cleanse` removes a number of statuses, but does not define (a) which status IDs are removable, (b) whether beneficial statuses can be removed, or (c) the deterministic priority when multiple removable statuses are present. PWR-015 must remain blocked until the Product Owner approves these rules. Do not ship a random or undocumented priority.
+
+## 6. Known boundary
 
 The current 16 Power definitions use only player-turn events plus the three player action events listed above. No current catalogue Power listens to `enemy_turn_start` or `enemy_turn_end`; those event hooks remain part of the generic contract and should be unit-tested with a small synthetic Power fixture, not by inventing a new catalogue card.
