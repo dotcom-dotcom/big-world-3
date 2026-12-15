@@ -333,6 +333,8 @@ export function playCard(
   cards: readonly CardDefinitionV1[],
 ): PlayCardResult {
   const next = structuredClone(state) as BattleState;
+  const catalogueValidation = validateCardDefinitions(cards);
+  if (!catalogueValidation.valid) return { state: next, played: false, cancelledByFreeze: false, reason: 'Invalid card catalogue.' };
   if (next.phase !== 'player_action' || next.result) return { state: next, played: false, cancelledByFreeze: false, reason: 'Not the player action phase.' };
   if (next.playerActionSkipped) return { state: next, played: false, cancelledByFreeze: false, reason: 'Player is Stunned and cannot play cards this turn.' };
   const card = cards.find((item) => item.id === cardId);
@@ -385,6 +387,11 @@ export function endPlayerTurn(
 ): BattleState {
   const next = structuredClone(state) as BattleState;
   if (next.phase !== 'player_action' || next.result) return next;
+  const catalogueValidation = validateCardDefinitions(cards);
+  const enemyValidation = validateEnemyDefinitions([enemy]);
+  if (!catalogueValidation.valid || !enemyValidation.valid || enemy.id !== next.enemyId) {
+    throw new Error('Battle turn received an invalid or mismatched card catalogue/enemy definition.');
+  }
   const map = getCardMap(cards);
   resolveEndOfTurnStatuses(next, 'player', map);
   if (next.result) return next;
@@ -437,6 +444,9 @@ function resolveEnemyTurn(
 }
 
 export function getCurrentEnemyIntent(state: BattleState, enemy: EnemyDefinitionV1) {
+  if (enemy.id !== state.enemyId || enemy.intents.length !== state.enemyIntentCount) {
+    throw new Error('Enemy definition does not match this battle state.');
+  }
   return enemy.intents[state.enemyIntentIndex % enemy.intents.length];
 }
 
