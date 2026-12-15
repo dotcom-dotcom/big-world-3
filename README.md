@@ -73,7 +73,9 @@ Combatant HP, Max HP, Block, Strength, and statuses belong to the hero/enemy sta
 - A hard limit of 30 cards played per player turn prevents infinite 0-cost loops.
 - Status vocabulary to standardize: Burn, Poison, Freeze, Stun, Shield, Regeneration, Weak, Vulnerable, Silence, Strength.
 - AI difficulties: Easy, Normal, Hard, Expert.
-- Standard constructed deck target: 30 cards. Duplicate limits must be documented by rarity before deck validation is implemented.
+- Start with a 12-card battle deck; expand it gradually through recruitment and progression.
+- Battle deck size may grow up to a hard maximum of 30 cards. Thirty is a ceiling, not a required starting size or target every player must reach.
+- Recruited cards enter the permanent collection first; players choose whether to add or swap them into the battle deck between battles.
 
 ### Adventure baseline
 
@@ -138,7 +140,7 @@ Important gaps:
 **Lead:** Antigravity; **Design/QA:** ChatGPT; **Visual review:** Gemini.
 - [ ] Integrate approved card data without breaking the existing Collection.
 - [ ] Finish card detail/readability states and responsive layouts.
-- [ ] Implement deck editing and 30-card validation with documented duplicate limits.
+- [ ] Implement deck editing and 12–30-card validation with documented duplicate limits.
 - [ ] Add tests for card data validation and deck rules.
 
 ### Milestone 3 — Playable battle prototype
@@ -186,7 +188,7 @@ Check package.json before relying on a script name; not every environment may de
 - **2026-12-15:** Product Owner selected combat direction A: direct hero-versus-enemy action-card combat. No creature summon board in the first playable battle.
 - **2026-12-15:** Product Owner approved base Energy 3 per player turn, +4 bonus Energy cap, Starter Deck card costs no higher than 3, automatic Riverlands farmer assignment, and a 20–25 eligible-win Wellspring target. Riverlands is deferred until the Battle Engine and Adventure loop are stable.
 - **2026-12-15:** Product Owner approved Block reset at the owner's next turn start, Freeze-cancelled Attacks still consuming Energy and being discarded, Stun skipping the action turn while turn-boundary effects resolve, and a 30-card-per-turn play cap.
-- **2026-12-15:** Added a concrete 42-card v1 design proposal. All card costs/effects remain provisional until playtesting; the Starter Deck will be a separate validated 30-card selection.
+- **2026-12-15:** Added a concrete 42-card v1 design proposal. All card costs/effects remain provisional until playtesting; the starting battle deck will contain 12 cards and expand gradually to a maximum of 30 through recruitment.
 
 
 ## Design documents
