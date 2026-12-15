@@ -118,7 +118,7 @@ Implement test-only fixtures from [Enemy Test Fixtures & Battle QA v1](enemy-tes
 
 All fixture stats and damage values are test-only. Keep them out of production enemy balance/catalogue unless separately approved. They are five single enemy combatants, not summons or units on a board.
 
-Automate QA-001 through QA-042. If any scenario cannot be automated in this milestone, document the reason and provide a repeatable manual procedure; do not silently omit it.
+Automate QA-001 through QA-044. If any scenario cannot be automated in this milestone, document the reason and provide a repeatable manual procedure; do not silently omit it.
 
 ### Checkpoint E — Build and regression gate
 
@@ -219,11 +219,11 @@ Antigravity must report after each checkpoint:
 - Known limitations and unresolved rule questions.
 - Confirmation that forbidden files/features were not changed.
 
-At final handoff include a concise table mapping QA-001–QA-042 to automated test names or documented manual procedures.
+At final handoff include a concise table mapping QA-001–QA-044 to automated test names or documented manual procedures.
 
 ## 10. QA test oracle requirement
 
-Use [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md) as the expected-results source when implementing automated tests. Use [Power Trigger Registry v1](power-trigger-registry-v1.md) to verify all 16 catalogue Powers and their event/limit interactions. Every QA test name must include its scenario ID. Cover QA-001–QA-042, numeric damage vectors D-001–D-008, and PWR-001–PWR-016 (with PWR-015 blocked until cleanse semantics are approved); assert intermediate invariants, final state, event counts, intent advancement, and actionable validation errors. If source behavior appears to conflict with the oracle, stop and report the exact mismatch instead of changing expected values or silently weakening a test.
+Use [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md) as the expected-results source when implementing automated tests. Use [Power Trigger Registry v1](power-trigger-registry-v1.md) to verify all 16 catalogue Powers and their event/limit interactions. Every QA test name must include its scenario ID. Cover QA-001–QA-044, numeric damage vectors D-001–D-008, and PWR-001–PWR-016 (with PWR-015 blocked until cleanse semantics are approved); assert intermediate invariants, final state, event counts, intent advancement, and actionable validation errors. If source behavior appears to conflict with the oracle, stop and report the exact mismatch instead of changing expected values or silently weakening a test.
 
 ## 12. Recovery handoff after implementation-agent interruption
 
@@ -245,7 +245,7 @@ This task is complete only when:
 - The pure engine can initialize and run a deterministic one-enemy battle without React/UI dependencies.
 - Typed effects and enemy intents are validated before battle execution.
 - Core turn, Energy, damage, status, deck, intent, Power, and defeat rules match the approved docs.
-- QA-001 through QA-042 are covered and repeatable.
+- QA-001 through QA-044 are covered and repeatable.
 - Test command, build, and lint all pass.
 - Collection UI and all forbidden areas remain untouched.
 - Antigravity provides commit SHAs, file list, test evidence, and known limitations.
