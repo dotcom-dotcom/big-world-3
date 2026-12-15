@@ -48,7 +48,7 @@ Rules:
 
 ### Battle setup
 1. Load the player's configured battle HP and the enemy definition.
-2. Shuffle the selected 30-card deck and draw exactly 5 cards.
+2. Shuffle the selected battle deck (12–30 cards) and draw 5 cards.
 3. Set player Energy to 3; set the turn bonus counter to 0.
 4. Set both combatants' Block to 0 and initialize their statuses.
 5. Set the player's cards-played counter to 0.
@@ -215,8 +215,10 @@ Durations are measured in the affected combatant's own turns. Timed statuses dec
 
 ## 8. Deck and card-data contract
 
-- Standard constructed deck target: 30 cards.
-- Starter Deck cards must each cost 3 Energy or less. This restriction does not apply to the full card catalog.
+- The starting battle deck contains 12 cards. The player expands it gradually through card recruitment and collection progression.
+- The battle deck may grow from 12 to a hard maximum of 30 cards; 30 is an upper limit, not a required target.
+- Newly recruited cards enter the permanent collection first. The player chooses whether to add them to the battle deck, replacing or expanding the deck between battles.
+- Cards selected for the initial 12-card deck must each cost 3 Energy or less. This restriction does not apply to the full card catalog.
 - The first Battle Engine milestone may use a small, explicitly validated test deck. Do not block the engine on implementing all 42 roster concepts.
 - Current duplicate limits in `src/engine/cardRules.ts` are provisional: Common 3, Rare 3, Epic 2, Legendary 1, Mythic 1.
 - Owned collection is permanent. A run deck is a temporary selection/state and must never overwrite ownership.
