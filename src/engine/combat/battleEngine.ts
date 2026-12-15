@@ -188,11 +188,8 @@ function drawCards(state: BattleState, amount: number): void {
     }
     const cardId = state.drawPile.shift();
     if (!cardId) break;
-    state.hand.push(cardId);
-    while (state.hand.length > MAX_HAND_SIZE) {
-      const excess = state.hand.shift();
-      if (excess) state.discardPile.push(excess);
-    }
+    if (state.hand.length < MAX_HAND_SIZE) state.hand.push(cardId);
+    else state.discardPile.push(cardId);
   }
 }
 
