@@ -4,7 +4,7 @@
 **Repository:** `dotcom-dotcom/big-world-3`  
 **Deployment branch:** `design/combat-rules-v1.1-review`  
 **Blueprint:** `render.yaml`  
-**Status:** Configuration prepared; deployment requires Render Blueprint review and approval.
+**Status:** Blueprint created and first sync planned; deployment is waiting for Product Owner approval.
 
 ## 1. What this deployment contains
 
@@ -29,7 +29,20 @@ This deployment is **not yet the complete playable game**.
 
 Do not add a database or paid service just to publish this frontend preview. Backend resources should be introduced only with an approved backend/auth/persistence design.
 
-## 3. Deploy through Render Blueprint
+## 3. Current Render plan
+
+- Blueprint ID: `exs-dcgbsoon74is73e96u90`
+- Planned sync: `exe-dcgbsp0n74is73e96v00`
+- Plan status: `planned` (not applied)
+- Planned resource: one Render Static Site, generated name `legends-eternal-deck-preview-dm6x`.
+- Manual environment variables: none.
+- Databases, workers, cron jobs, and paid compute services: none.
+
+[Review the planned Render sync](https://dashboard.render.com/blueprint/exs-dcgbsoon74is73e96u90/sync/exe-dcgbsp0n74is73e96v00).
+
+The plan has not been approved, so no service has been created and no public URL exists yet.
+
+## 4. Deploy through Render Blueprint
 
 1. Confirm the target branch is pushed to GitHub and contains `render.yaml`.
 2. Open the Render Blueprint flow for this repository and select branch `design/combat-rules-v1.1-review`.
@@ -43,7 +56,7 @@ Dashboard Blueprint URL:
 
 Select the deployment branch explicitly during setup; do not silently switch the service to `main`.
 
-## 4. Local verification
+## 5. Local verification
 
 Run from the repository root:
 
@@ -55,7 +68,7 @@ npm run build
 
 The production bundle is written to `dist/`. A successful local build is required before treating the preview as release-ready.
 
-## 5. Release gates before calling this a playable build
+## 6. Release gates before calling this a playable build
 
 - [ ] Battle Engine runtime implemented from the approved typed contract.
 - [ ] QA-001–QA-044, damage vectors D-001–D-008, and Power tests PWR-001–PWR-016 covered by automated tests; PWR-015 remains blocked pending cleanse semantics.
@@ -65,6 +78,6 @@ The production bundle is written to `dist/`. A successful local build is require
 - [ ] No placeholder navigation is presented as completed gameplay.
 - [ ] Backend/auth/cloud-save requirements are separately approved before adding infrastructure.
 
-## 6. Rollback
+## 7. Rollback
 
 Render Static Sites deploy immutable build artifacts. If a new deploy breaks the preview, use the Render Dashboard to roll back to the last known-good deploy. Fix the source and CI checks before redeploying. Do not delete the Blueprint or unrelated Render resources as a rollback method.
