@@ -3,14 +3,12 @@ import type {
   CardEffect,
   EnemyDefinitionV1,
   PowerEvent,
-  StatusId,
 } from '../../types/cardEffects.ts';
 import type {
   ActivePower,
   BattleSetup,
   BattleState,
   CombatantState,
-  StatusMap,
 } from '../../types/combat.ts';
 import { grantEnergy, createTurnEnergy } from './energy.ts';
 import { resolveDirectHit } from './damage.ts';
