@@ -338,9 +338,11 @@ These are safety limits, not balance targets. The shared Energy function may gra
 - Effects resolve in array order. If the actor is defeated by an effect, stop the remaining effects except the bounded on-defeat trigger window.
 - `lose_hp` is a cost, not damage: it bypasses Shield and Block, cannot reduce HP below `minRemaining`, and does not emit damage events. If the cost cannot be paid while respecting `minRemaining`, the card cannot be played.
 - `gain_energy` always calls the shared `grantEnergy` function. No card, Power, enemy effect, or Wellspring code may write player Energy directly.
-- `apply_status` uses the Combat Rules glossary defaults unless `durationTurns` is explicitly supplied and valid for that status.
+- `apply_status` uses the Combat Rules glossary defaults unless `durationTurns` is explicitly supplied. Explicit durations are valid only for Weak, Vulnerable, Silence, and temporary Strength. Burn, Poison, Freeze, Stun, Shield, and Regeneration use their own stack/consumption rules and reject a duration field.
+- Runtime status caps are enforced even when a requested application would exceed them: Burn 10, Poison 10, Freeze 1, Stun 1, Shield 3, Regeneration 10, Weak 2, Vulnerable 2, Silence 2 turns, Strength 10.
 - Draw effects obey the hand limit. Excess cards are discarded immediately.
-- A Power's one-time entry effects resolve before its passive triggers are registered.
+- A non-Power card emits `after_card_played` only after all its effects resolve. For a Power, resolve entry effects, emit `after_card_played` to Powers that were active before this card was committed, then register the new Power's triggers. A Power never triggers itself on the same play.
+- A card cancelled by Freeze does not emit `after_card_played`.
 - Enemy intent effects resolve using the same effect executor as card effects, with targets interpreted relative to the enemy actor.
 - An intent cancelled by Freeze or skipped by Stun is consumed; the enemy advances to the next listed intent.
 
