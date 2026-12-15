@@ -3,7 +3,7 @@
 **Status:** Ready for implementation handoff; design contract only until Antigravity starts work.  
 **Product Owner:** User. **Implementation lead:** Antigravity. **Rules / QA:** ChatGPT.  
 **Target branch:** `design/combat-rules-v1.1-review` (confirm current checkout before editing).  
-**Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md), [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
+**Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md), [Power Trigger Registry v1](power-trigger-registry-v1.md), [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
 
 ## 1. Mission
 
@@ -223,7 +223,7 @@ At final handoff include a concise table mapping QA-001–QA-042 to automated te
 
 ## 10. QA test oracle requirement
 
-Use [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md) as the expected-results source when implementing automated tests. Every QA test name must include its scenario ID. Cover QA-001–QA-042 and numeric damage vectors D-001–D-008; assert intermediate invariants, final state, event counts, intent advancement, and actionable validation errors. If source behavior appears to conflict with the oracle, stop and report the exact mismatch instead of changing expected values or silently weakening a test.
+Use [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md) as the expected-results source when implementing automated tests. Use [Power Trigger Registry v1](power-trigger-registry-v1.md) to verify all 16 catalogue Powers and their event/limit interactions. Every QA test name must include its scenario ID. Cover QA-001–QA-042, numeric damage vectors D-001–D-008, and PWR-001–PWR-016 (with PWR-015 blocked until cleanse semantics are approved); assert intermediate invariants, final state, event counts, intent advancement, and actionable validation errors. If source behavior appears to conflict with the oracle, stop and report the exact mismatch instead of changing expected values or silently weakening a test.
 
 ## 12. Recovery handoff after implementation-agent interruption
 
