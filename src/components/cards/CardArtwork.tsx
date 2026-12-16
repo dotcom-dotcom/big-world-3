@@ -7,12 +7,10 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'lightning-storm-conduit': '/art/cards/lightning-storm-conduit.jpg',
   'fire-coal-runner': '/art/cards/01-flaming-sword.png',
   'water-tidal-ward': '/art/cards/02-crystal-shield.png',
-  'fire-solar-cataclysm': '/art/cards/03-meteor.png',
   'nature-ancient-bloom': '/art/cards/04-healing-sigil.png',
   'light-seraphic-aegis': '/art/cards/05-golden-ascension.png',
   'dark-grave-whisper': '/art/cards/06-arcane-grimoire.png',
   'dark-nightfall': '/art/cards/08-void-portal.png',
-  'nature-worldroot-titan': '/art/cards/09-worldroot.png',
   'lightning-stormbreaker': '/art/cards/10-lightning-strike.png',
   'fire-cinder-guard': '/art/cards/01-cinder-guard.png',
   'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
@@ -38,7 +36,6 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'water-stillwater-sanctum': '/art/cards/04-stillwater-sanctum.png',
   'dark-abyssal-throne': '/art/cards/05-abyssal-throne.png',
   'light-radiant-cover': '/art/cards/06-radiant-cover.png',
-  'light-celestial-edict': '/art/cards/07-celestial-edict.png',
   'light-guiding-flare': '/art/cards/08-guiding-flare.png',
   'dark-shadow-pact': '/art/cards/09-shadow-pact.png',
   'fire-kindling-veil': '/art/cards/10-kindling-veil.svg',
@@ -48,7 +45,6 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'fire-furnace-heart': '/art/cards/04-furnace-heart.svg',
   'nature-pollen-burst': '/art/cards/05-pollen-burst.png',
   'dark-blood-price': '/art/cards/06-blood-price.png',
-  'earth-mountain-king': '/art/cards/07-mountain-king.png',
   'water-undertow': '/art/cards/08-undertow.png',
   'lightning-overcharge': '/art/cards/09-overcharge.png',
   'light-choir-of-wardens': '/art/cards/10-choir-of-wardens.png',
@@ -88,10 +84,10 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
-  'fire-eternal-phoenix': '/art/cards/mythic-phoenix.svg',
-  'water-leviathan-deluge': '/art/cards/mythic-leviathan.svg',
-  'lightning-tempest-sovereign': '/art/cards/mythic-tempest.svg',
-  'dark-void-reaper': '/art/cards/mythic-reaper.svg',
+  'nature-worldroot-titan': '/art/cards/legendary-worldroot.svg',
+  'earth-mountain-king': '/art/cards/legendary-mountain-king.svg',
+  'light-celestial-edict': '/art/cards/legendary-celestial.svg',
+  'fire-solar-cataclysm': '/art/cards/legendary-solar-cataclysm.svg',
 };
 
 interface CardArtworkProps {
