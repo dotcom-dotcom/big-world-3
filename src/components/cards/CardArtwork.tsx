@@ -18,7 +18,6 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'nature-thorn-whip': '/art/cards/10-thorn-whip.png',
   'nature-sapling-ritual': '/art/cards/01-sapling-ritual.png',
   'nature-spore-cloud': '/art/cards/02-spore-cloud.png',
-  'nature-wildheart-cycle': '/art/cards/03-wildheart-cycle.png',
   'lightning-arc-bolt': '/art/cards/04-arc-bolt.png',
   'lightning-static-step': '/art/cards/05-static-step.png',
   'lightning-chain-reaction': '/art/cards/06-chain-reaction.png',
@@ -41,9 +40,7 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'water-undertow': '/art/cards/08-undertow.png',
   'lightning-overcharge': '/art/cards/09-overcharge.png',
   'light-choir-of-wardens': '/art/cards/10-choir-of-wardens.png',
-  'light-halo-of-mercy': '/art/cards/01-halo-of-mercy.png',
   'dark-umbral-cut': '/art/cards/02-umbral-cut.png',
-  'earth-deep-mountain': '/art/cards/03-deep-mountain.png',
   'lightning-sparkshot': '/art/cards/04-sparkshot.png',
   'light-sunfire-aegis': '/art/cards/05-sunfire-aegis.svg',
   'light-purifying-ray': '/art/cards/06-purifying-ray.png',
@@ -77,10 +74,10 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
-  'fire-inferno-heart': '/art/cards/epic-inferno-heart.svg',
-  'water-glacier-mirror': '/art/cards/epic-glacier-mirror.svg',
-  'lightning-thunderhead': '/art/cards/epic-thunderhead.svg',
-  'dark-abyssal-throne': '/art/cards/epic-abyssal-throne.svg',
+  'light-halo-of-mercy': '/art/cards/epic-halo-mercy.svg',
+  'nature-wildheart-cycle': '/art/cards/epic-wildheart.svg',
+  'earth-deep-mountain': '/art/cards/epic-deep-mountain.svg',
+  'lightning-livewire': '/art/cards/epic-livewire.svg',
 };
 
 interface CardArtworkProps {
