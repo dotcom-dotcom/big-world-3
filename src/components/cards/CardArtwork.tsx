@@ -92,6 +92,20 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
+  'nature-elder-bloom': '/art/cards/vector-nature-elder-bloom.svg',
+  'water-glacier-mirror': '/art/cards/vector-water-glacier-mirror.svg',
+  'lightning-storm-conduit': '/art/cards/vector-lightning-storm-conduit.svg',
+  'dark-void-reaper': '/art/cards/vector-dark-void-reaper.svg',
+  'water-tidal-ward': '/art/cards/vector-water-tidal-ward.svg',
+  'nature-ancient-bloom': '/art/cards/vector-nature-ancient-bloom.svg',
+  'light-seraphic-aegis': '/art/cards/vector-light-seraphic-aegis.svg',
+  'dark-grave-whisper': '/art/cards/vector-dark-grave-whisper.svg',
+  'water-leviathan-deluge': '/art/cards/vector-water-leviathan-deluge.svg',
+  'dark-nightfall': '/art/cards/vector-dark-nightfall.svg',
+  'nature-worldroot-titan': '/art/cards/vector-nature-worldroot-titan.svg',
+  'lightning-stormbreaker': '/art/cards/vector-lightning-stormbreaker.svg',
+  'water-river-parry': '/art/cards/vector-water-river-parry.svg',
+  'water-riptide-cut': '/art/cards/vector-water-riptide-cut.svg',
   'fire-ember-slash': '/art/cards/fire-ember-slash.svg',
   'fire-scorch-script': '/art/cards/03-scorching-sigil.svg',
   'fire-inferno-heart': '/art/cards/04-inferno-heart.svg',
