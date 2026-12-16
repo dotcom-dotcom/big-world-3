@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 
 const GENERATED_ART_MAP: Record<string, string> = {
-  'fire-ember-slash': '/art/cards/fire-ember-slash.jpg',
+  'fire-ember-slash': '/art/cards/fire-ember-slash.svg',
   'nature-elder-bloom': '/art/cards/nature-elder-bloom.jpg',
   'water-glacier-mirror': '/art/cards/water-glacier-mirror.jpg',
   'lightning-storm-conduit': '/art/cards/lightning-storm-conduit.jpg',
@@ -18,8 +18,8 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'lightning-stormbreaker': '/art/cards/10-lightning-strike.png',
   'fire-cinder-guard': '/art/cards/01-cinder-guard.png',
   'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
-  'fire-scorch-script': '/art/cards/03-scorching-sigil.png',
-  'fire-inferno-heart': '/art/cards/04-inferno-heart.png',
+  'fire-scorch-script': '/art/cards/03-scorching-sigil.svg',
+  'fire-inferno-heart': '/art/cards/04-inferno-heart.svg',
   'fire-eternal-phoenix': '/art/cards/05-eternal-phoenix.svg',
   'water-river-parry': '/art/cards/06-river-parry.png',
   'water-riptide-cut': '/art/cards/07-riptide-cut.png',
