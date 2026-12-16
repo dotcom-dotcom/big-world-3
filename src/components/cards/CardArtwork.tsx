@@ -185,10 +185,49 @@ export function CardArtwork({
     );
   }
 
+  // Unknown/future card IDs still receive a themed vector illustration instead
+  // of exposing the old "Illustration Pending" placeholder in the live game.
+  const element = cardId.split('-')[0];
+  const palettes: Record<string, { bg: string; mid: string; bright: string; pale: string }> = {
+    fire: { bg: '#29131b', mid: '#b83d24', bright: '#ff9b38', pale: '#ffe6a3' },
+    water: { bg: '#102638', mid: '#167ca0', bright: '#55d9e8', pale: '#d5fbff' },
+    nature: { bg: '#14291f', mid: '#397b4c', bright: '#8bcf69', pale: '#e0f2b2' },
+    lightning: { bg: '#211b3c', mid: '#6556b5', bright: '#a9a0ff', pale: '#f1eaff' },
+    earth: { bg: '#2b2119', mid: '#8c6038', bright: '#d9aa62', pale: '#f5e3b9' },
+    light: { bg: '#302a1c', mid: '#a8873c', bright: '#f3d36d', pale: '#fff7d5' },
+    dark: { bg: '#1d1830', mid: '#55406f', bright: '#a47acb', pale: '#ead8ff' },
+  };
+  const palette = palettes[element] ?? palettes.dark;
+  const seed = [...cardId].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const angle = seed % 360;
+  const points = Array.from({ length: 7 }, (_, index) => {
+    const a = ((angle + index * 51.4) * Math.PI) / 180;
+    const radius = 92 + ((seed >>> (index % 16)) % 42);
+    return `${256 + Math.cos(a) * radius},${250 + Math.sin(a) * radius}`;
+  }).join(' ');
   return (
-    <div className="card-art-placeholder" aria-label={`${cardName} illustration pending`}>
-      <span className="card-art-placeholder-badge">Illustration Pending</span>
-      <span className="card-art-placeholder-sub">Awaiting Phase 2 Art Batch</span>
-    </div>
+    <svg
+      className="card-art-img card-art-vector-fallback"
+      viewBox="0 0 512 512"
+      role="img"
+      aria-label={`${cardName} fantasy vector illustration`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id={`fallback-${seed}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={palette.bright} />
+          <stop offset="1" stopColor={palette.mid} />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="30" fill={palette.bg} />
+      <path d="M0 390 Q120 320 220 405 T512 365 V512 H0Z" fill={palette.mid} opacity=".3" />
+      <circle cx="256" cy="250" r="174" fill="none" stroke={palette.bright} strokeWidth="3" strokeDasharray="5 13" opacity=".65" />
+      <circle cx="256" cy="250" r="139" fill="none" stroke={palette.pale} strokeWidth="2" opacity=".5" />
+      <polygon points={points} fill={`url(#fallback-${seed})`} stroke={palette.pale} strokeWidth="8" strokeLinejoin="round" />
+      <path d="M256 112 L284 218 L390 250 L284 282 L256 388 L228 282 L122 250 L228 218Z" fill={palette.pale} opacity=".82" />
+      <circle cx="256" cy="250" r="38" fill={palette.bg} stroke={palette.pale} strokeWidth="8" />
+      <path d="M256 40V76 M256 424V460 M46 250H82 M430 250H466" stroke={palette.bright} strokeWidth="7" strokeLinecap="round" />
+      <rect x="13" y="13" width="486" height="486" rx="25" fill="none" stroke={palette.bright} strokeWidth="5" />
+    </svg>
   );
 }
