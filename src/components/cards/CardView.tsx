@@ -15,7 +15,7 @@ export function CardView({ item, onInspect }: CardViewProps): ReactElement {
   return (
     <button
       type="button"
-      className="card-frame card-frame--action"
+      className={`card-frame card-frame--action ${quantity > 0 ? "card-frame--owned" : "card-frame--unowned"}`}
       data-element={card.element}
       data-rarity={card.rarity}
       onClick={() => onInspect(item)}

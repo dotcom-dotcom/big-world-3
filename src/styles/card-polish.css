@@ -382,3 +382,18 @@
 .card-frame--action .card-rarity-label {
   color: color-mix(in srgb, var(--card-accent) 68%, #f8fafc);
 }
+
+/* Owned/unowned distinction belongs to the collection showcase. */
+.card-frame--action.card-frame--unowned {
+  filter: grayscale(1) brightness(.28) saturate(.2);
+  opacity: .78;
+  box-shadow: 0 10px 24px rgba(0,0,0,.72);
+}
+.card-frame--action.card-frame--unowned .card-quantity-pill--unowned {
+  color: #aeb4c2;
+  border-color: rgba(180,190,210,.24);
+  background: rgba(5,7,13,.85);
+}
+.card-frame--action.card-frame--owned {
+  box-shadow: 0 14px 30px rgba(2,4,12,.7), 0 0 15px var(--rarity-glow, rgba(212,166,74,.18));
+}

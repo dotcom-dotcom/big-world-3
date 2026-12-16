@@ -57,7 +57,7 @@ const INITIAL_FILTER: CollectionFilter = {
 
 export function CollectionScreen({ items, onBack }: CollectionScreenProps): ReactElement {
   const [filter, setFilter] = useState<CollectionFilter>(INITIAL_FILTER);
-  const [showcaseOnly, setShowcaseOnly] = useState<boolean>(true);
+  const [showcaseOnly, setShowcaseOnly] = useState<boolean>(false);
   const [selectedItem, setSelectedItem] = useState<OwnedCard | null>(null);
 
   const visibleItems = useMemo(() => {
