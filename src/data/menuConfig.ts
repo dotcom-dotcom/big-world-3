@@ -11,12 +11,12 @@ export const MAIN_MENU_ITEMS: readonly MenuItemConfig[] = [
     id: 'collection',
     label: 'Collection',
     subtitle: 'Browse elemental cards, rarities & lore',
-    badge: '14 Cards',
+    badge: '70 Cards',
   },
   {
     id: 'deck-builder',
     label: 'Deck Builder',
-    subtitle: 'Forge your 30-card Eternal Deck',
+    subtitle: 'Forge a deck of up to 29 cards',
   },
   {
     id: 'shop',

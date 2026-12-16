@@ -50,7 +50,7 @@ export function MainMenuScreen({
         <span className="menu-eyebrow">Cartoon Fantasy Card RPG</span>
         <h1 className="menu-title">LEGENDS OF THE ETERNAL DECK</h1>
         <p className="menu-tagline">
-          Master the seven primal elements, forge your 30-card Eternal Deck, and
+          Master the seven primal elements, forge a deck of up to 29 cards, and
           challenge the Whispering Emberwood in tactical turn-based card battles.
         </p>
 
