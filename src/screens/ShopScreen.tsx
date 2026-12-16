@@ -12,10 +12,6 @@ type MainTab = 'shop' | 'recruitment';
 type Banner = 'standard' | 'premium' | 'limited';
 type ShopFilter = 'all' | ShopCategory;
 
-const RARITY_LABEL: Record<string, string> = {
-  common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic',
-};
-
 export function ShopScreen({ onBack }: ShopScreenProps): ReactElement {
   const [save, setSave] = useState<ShopSave>(() => loadShopSave());
   const [mainTab, setMainTab] = useState<MainTab>('shop');
