@@ -92,6 +92,20 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
+  'dark-void-eater': '/art/cards/vector-dark-void-eater.svg',
+  'nature-barkskin-remedy': '/art/cards/vector-nature-barkskin-remedy.svg',
+  'water-stillwater-sanctum': '/art/cards/vector-water-stillwater-sanctum.svg',
+  'dark-abyssal-throne': '/art/cards/vector-dark-abyssal-throne.svg',
+  'light-radiant-cover': '/art/cards/vector-light-radiant-cover.svg',
+  'light-celestial-edict': '/art/cards/vector-light-celestial-edict.svg',
+  'light-guiding-flare': '/art/cards/vector-light-guiding-flare.svg',
+  'dark-shadow-pact': '/art/cards/vector-dark-shadow-pact.svg',
+  'earth-granite-bastion': '/art/cards/vector-earth-granite-bastion.svg',
+  'dark-wither': '/art/cards/vector-dark-wither.svg',
+  'earth-ironroot-stance': '/art/cards/vector-earth-ironroot-stance.svg',
+  'nature-pollen-burst': '/art/cards/vector-nature-pollen-burst.svg',
+  'dark-blood-price': '/art/cards/vector-dark-blood-price.svg',
+  'earth-mountain-king': '/art/cards/vector-earth-mountain-king.svg',
   'water-frostbind': '/art/cards/vector-water-frostbind.svg',
   'water-leviathan-oath': '/art/cards/vector-water-leviathan-oath.svg',
   'nature-thorn-whip': '/art/cards/vector-nature-thorn-whip.svg',
