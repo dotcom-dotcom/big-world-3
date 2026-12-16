@@ -5,6 +5,7 @@ import type {
 } from '../types/card.ts';
 
 export const STANDARD_DECK_SIZE = 30;
+export const MAX_DECK_BUILDER_SIZE = 29;
 
 export const RARITY_COPY_LIMITS: Record<RarityType, number> = {
   common: 3,
