@@ -64,7 +64,8 @@ export function ShopScreen({ onBack }: ShopScreenProps): ReactElement {
     let next = { ...save };
     const results: { name: string; rarity: string }[] = [];
     for (let i = 0; i < count; i += 1) {
-      const result = summonCard(banner, next);
+      const summonBanner = banner === 'standard' ? 'standard' : 'mythic';
+      const result = summonCard(summonBanner, next);
       next = result.save;
       results.push({ name: result.card.name, rarity: result.card.rarity });
     }
