@@ -92,6 +92,20 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
+  'water-frostbind': '/art/cards/vector-water-frostbind.svg',
+  'water-leviathan-oath': '/art/cards/vector-water-leviathan-oath.svg',
+  'nature-thorn-whip': '/art/cards/vector-nature-thorn-whip.svg',
+  'nature-sapling-ritual': '/art/cards/vector-nature-sapling-ritual.svg',
+  'nature-spore-cloud': '/art/cards/vector-nature-spore-cloud.svg',
+  'nature-wildheart-cycle': '/art/cards/vector-nature-wildheart-cycle.svg',
+  'lightning-arc-bolt': '/art/cards/vector-lightning-arc-bolt.svg',
+  'lightning-static-step': '/art/cards/vector-lightning-static-step.svg',
+  'lightning-chain-reaction': '/art/cards/vector-lightning-chain-reaction.svg',
+  'lightning-thunderhead': '/art/cards/vector-lightning-thunderhead.svg',
+  'lightning-tempest-sovereign': '/art/cards/vector-lightning-tempest-sovereign.svg',
+  'earth-flint-bash': '/art/cards/vector-earth-flint-bash.svg',
+  'earth-stonewall': '/art/cards/vector-earth-stonewall.svg',
+  'light-dawn-spark': '/art/cards/vector-light-dawn-spark.svg',
   'nature-elder-bloom': '/art/cards/vector-nature-elder-bloom.svg',
   'water-glacier-mirror': '/art/cards/vector-water-glacier-mirror.svg',
   'lightning-storm-conduit': '/art/cards/vector-lightning-storm-conduit.svg',
