@@ -62,7 +62,7 @@ export function CardArtwork({
   const seed = [...cardId].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
   const slug = cardId.split('-').slice(1).join('-');
   const motifSeed = [...slug].reduce((value, char) => (value * 33 + char.charCodeAt(0)) >>> 0, seed);
-  const motif = motifSeed % 24;
+  const motif = motifSeed % 23;
   const rotation = motifSeed % 27 - 13;
   const cx = 256 + ((motifSeed >>> 5) % 25) - 12;
   const cy = 250 + ((motifSeed >>> 11) % 25) - 12;
