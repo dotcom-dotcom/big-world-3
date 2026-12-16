@@ -18,7 +18,7 @@ export function App(): ReactElement {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('menu');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [starterProgress, setStarterProgress] = useState(() => loadStarterProgress());
-  const [shopSave, setShopSave] = useState(() => loadShopSave());
+  const [shopSave] = useState(() => loadShopSave());
   const collection = useMemo(() => CARD_CATALOGUE.map((item) => ({
     ...item,
     quantity: (starterProgress.ownedQuantities[item.card.id] ?? 0) + (shopSave.recruitedCards[item.card.id] ?? 0),
