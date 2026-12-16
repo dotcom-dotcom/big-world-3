@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { MOCK_COLLECTION } from './data/mockCards.ts';
 import { CARD_CATALOGUE } from './data/cardCatalogue.ts';
 import { getCollectionSummary } from './engine/cardRules.ts';
 import { loadSettings, saveSettings } from './engine/settingsStorage.ts';
@@ -16,15 +15,10 @@ export function App(): ReactElement {
   const [activeScreen, setActiveScreen] = useState<ScreenId>('menu');
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
 
-  const collection = useMemo(() => {
-    const demoQuantities = new Map<string, number>(
-      MOCK_COLLECTION.map(({ card, quantity }) => [card.id, quantity] as const),
-    );
-    return CARD_CATALOGUE.map((item) => ({
-      ...item,
-      quantity: demoQuantities.get(item.card.id) ?? 0,
-    }));
-  }, []);
+  // Until real account/recruitment ownership is connected, start with an empty
+  // collection. The catalogue remains visible in Eternal Vault, but no cards
+  // are treated as owned or selectable in Deck Forge.
+  const collection = useMemo(() => CARD_CATALOGUE, []);
   const summary = useMemo(() => getCollectionSummary(collection), [collection]);
 
   useEffect(() => {
