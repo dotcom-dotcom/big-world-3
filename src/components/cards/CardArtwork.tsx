@@ -4,13 +4,10 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'fire-ember-slash': '/art/cards/fire-ember-slash.svg',
   'nature-elder-bloom': '/art/cards/nature-elder-bloom.jpg',
   'water-glacier-mirror': '/art/cards/water-glacier-mirror.jpg',
-  'lightning-storm-conduit': '/art/cards/lightning-storm-conduit.jpg',
   'fire-coal-runner': '/art/cards/01-flaming-sword.png',
   'water-tidal-ward': '/art/cards/02-crystal-shield.png',
   'nature-ancient-bloom': '/art/cards/04-healing-sigil.png',
-  'light-seraphic-aegis': '/art/cards/05-golden-ascension.png',
   'dark-grave-whisper': '/art/cards/06-arcane-grimoire.png',
-  'dark-nightfall': '/art/cards/08-void-portal.png',
   'lightning-stormbreaker': '/art/cards/10-lightning-strike.png',
   'fire-cinder-guard': '/art/cards/01-cinder-guard.png',
   'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
@@ -84,10 +81,10 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
-  'nature-worldroot-titan': '/art/cards/legendary-worldroot.svg',
-  'earth-mountain-king': '/art/cards/legendary-mountain-king.svg',
-  'light-celestial-edict': '/art/cards/legendary-celestial.svg',
-  'fire-solar-cataclysm': '/art/cards/legendary-solar-cataclysm.svg',
+  'lightning-storm-conduit': '/art/cards/legendary-storm-conduit.svg',
+  'earth-worldbreaker': '/art/cards/legendary-worldbreaker.svg',
+  'light-seraphic-aegis': '/art/cards/legendary-seraph-aegis.svg',
+  'dark-nightfall': '/art/cards/legendary-nightfall.svg',
 };
 
 interface CardArtworkProps {
