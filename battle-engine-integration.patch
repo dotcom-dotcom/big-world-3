@@ -85,14 +85,15 @@ index d804721..c511cba 100644
 +**Remaining before the engine milestone can be called complete:** expand automated coverage to QA-001–QA-042, add the remaining validation/edge-case assertions, run a full fresh CI pass, then separately implement the battle UI and end-to-end playtest. Do not merge this branch into `main` without Product Owner approval.
 diff --git a/docs/battle-engine-open-issues-v1.md b/docs/battle-engine-open-issues-v1.md
 new file mode 100644
-index 0000000..01bd7f0
+index 0000000..2e2492f
 --- /dev/null
 +++ b/docs/battle-engine-open-issues-v1.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,70 @@
 +# Battle Engine — Open Issues Awaiting Product Owner Decision
 +
 +**Status:** Recorded during the Battle Engine takeover (integration branch `feat/battle-engine-integration`).
-+**Rule:** Nothing in this file may be "resolved" by an implementer. Each item stays open until the Product Owner decides; until then the engine and tests keep the current behaviour and mark it as unapproved.
++**Rule:** Rules questions in this file may not be "resolved" by an implementer (OI-001, OI-002, OI-006, OI-007 stay open). Items that are plain conformance bugs against an approved document (OI-004, OI-005) were fixed with explicit Product Owner permission and are marked RESOLVED.
++**Original rule text:** nothing here may be decided by an implementer. Each item stays open until the Product Owner decides; until then the engine and tests keep the current behaviour and mark it as unapproved.
 +
 +## OI-001 — Cleanse semantics (blocks PWR-015)
 +
@@ -134,17 +135,15 @@ index 0000000..01bd7f0
 +- `docs/battle-engine-runtime-v1.md` §5 quoted "16 tests" and "QA-001–QA-042"; updated with the measured numbers from the traceability matrix.
 +- Fixture document names the Training Dummy intents `tap`, `tap`, `heavy_tap`; the typed fixture uses `tap-1`, `tap-2`, `heavy-tap` (unique IDs). Tests match the prefix only. No behaviour difference.
 +
-+## OI-004 — Validation errors do not identify the card or enemy ID (QA-029, QA-030)
++## OI-004 — Validation errors do not identify the card or enemy ID (QA-029, QA-030) — RESOLVED in CP3
 +
 +**Evidence:** the oracle requires errors to identify "enemy ID, intent index/ID, and offending field" (QA-029) and "card ID and effect/trigger path" (QA-030). `validateCombatData.ts` reports `enemies[0].intents[0]` / `cards[0].effects[0]` with a message that never contains the ID (only the duplicate-ID message does).
-+**Test:** two `todo` tests assert the ID is present; they fail today. All *rejection* assertions of QA-029/QA-030 pass.
-+**Smallest fix (not applied):** include the ID in the issue `path`, e.g. `cards[bad-card].effects[0]`. This changes an error format, so it needs approval.
++**Resolution (Product Owner permission, 2026-12-16):** issue paths now carry the ID next to the index: `cards[0:bad-card].effects[0]`, `enemies[0:bad-enemy].intents[0:i0]`. Only the path string changed; no rule changed. The tests were run red against the old validator first, then green after the change.
 +
-+## OI-005 — A damage effect with a missing modifier flag is accepted (QA-030)
++## OI-005 — A damage effect with a missing modifier flag is accepted (QA-030) — RESOLVED in CP3
 +
 +**Evidence:** a card whose damage effect omits `affectedByVulnerable` returns `valid: true`. At runtime the missing flag is `undefined`, i.e. falsy, so the effect silently ignores Vulnerable. The oracle lists "missing damage modifier flag" as a malformed payload that must be rejected, and the contract says no invalid effect may silently no-op.
-+**Test:** `QA-030: a damage effect missing a modifier flag is rejected` (todo, fails today).
-+**Smallest fix (not applied):** reject non-boolean `scalesWithStrength` / `affectedByWeak` / `affectedByVulnerable` in the `damage` branch of the validator.
++**Resolution (Product Owner permission, 2026-12-16):** the `damage` branch of the validator now rejects any of `scalesWithStrength`, `affectedByWeak`, `affectedByVulnerable` that is not an explicit boolean, naming the flag in the message. The 70-card catalogue and all QA fixtures still validate unchanged.
 +
 +## OI-006 — Oracle QA-018 contains an arithmetic inconsistency
 +
@@ -162,7 +161,7 @@ index 0000000..01bd7f0
 +**Question:** accept this approach, or request a step-wise battle API (for example, separate `resolveEnemyTurn` / `beginPlayerTurn` exports) and a shuffle hook for reshuffles?
 diff --git a/docs/battle-engine-qa-traceability-v1.md b/docs/battle-engine-qa-traceability-v1.md
 new file mode 100644
-index 0000000..9ae636a
+index 0000000..5b400f5
 --- /dev/null
 +++ b/docs/battle-engine-qa-traceability-v1.md
 @@ -0,0 +1,93 @@
@@ -183,9 +182,9 @@ index 0000000..9ae636a
 +
 +| PASS | FAIL | BLOCKED | NOT COVERED | Total IDs |
 +|---:|---:|---:|---:|---:|
-+| 64 | 3 | 1 | 0 | 68 |
++| 66 | 1 | 1 | 0 | 68 |
 +
-+Test run: 120 top-level tests, 116 passed, 4 failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code 0.
++Test run: 120 top-level tests, 119 passed, 1 failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code 0.
 +
 +## Matrix
 +
@@ -219,8 +218,8 @@ index 0000000..9ae636a
 +| QA-026 | Status runtime caps | **PASS** | QA-026: status runtime caps and duration validation | status stack caps and timed-status expiry are enforced<br>Weak, Vulnerable, Silence and Strength use their distinct duration defaults |  |
 +| QA-027 | Timed status decrement | **PASS** | QA-027: timed statuses expire only after ticks and end-of-turn triggers | status stack caps and timed-status expiry are enforced<br>Weak, Vulnerable, Silence and Strength use their distinct duration defaults |  |
 +| QA-028 | Simultaneous lethal priority | **PASS** | QA-028: player defeat has priority over simultaneous enemy defeat | player defeat takes priority when player Burn ticks while enemy is already at zero | Assertions are split between end-to-end and unit level (OI-007). |
-+| QA-029 | Invalid enemy definition | **FAIL** | QA-029: malformed enemy definitions are rejected before battle initialization<br>QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field | validator rejects empty enemy intents and malformed card targets | Known failure: OI-004: validator paths use array indexes only (enemies[0].intents[0]); the enemy ID is never reported. |
-+| QA-030 | Invalid card/effect payload | **FAIL** | QA-030: malformed card payloads are rejected before runtime<br>QA-030: a damage effect missing a modifier flag is rejected<br>QA-030: card validation errors identify the card ID and effect/trigger path | validator rejects empty enemy intents and malformed card targets | Known failure: OI-005: validator accepts a damage effect without affectedByVulnerable (valid: true); the flag then silently behaves as false. Known failure: OI-004: validator paths use array indexes only (cards[0].effects[0]); the card ID is not reported except for duplicates. |
++| QA-029 | Invalid enemy definition | **PASS** | QA-029: malformed enemy definitions are rejected before battle initialization<br>QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field | validator rejects empty enemy intents and malformed card targets |  |
++| QA-030 | Invalid card/effect payload | **PASS** | QA-030: malformed card payloads are rejected before runtime<br>QA-030: a damage effect missing a modifier flag is rejected<br>QA-030: card validation errors identify the card ID and effect/trigger path | validator rejects empty enemy intents and malformed card targets |  |
 +| QA-031 | Rejected Attack does not consume Freeze | **PASS** | QA-031: a rejected Attack does not consume Freeze | rejected play does not spend Energy, count, discard, or consume Freeze |  |
 +| QA-032 | Stun takes precedence over Freeze | **PASS** | QA-032: Stun takes precedence over Freeze on the player | Stun skips the next player action turn and preserves Freeze |  |
 +| QA-033 | Stun applied after action gate | **PASS** | QA-033: Stun applied after the action gate skips the next turn, not the current one | Stun applied after the action gate does not cancel the current action |  |
@@ -261,7 +260,7 @@ index 0000000..9ae636a
 +| PWR-016 | Activate Abyssal Throne | **PASS** | PWR-016: Abyssal Throne heals 1 then gains 3 Block; healing at full HP is a no-op | — |  |
 diff --git a/docs/battle-engine-runtime-v1.md b/docs/battle-engine-runtime-v1.md
 new file mode 100644
-index 0000000..f97d530
+index 0000000..f473918
 --- /dev/null
 +++ b/docs/battle-engine-runtime-v1.md
 @@ -0,0 +1,98 @@
@@ -358,7 +357,7 @@ index 0000000..f97d530
 +npm run lint
 +```
 +
-+At checkpoint CP2 the automated suite contains 120 top-level tests (`npm test`): the original engine regression tests plus an oracle suite (`tests/combat/oracle*.test.ts`) whose test titles start with the QA-, D- and PWR- IDs. The generated [QA traceability matrix](battle-engine-qa-traceability-v1.md) reports 64 PASS, 3 FAIL, 1 BLOCKED and 0 NOT COVERED across the 68 IDs. The 3 FAIL entries and the BLOCKED entry are contradictions or undecided rules, each recorded in [Battle Engine Open Issues](battle-engine-open-issues-v1.md); they are not hidden and are not worked around.
++At checkpoint CP3 the automated suite contains 120 top-level tests (`npm test`): the original engine regression tests plus an oracle suite (`tests/combat/oracle*.test.ts`) whose test titles start with the QA-, D- and PWR- IDs. The generated [QA traceability matrix](battle-engine-qa-traceability-v1.md) reports 66 PASS, 1 FAIL (QA-018, an arithmetic inconsistency in the oracle itself), 1 BLOCKED (PWR-015) and 0 NOT COVERED across the 68 IDs. Open and resolved items are recorded in [Battle Engine Open Issues](battle-engine-open-issues-v1.md); none is hidden or worked around.
 +
 +## 6. Fixture reconciliation
 +
@@ -1316,10 +1315,10 @@ index 0000000..f57d9c7
 +}
 diff --git a/src/engine/combat/validateCombatData.ts b/src/engine/combat/validateCombatData.ts
 new file mode 100644
-index 0000000..4225164
+index 0000000..78de715
 --- /dev/null
 +++ b/src/engine/combat/validateCombatData.ts
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,207 @@
 +import type {
 +  CardDefinitionV1,
 +  CardEffect,
@@ -1387,6 +1386,9 @@ index 0000000..4225164
 +        if (!Number.isInteger(effect.amount) || effect.amount < 1 || effect.amount > 30) issue(issues, at, 'Damage amount must be an integer from 1 to 30.');
 +        if (!Number.isInteger(effect.hits) || effect.hits < 1 || effect.hits > 5) issue(issues, at, 'Hit count must be an integer from 1 to 5.');
 +        if (!['attack', 'spell', 'true'].includes(effect.damageType)) issue(issues, at, 'Unsupported damage type.');
++        for (const flag of ['scalesWithStrength', 'affectedByWeak', 'affectedByVulnerable'] as const) {
++          if (typeof effect[flag] !== 'boolean') issue(issues, at, `Damage modifier flag ${flag} must be an explicit boolean.`);
++        }
 +        if (effect.damageType === 'true' && (effect.scalesWithStrength || effect.affectedByWeak || effect.affectedByVulnerable)) {
 +          issue(issues, at, 'True damage cannot scale with Strength or be modified by Weak/Vulnerable.');
 +        }
@@ -1435,7 +1437,7 @@ index 0000000..4225164
 +  const powerIds = new Set(cards.filter((card) => card.cardType === 'power').map((card) => card.id));
 +
 +  cards.forEach((card, index) => {
-+    const path = `cards[${index}]`;
++    const path = `cards[${index}:${card.id}]`;
 +    if (!card.id.trim()) issue(issues, path, 'Card ID cannot be empty.');
 +    if (ids.has(card.id)) issue(issues, path, `Duplicate card ID: ${card.id}.`);
 +    ids.add(card.id);
@@ -1482,7 +1484,7 @@ index 0000000..4225164
 +  const issues: ValidationIssue[] = [];
 +  const ids = new Set<string>();
 +  enemies.forEach((enemy, index) => {
-+    const path = `enemies[${index}]`;
++    const path = `enemies[${index}:${enemy.id}]`;
 +    if (!enemy.id.trim()) issue(issues, path, 'Enemy ID cannot be empty.');
 +    if (ids.has(enemy.id)) issue(issues, path, `Duplicate enemy ID: ${enemy.id}.`);
 +    ids.add(enemy.id);
@@ -1492,7 +1494,7 @@ index 0000000..4225164
 +      issue(issues, path, 'Enemy must have at least one intent.');
 +      return;
 +    }
-+    enemy.intents.forEach((intent, intentIndex) => validateEnemyIntent(intent, `${path}.intents[${intentIndex}]`, issues));
++    enemy.intents.forEach((intent, intentIndex) => validateEnemyIntent(intent, `${path}.intents[${intentIndex}:${intent.id}]`, issues));
 +  });
 +  return { valid: issues.length === 0, issues };
 +}
@@ -2510,10 +2512,10 @@ index 0000000..324ecf3
 +}
 diff --git a/tests/combat/oracleCore.test.ts b/tests/combat/oracleCore.test.ts
 new file mode 100644
-index 0000000..ac4b504
+index 0000000..9620924
 --- /dev/null
 +++ b/tests/combat/oracleCore.test.ts
-@@ -0,0 +1,599 @@
+@@ -0,0 +1,607 @@
 +/** Oracle suite part 1: QA-001–QA-030 and D-001–D-008. Expected values come from battle-engine-qa-test-oracle-v1.md. */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -3037,12 +3039,14 @@ index 0000000..ac4b504
 +  }
 +});
 +
-+test('QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field',
-+  { todo: 'OI-004: validator paths use array indexes only (enemies[0].intents[0]); the enemy ID is never reported.' },
-+  () => {
-+    const issues = validateEnemyDefinitions([enemyOf([{ ...goodIntent, effects: [] }])]).issues;
-+    assert.equal(issues.some((issue) => `${issue.path} ${issue.message}`.includes('bad-enemy')), true, 'enemy ID missing from error');
-+  });
++test('QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field', () => {
++  const issues = validateEnemyDefinitions([enemyOf([{ ...goodIntent, effects: [] }])]).issues;
++  assert.equal(issues.length, 1);
++  assert.match(issues[0].path, /enemies\[0:bad-enemy\]\.intents\[0:i0\]/, 'enemy ID, intent index and intent ID');
++  assert.match(issues[0].message, /at least one typed effect/, 'offending field');
++  const nested = validateEnemyDefinitions([enemyOf([{ ...goodIntent, effects: [DRAW(1)] }])]).issues;
++  assert.match(nested[0].path, /enemies\[0:bad-enemy\]\.intents\[0:i0\]\.effects\[0\]/, 'effect path');
++});
 +
 +const flagless = { ...dmgEffect } as Partial<typeof dmgEffect>;
 +delete flagless.affectedByVulnerable;
@@ -3070,18 +3074,24 @@ index 0000000..ac4b504
 +  }
 +});
 +
-+test('QA-030: a damage effect missing a modifier flag is rejected',
-+  { todo: 'OI-005: validator accepts a damage effect without affectedByVulnerable (valid: true); the flag then silently behaves as false.' },
-+  () => {
-+    assert.equal(validateCardDefinitions([bad([flagless], {}, 'attack')]).valid, false);
-+  });
++test('QA-030: a damage effect missing a modifier flag is rejected', () => {
++  const result = validateCardDefinitions([bad([flagless], {}, 'attack')]);
++  assert.equal(result.valid, false);
++  assert.match(result.issues[0].message, /affectedByVulnerable/, 'names the missing flag');
++  for (const flag of ['scalesWithStrength', 'affectedByWeak', 'affectedByVulnerable'] as const) {
++    const missing = { ...dmgEffect } as Partial<typeof dmgEffect>;
++    delete missing[flag];
++    assert.equal(validateCardDefinitions([bad([missing], {}, 'attack')]).valid, false, flag);
++    assert.equal(validateCardDefinitions([bad([{ ...dmgEffect, [flag]: 'yes' }], {}, 'attack')]).valid, false, `${flag} must be boolean`);
++  }
++});
 +
-+test('QA-030: card validation errors identify the card ID and effect/trigger path',
-+  { todo: 'OI-004: validator paths use array indexes only (cards[0].effects[0]); the card ID is not reported except for duplicates.' },
-+  () => {
-+    const issues = validateCardDefinitions([bad([{ kind: 'explode' }])]).issues;
-+    assert.equal(issues.some((issue) => `${issue.path} ${issue.message}`.includes('bad-card')), true, 'card ID missing from error');
-+  });
++test('QA-030: card validation errors identify the card ID and effect/trigger path', () => {
++  const effectIssue = validateCardDefinitions([bad([{ kind: 'explode' }])]).issues[0];
++  assert.match(effectIssue.path, /cards\[0:bad-card\]\.effects\[0\]/);
++  const triggerIssue = validateCardDefinitions([bad([], trigger({ type: 'max_per_turn', max: 21 }), 'power')]).issues[0];
++  assert.match(triggerIssue.path, /cards\[0:bad-card\]\.powerTriggers\[0\]/);
++});
 +
 +const damageVector = (strength: number, weak: number, vulnerable: number) =>
 +  resolveDirectHit(fighter({ hp: 100, maxHp: 100 }), {
