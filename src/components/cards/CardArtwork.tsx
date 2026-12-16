@@ -62,7 +62,7 @@ export function CardArtwork({
   const seed = [...cardId].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
   const slug = cardId.split('-').slice(1).join('-');
   const motifSeed = [...slug].reduce((value, char) => (value * 33 + char.charCodeAt(0)) >>> 0, seed);
-  const motif = motifSeed % 8;
+  const motif = motifSeed % 24;
   const rotation = motifSeed % 27 - 13;
   const cx = 256 + ((motifSeed >>> 5) % 25) - 12;
   const cy = 250 + ((motifSeed >>> 11) % 25) - 12;
@@ -75,6 +75,22 @@ export function CardArtwork({
     <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}>{Array.from({length:6},(_,i)=><ellipse key={i} cx="0" cy="-82" rx="34" ry="78" fill={palette.bright} stroke={palette.pale} strokeWidth="7" transform={`rotate(${i*60})`}/>)}<circle r="48" fill={palette.mid} stroke={palette.pale} strokeWidth="9"/></g>,
     <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-145 -95 L-35 -95 -35 -155 145 0 -35 155 -35 95 -145 95Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-70 -30 L35 -30 35 30 -70 30Z" fill={palette.bright}/></g>,
     <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-120 -135 L0 -175 120 -135 145 5 0 165 -145 5Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -105 L70 0 0 105 -70 0Z" fill={palette.bright}/></g>,
+
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -165 Q-65 -105 -48 -30 Q-120 5 -78 95 Q-42 165 0 125 Q42 165 78 95 Q120 5 48 -30 Q65 -105 0 -165Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -100 Q-40 -20 0 55 Q40 -20 0 -100Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-150 110 L-105 -100 L-30 10 L0 -165 L42 5 L112 -95 L155 110Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-85 110 L-30 25 L5 85 L55 5 L105 110Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-125 -130 Q0 -190 125 -130 L105 75 Q0 190 -105 75Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-72 -55 L0 -105 72 -55 55 55 0 112 -55 55Z" fill={palette.bright}/><circle cx="-28" cy="0" r="10" fill={palette.bg}/><circle cx="28" cy="0" r="10" fill={palette.bg}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-150 0 Q-110 -120 0 -95 Q110 -120 150 0 Q110 120 0 95 Q-110 120 -150 0Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-100 0 Q-45 -65 0 0 Q45 65 100 0 Q45 105 0 65 Q-45 105 -100 0Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -175 L28 -65 115 -125 70 -28 165 0 70 28 115 125 28 65 0 175 -28 65 -115 125 -70 28 -165 0 -70 -28 -115 -125 -28 -65Z" fill={palette.mid} stroke={palette.pale} strokeWidth="10"/><circle r="42" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-125 -145 L0 -175 125 -145 145 -20 85 115 0 165 -85 115 -145 -20Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-65 -80 L65 -80 35 15 0 95 -35 15Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-155 95 Q-125 -25 -55 -5 Q-5 -155 55 -5 Q125 -25 155 95 Q80 150 0 110 Q-80 150 -155 95Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><circle cx="-62" cy="48" r="20" fill={palette.bright}/><circle cx="62" cy="48" r="20" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -175 C-30 -90 -150 -55 -120 45 C-95 130 0 165 0 165 C0 165 95 130 120 45 C150 -55 30 -90 0 -175Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -90 Q-65 0 0 95 Q65 0 0 -90Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-145 120 L-145 -35 L-70 -115 L0 -35 L70 -145 L145 -35 L145 120Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-95 80 L-35 -5 0 35 55 -55 105 80Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -165 Q35 -90 100 -75 Q165 -50 130 30 Q95 100 0 165 Q-95 100 -130 30 Q-165 -50 -100 -75 Q-35 -90 0 -165Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -85 L48 0 0 95 -48 0Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-155 95 Q-110 -75 -35 -20 Q0 -180 35 -20 Q110 -75 155 95 L90 145 0 115 -90 145Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-60 60 L0 -65 60 60 0 105Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-135 -120 L-20 -165 135 -80 115 80 0 165 -115 80Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-70 -55 L0 -105 70 -55 45 50 0 100 -45 50Z" fill="none" stroke={palette.bright} strokeWidth="18"/><circle r="20" fill={palette.pale}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-150 115 Q-170 -30 -65 -100 Q0 -150 65 -100 Q170 -30 150 115 L65 75 0 135 -65 75Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-55 25 Q0 -65 55 25 L0 90Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-145 -115 L-45 -145 0 -65 45 -145 145 -115 115 25 0 165 -115 25Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-80 -45 L0 45 80 -45 45 65 0 115 -45 65Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -175 L55 -75 155 -45 85 35 105 145 0 95 -105 145 -85 35 -155 -45 -55 -75Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><circle cy="-5" r="38" fill={palette.bright}/></g>,
   ];
   return (
     <svg
