@@ -92,6 +92,14 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
+  'water-undertow': '/art/cards/vector-water-undertow.svg',
+  'lightning-overcharge': '/art/cards/vector-lightning-overcharge.svg',
+  'light-halo-of-mercy': '/art/cards/vector-light-halo-of-mercy.svg',
+  'earth-deep-mountain': '/art/cards/vector-earth-deep-mountain.svg',
+  'lightning-sparkshot': '/art/cards/vector-lightning-sparkshot.svg',
+  'dark-grave-offering': '/art/cards/vector-dark-grave-offering.svg',
+  'water-mist-step': '/art/cards/vector-water-mist-step.svg',
+  'nature-venom-bloom': '/art/cards/vector-nature-venom-bloom.svg',
   'dark-void-eater': '/art/cards/vector-dark-void-eater.svg',
   'nature-barkskin-remedy': '/art/cards/vector-nature-barkskin-remedy.svg',
   'water-stillwater-sanctum': '/art/cards/vector-water-stillwater-sanctum.svg',
