@@ -10,7 +10,6 @@ import { DeckBuilderScreen } from './screens/DeckBuilderScreen.tsx';
 import { MainMenuScreen } from './screens/MainMenuScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StarterRecruitmentScreen } from './screens/StarterRecruitmentScreen.tsx';
-import { RecruitmentScreen } from './screens/RecruitmentScreen.tsx';
 import { ShopScreen } from './screens/ShopScreen.tsx';
 import type { ScreenId } from './types/navigation.ts';
 import type { GameSettings } from './types/settings.ts';
@@ -46,7 +45,6 @@ export function App(): ReactElement {
         {activeScreen === 'collection' && <CollectionScreen items={collection} onBack={() => setActiveScreen('menu')} />}
         {activeScreen === 'adventure' && <AdventurePlaceholderScreen onBack={() => setActiveScreen('menu')} />}
         {activeScreen === 'deck-builder' && <DeckBuilderScreen items={collection} onBack={() => setActiveScreen('menu')} />}
-        {activeScreen === 'recruitment' && <RecruitmentScreen onBack={() => setActiveScreen('menu')} onResults={() => setShopSave(loadShopSave())} />}
         {activeScreen === 'shop' && <ShopScreen onBack={() => setActiveScreen('menu')} />}
         {activeScreen === 'settings' && <SettingsScreen settings={settings} onChange={setSettings} onBack={() => setActiveScreen('menu')} />}
       </>}
