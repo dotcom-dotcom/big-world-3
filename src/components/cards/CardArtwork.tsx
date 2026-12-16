@@ -172,7 +172,8 @@ export function CardArtwork({
   cardId,
   cardName,
 }: CardArtworkProps): ReactElement {
-  const assetSrc = PHASE_TWO_ART[cardId] ?? FIRST_BATCH_ART[cardId] ?? GENERATED_ART_MAP[cardId];
+  // Keep authored first-batch art; skip the old phase-two emblem pack, which reused generic element icons.
+  const assetSrc = FIRST_BATCH_ART[cardId];
 
   if (assetSrc) {
     return (
@@ -199,12 +200,22 @@ export function CardArtwork({
   };
   const palette = palettes[element] ?? palettes.dark;
   const seed = [...cardId].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
-  const angle = seed % 360;
-  const points = Array.from({ length: 7 }, (_, index) => {
-    const a = ((angle + index * 51.4) * Math.PI) / 180;
-    const radius = 92 + ((seed >>> (index % 16)) % 42);
-    return `${256 + Math.cos(a) * radius},${250 + Math.sin(a) * radius}`;
-  }).join(' ');
+  const slug = cardId.split('-').slice(1).join('-');
+  const motifSeed = [...slug].reduce((value, char) => (value * 33 + char.charCodeAt(0)) >>> 0, seed);
+  const motif = motifSeed % 8;
+  const rotation = motifSeed % 27 - 13;
+  const cx = 256 + ((motifSeed >>> 5) % 25) - 12;
+  const cy = 250 + ((motifSeed >>> 11) % 25) - 12;
+  const motifs = [
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -165 L42 -45 150 0 42 45 0 165 -42 45 -150 0 -42 -45Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -95 L22 -20 92 0 22 20 0 95 -22 20 -92 0 -22 -20Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 -170 Q150 -115 130 35 Q100 140 0 170 Q-100 140 -130 35 Q-150 -115 0 -170Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -115 L75 0 0 115 -75 0Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-150 80 Q-70 -30 0 50 Q70 130 150 15 L150 110 Q70 205 0 130 Q-70 55 -150 155Z" fill={palette.bright} stroke={palette.pale} strokeWidth="10"/><path d="M-25 -150 Q-105 -40 -25 35 Q55 90 70 -10 Q80 -85 0 -150Z" fill={palette.mid}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M0 155 C-145 50 -135 -70 -25 -155 Q-10 -65 20 -55 Q45 -135 95 -160 Q160 -20 0 155Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 90 Q-50 10 25 -90 Q80 5 0 90Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-160 135 L-75 -45 -10 20 70 -155 160 135Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-65 135 L-5 15 25 65 72 -10 120 135Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}>{Array.from({length:6},(_,i)=><ellipse key={i} cx="0" cy="-82" rx="34" ry="78" fill={palette.bright} stroke={palette.pale} strokeWidth="7" transform={`rotate(${i*60})`}/>)}<circle r="48" fill={palette.mid} stroke={palette.pale} strokeWidth="9"/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-145 -95 L-35 -95 -35 -155 145 0 -35 155 -35 95 -145 95Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M-70 -30 L35 -30 35 30 -70 30Z" fill={palette.bright}/></g>,
+    <g transform={`translate(${cx} ${cy}) rotate(${rotation})`}><path d="M-120 -135 L0 -175 120 -135 145 5 0 165 -145 5Z" fill={palette.mid} stroke={palette.pale} strokeWidth="12"/><path d="M0 -105 L70 0 0 105 -70 0Z" fill={palette.bright}/></g>,
+  ];
   return (
     <svg
       className="card-art-img card-art-vector-fallback"
@@ -221,11 +232,8 @@ export function CardArtwork({
       </defs>
       <rect width="512" height="512" rx="30" fill={palette.bg} />
       <path d="M0 390 Q120 320 220 405 T512 365 V512 H0Z" fill={palette.mid} opacity=".3" />
-      <circle cx="256" cy="250" r="174" fill="none" stroke={palette.bright} strokeWidth="3" strokeDasharray="5 13" opacity=".65" />
-      <circle cx="256" cy="250" r="139" fill="none" stroke={palette.pale} strokeWidth="2" opacity=".5" />
-      <polygon points={points} fill={`url(#fallback-${seed})`} stroke={palette.pale} strokeWidth="8" strokeLinejoin="round" />
-      <path d="M256 112 L284 218 L390 250 L284 282 L256 388 L228 282 L122 250 L228 218Z" fill={palette.pale} opacity=".82" />
-      <circle cx="256" cy="250" r="38" fill={palette.bg} stroke={palette.pale} strokeWidth="8" />
+      <circle cx="256" cy="250" r="174" fill="none" stroke={palette.bright} strokeWidth="3" strokeDasharray="5 13" opacity=".42" />
+      {motifs[motif]}
       <path d="M256 40V76 M256 424V460 M46 250H82 M430 250H466" stroke={palette.bright} strokeWidth="7" strokeLinecap="round" />
       <rect x="13" y="13" width="486" height="486" rx="25" fill="none" stroke={palette.bright} strokeWidth="5" />
     </svg>
