@@ -1,0 +1,3643 @@
+diff --git a/.github/workflows/battle-engine.yml b/.github/workflows/battle-engine.yml
+new file mode 100644
+index 0000000..cf4d3c6
+--- /dev/null
++++ b/.github/workflows/battle-engine.yml
+@@ -0,0 +1,25 @@
++name: Battle Engine Checks
++
++on:
++  push:
++    branches:
++      - feat/battle-engine-v1
++      - feat/battle-engine-integration
++  pull_request:
++    branches:
++      - main
++      - design/combat-rules-v1.1-review
++
++jobs:
++  verify:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++          cache: npm
++      - run: npm ci
++      - run: npm test
++      - run: npm run build
++      - run: npm run lint
+diff --git a/README.md b/README.md
+index 9633d59..b03cb60 100644
+--- a/README.md
++++ b/README.md
+@@ -203,7 +203,7 @@ Check package.json before relying on a script name; not every environment may de
+ - [Recruitment Gacha System v1](docs/recruitment-gacha-v1.md): banner families, rarity odds, pity carry-over, 1x/10x pulls, currencies, duplicates, and anti-exploit requirements.
+ - [Card Effect Data Contract v1.1](docs/card-effect-data-contract-v1.md): typed effect payloads, Power triggers, validation rules, and migration steps.
+ - [70-Card Expansion Proposal](docs/card-expansion-70-v1.md): expands the catalogue to ten cards per element; the TypeScript payload catalogue is authoritative for exact effects.
+-- [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): structured design payloads for all 70 cards; not yet runtime data.
++- [70-Card Typed Effect Catalogue](docs/card-catalogue-70-effects-v1.ts): authoritative structured design payloads for all 70 cards; copied into `src/data/cardCatalogue.ts` for runtime use.
+ - [70-Card Catalogue Structural Validation Report](docs/card-catalogue-validation-report-v1.md): records a clean structural validation of all 70 payloads; not a balance or runtime sign-off.
+ - [70-Card Numerical & Interaction Audit](docs/card-balance-audit-70-v1.md): static cost-to-value review, Power/status risks, and deterministic playtest matrix.
+ - [Enemy Test Fixtures & Battle QA v1](docs/enemy-test-fixtures-v1.md): five deterministic single-enemy test fixtures and 44 engine acceptance scenarios; all enemy numbers are test-only, not production balance.
+@@ -211,3 +211,4 @@ Check package.json before relying on a script name; not every environment may de
+ - [Power Trigger Registry v1](docs/power-trigger-registry-v1.md): exact event/limit/effect registry for all 16 Powers, Power-specific acceptance tests, and one explicit cleanse-rule blocker.
+ - [Render Deployment v1](docs/render-deployment-v1.md): preview-site setup, CI/deploy gates, limitations, and rollback instructions.
+ - [Battle Engine Implementation Brief v1](docs/battle-engine-implementation-brief-v1.md): scoped Antigravity handoff, checkpoints, allowed files, test requirements, and definition of done.
++- [Battle Engine Runtime v1](docs/battle-engine-runtime-v1.md): implemented engine modules, API example, current limitations, and verification commands.
+diff --git a/docs/battle-engine-implementation-brief-v1.md b/docs/battle-engine-implementation-brief-v1.md
+index d804721..c511cba 100644
+--- a/docs/battle-engine-implementation-brief-v1.md
++++ b/docs/battle-engine-implementation-brief-v1.md
+@@ -1,8 +1,8 @@
+ # Battle Engine v1 — Antigravity Implementation Brief
+ 
+-**Status:** Ready for implementation handoff; design contract only until Antigravity starts work.  
+-**Product Owner:** User. **Implementation lead:** Antigravity. **Rules / QA:** ChatGPT.  
+-**Target branch:** `design/combat-rules-v1.1-review` (confirm current checkout before editing).  
++**Status:** Implementation in progress. The initial deterministic engine and verification suite exist on `feat/battle-engine-v1`; `feat/battle-engine-integration` merges it with `main`. UI integration and full QA-001–QA-044 coverage remain outstanding.  
++**Product Owner:** User. **Lead implementer:** Claude (from 2026-12-15; ChatGPT was temporary primary coder while Antigravity was unavailable). **Rules / QA:** ChatGPT.  
++**Design source branch:** `design/combat-rules-v1.1-review`. **Implementation branches:** `feat/battle-engine-v1`, `feat/battle-engine-integration`.  
+ **Primary specs:** [Combat Rules v1.1](combat-rules-v1.md), [Card Effect Data Contract v1.1](card-effect-data-contract-v1.md), [Enemy Test Fixtures & Battle QA v1](enemy-test-fixtures-v1.md), [Battle Engine QA Test Oracle v1](battle-engine-qa-test-oracle-v1.md), [Power Trigger Registry v1](power-trigger-registry-v1.md), [Combat Resolution Clarifications v1](combat-resolution-clarifications-v1.md), [70-card TypeScript catalogue](card-catalogue-70-effects-v1.ts).
+ 
+ ## 1. Mission
+@@ -251,3 +251,19 @@ This task is complete only when:
+ - Antigravity provides commit SHAs, file list, test evidence, and known limitations.
+ 
+ **Do not describe the game as playable or production-ready merely because the engine modules compile.** A playable battle UI and subsequent end-to-end playtest are separate milestones.
++
++
++## 11. Current implementation checkpoint — 2026-12-15
++
++The following runtime files are now present on `feat/battle-engine-v1`:
++- Typed effect/combat state models and card/enemy/deck validators.
++- Runtime copy of the 70-card typed catalogue and fixed 12-card starter deck.
++- Five QA-only deterministic enemy fixtures.
++- Energy, damage, status, Power queue, and deterministic single-enemy battle modules.
++- Public exports at `src/engine/combat/index.ts`.
++- Node built-in tests under `tests/combat/` and a GitHub Actions verification workflow.
++
++Verified checkpoint commit: `1b1a153467799e016395e80a642c0ff5b870e2a9`.
++At that commit, `npm test`, `npm run build`, and `npm run lint` all passed in GitHub Actions. The automated suite then contained 16 passing tests. The implementation branch has since received runtime documentation and export-surface additions; those latest additions require a fresh CI run before they are considered verified.
++
++**Remaining before the engine milestone can be called complete:** expand automated coverage to QA-001–QA-042, add the remaining validation/edge-case assertions, run a full fresh CI pass, then separately implement the battle UI and end-to-end playtest. Do not merge this branch into `main` without Product Owner approval.
+diff --git a/docs/battle-engine-open-issues-v1.md b/docs/battle-engine-open-issues-v1.md
+new file mode 100644
+index 0000000..01bd7f0
+--- /dev/null
++++ b/docs/battle-engine-open-issues-v1.md
+@@ -0,0 +1,71 @@
++# Battle Engine — Open Issues Awaiting Product Owner Decision
++
++**Status:** Recorded during the Battle Engine takeover (integration branch `feat/battle-engine-integration`).
++**Rule:** Nothing in this file may be "resolved" by an implementer. Each item stays open until the Product Owner decides; until then the engine and tests keep the current behaviour and mark it as unapproved.
++
++## OI-001 — Cleanse semantics (blocks PWR-015)
++
++**Evidence**
++- `docs/power-trigger-registry-v1.md` §5: cleanse semantics are not specified and PWR-015 "must remain blocked".
++- The engine nevertheless implements one: `cleanseStatuses` in `src/engine/combat/statuses.ts`, added by commit `445867f` ("include Freeze and Stun in cleanseable debuffs"). No approved document contains this rule.
++- Current behaviour: removes up to `count` statuses in the fixed order `burn, poison, freeze, stun, weak, vulnerable, silence`, deleting each **whole** status regardless of stacks. `shield`, `regeneration` and `strength` are never removed.
++- Regression test (marked `[UNAPPROVED]`): "cleanse removes one full debuff, including Freeze and Stun".
++
++**Questions for the Product Owner**
++1. Which status IDs are removable?
++2. Can beneficial statuses (Shield, Regeneration, Strength) be removed?
++3. What is the deterministic removal priority?
++4. Does `count` mean statuses or stacks, and is a status removed whole or one stack at a time?
++
++**Current handling:** code unchanged; PWR-015 is `BLOCKED` in the traceability matrix; no expected result is asserted; the code and test carry an `UNAPPROVED` marker. Affects 1 catalogue Power (Halo of Mercy) and any `cleanse` effect in the 70-card catalogue.
++
++## OI-002 — QA Aggressor "Wind Up" fixture deviates from the original fixture design
++
++**Evidence**
++- Original design (`949f11c`): `windup — no effect; consumes one intent turn.`
++- Oracle QA-029 requires an intent with an empty effect list to be **rejected**, so a no-op intent cannot be valid typed data.
++- Commit `876b741` ("align aggressor windup with typed fixture") rewrote the fixture document to say Wind Up is "gain 1 Block … a test-only typed placeholder", and `src/data/qaEnemyFixtures.ts` implements it as `gain_block 1`. The document was changed to match the code, not the other way round, and this was not approved by the Product Owner.
++- Impact check: no scenario in `battle-engine-qa-test-oracle-v1.md` or in the `enemy-test-fixtures-v1.md` scenario tables references `qa-aggressor`, and the only existing test that touches it passes it as a deliberately mismatched enemy to `endPlayerTurn` and never reaches its intents, so no current expected value depends on the choice.
++
++**Options**
++| Option | What changes | Trade-off |
++|---|---|---|
++| A. Approve the placeholder explicitly | Keep `gain_block 1`; Product Owner records it as an approved test-only fixture | Zero code change; the enemy gains 1 Block, which can distort future Aggressor-based tests |
++| B. Restore "no effect" | Needs a legal typed no-op, i.e. a Product Owner exception to QA-029 for `kind: 'other'` intents | Matches the original design; weakens the empty-intent rejection rule |
++| C. Add a dedicated explicit "wait/pass" effect kind | Contract change to Card Effect Data Contract | Cleanest semantics; largest change, touches validator and executor |
++
++**Recommendation (not applied):** Option A, as lowest risk, until a scenario actually needs the Aggressor's Wind Up to be inert.
++
++**Current handling:** no change to fixture, document wording, oracle or validator.
++
++## OI-003 — Documentation drift (not a rules question; fixed without a decision)
++
++- `docs/battle-engine-runtime-v1.md` §5 quoted "16 tests" and "QA-001–QA-042"; updated with the measured numbers from the traceability matrix.
++- Fixture document names the Training Dummy intents `tap`, `tap`, `heavy_tap`; the typed fixture uses `tap-1`, `tap-2`, `heavy-tap` (unique IDs). Tests match the prefix only. No behaviour difference.
++
++## OI-004 — Validation errors do not identify the card or enemy ID (QA-029, QA-030)
++
++**Evidence:** the oracle requires errors to identify "enemy ID, intent index/ID, and offending field" (QA-029) and "card ID and effect/trigger path" (QA-030). `validateCombatData.ts` reports `enemies[0].intents[0]` / `cards[0].effects[0]` with a message that never contains the ID (only the duplicate-ID message does).
++**Test:** two `todo` tests assert the ID is present; they fail today. All *rejection* assertions of QA-029/QA-030 pass.
++**Smallest fix (not applied):** include the ID in the issue `path`, e.g. `cards[bad-card].effects[0]`. This changes an error format, so it needs approval.
++
++## OI-005 — A damage effect with a missing modifier flag is accepted (QA-030)
++
++**Evidence:** a card whose damage effect omits `affectedByVulnerable` returns `valid: true`. At runtime the missing flag is `undefined`, i.e. falsy, so the effect silently ignores Vulnerable. The oracle lists "missing damage modifier flag" as a malformed payload that must be rejected, and the contract says no invalid effect may silently no-op.
++**Test:** `QA-030: a damage effect missing a modifier flag is rejected` (todo, fails today).
++**Smallest fix (not applied):** reject non-boolean `scalesWithStrength` / `affectedByWeak` / `affectedByVulnerable` in the `damage` branch of the validator.
++
++## OI-006 — Oracle QA-018 contains an arithmetic inconsistency
++
++**Evidence:** "If P HP=3 and the same cost requires minimum remaining 1, it is payable and leaves HP=1." The effect is `lose_hp 3`, so 3 − 3 = 0, which violates `minRemaining 1`. The engine rejects this card, which follows the stated rule ("If P HP=2, reject … because paying 3 would violate minRemaining").
++**Test:** the literal HP=3 sentence is a `todo` test (fails today). The rest of QA-018 passes, plus a boundary check at HP 4 (leaves exactly 1).
++**Question:** was HP=4 intended? The oracle expected value is not changed without approval.
++
++## OI-007 — Oracle states that are not observable through the public API (no failures; confirmation requested)
++
++These are covered with split assertions (end-to-end plus unit level) and are marked `[split: OI-007]`:
++- `endPlayerTurn` returns the state *after* the next player turn has started, so mid-turn values cannot be read: QA-006 "B=3 after the enemy hit", QA-013 "enemy Block stays 9 during the tick" (enemy Block is reset at the enemy turn start), QA-003/QA-007 partially.
++- QA-028 needs an "atomic effect" that does not exist in v1; the priority rule is exercised through a lethal Burn tick while the enemy is already at 0 HP.
++- QA-020 says "deterministic shuffle injection returns [B, C, A]"; the engine reshuffles with its own seeded RNG, not the `BattleSetup.shuffle` callback. The test finds, deterministically, the `randomSeed` that yields [B, C, A].
++
++**Question:** accept this approach, or request a step-wise battle API (for example, separate `resolveEnemyTurn` / `beginPlayerTurn` exports) and a shuffle hook for reshuffles?
+diff --git a/docs/battle-engine-qa-traceability-v1.md b/docs/battle-engine-qa-traceability-v1.md
+new file mode 100644
+index 0000000..9ae636a
+--- /dev/null
++++ b/docs/battle-engine-qa-traceability-v1.md
+@@ -0,0 +1,93 @@
++# Battle Engine QA Traceability Matrix v1
++
++**Generated by `npm run qa:matrix`, which runs the real test suite. Do not edit by hand.**
++Sources: [QA Oracle](battle-engine-qa-test-oracle-v1.md) (QA-001–QA-044, D-001–D-008) and [Power Trigger Registry](power-trigger-registry-v1.md) (PWR-001–PWR-016).
++
++## How to read this
++
++- **PASS**: at least one test whose title starts with the ID exists and every such test passed.
++- **FAIL**: such a test exists and at least one failed.
++- **BLOCKED**: expected behaviour is not approved by the Product Owner; no expected result is asserted.
++- **NOT COVERED**: no test claims full oracle coverage of this ID yet.
++- *Related regression tests* are existing tests that touch the topic but do **not** assert every oracle statement. They never turn an ID into PASS.
++
++## Summary
++
++| PASS | FAIL | BLOCKED | NOT COVERED | Total IDs |
++|---:|---:|---:|---:|---:|
++| 64 | 3 | 1 | 0 | 68 |
++
++Test run: 120 top-level tests, 116 passed, 4 failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code 0.
++
++## Matrix
++
++| ID | Scenario | Status | Covering test(s) | Related regression tests | Note |
++|---|---|---|---|---|---|
++| QA-001 | Battle initialization | **PASS** | QA-001: battle initialization | battle setup draws five cards and starts with three Energy |  |
++| QA-002 | First player turn does not draw twice | **PASS** | QA-002: first player turn does not draw twice | — |  |
++| QA-003 | Later player turn reset and draw | **PASS** | QA-003: later player turn resets and draws exactly one card | second player turn draws one card, unless Stunned | Assertions are split between end-to-end and unit level (OI-007). |
++| QA-004 | Bonus Energy cap across multiple grants | **PASS** | QA-004: bonus Energy cap holds across multiple grants | bonus Energy is capped at four even after spending |  |
++| QA-005 | Single request above cap | **PASS** | QA-005: a single request above the cap grants exactly the remaining bonus | a single +5 Energy request is clamped to the remaining +4 cap |  |
++| QA-006 | Player Block survives enemy action | **PASS** | QA-006: player Block survives the enemy action and resets next turn | player Block protects through the enemy turn and resets at next player start | Assertions are split between end-to-end and unit level (OI-007). |
++| QA-007 | Enemy Block survives player action | **PASS** | QA-007: enemy Block survives the player action and resets at enemy turn start | enemy Block protects through the player action and resets at enemy turn start | Assertions are split between end-to-end and unit level (OI-007). |
++| QA-008 | Freeze cancels committed player Attack | **PASS** | QA-008: Freeze cancels a committed player Attack | Freeze cancels a committed Attack after Energy payment |  |
++| QA-009 | Freeze does not cancel non-Attack cards | **PASS** | QA-009: Freeze does not cancel non-Attack cards | Freeze is preserved when a Skill is played |  |
++| QA-010 | Freeze-cancelled play counts toward 30-card cap | **PASS** | QA-010: a Freeze-cancelled play counts toward the 30-card cap | Freeze-cancelled Attack still consumes the 30th committed play |  |
++| QA-011 | Player Stun skips action phase only | **PASS** | QA-011: a Stunned player skips the action phase only | Stunned player still resolves turn-boundary Powers and status ticks |  |
++| QA-012 | Enemy Stun skips and consumes intent | **PASS** | QA-012: a Stunned enemy skips and consumes its intent | — |  |
++| QA-013 | Burn and Poison bypass defenses | **PASS** | QA-013: Burn and Poison bypass defenses and emit no damage event | Burn tick does not emit after_damage_dealt for player Powers<br>Burn and Poison bypass Block and Shield and decay by one stack | Assertions are split between end-to-end and unit level (OI-007). |
++| QA-014 | Multi-hit resolves each hit independently | **PASS** | QA-014: multi-hit damage resolves each hit independently | Shield consumes one whole hit before Block<br>fully blocked player damage does not trigger after_damage_dealt |  |
++| QA-015 | Power entry and registration order | **PASS** | QA-015: Power entry resolves first; the new Power registers after the event window | Power entry effects resolve before registration and cannot self-trigger<br>an existing Power sees a newly played Power card event |  |
++| QA-016 | Recursive Power event cap | **PASS** | QA-016: recursive Power chains stop at 20 trigger-effect resolutions | Power recursion is FIFO and bounded at twenty effect resolutions |  |
++| QA-017 | Power activation order | **PASS** | QA-017: Power activation order and per-Power trigger declaration order | Power trigger effects finish in order before their nested events are processed |  |
++| QA-018 | HP cost is not damage | **FAIL** | QA-018: HP cost is not damage and respects minRemaining<br>QA-018: HP 3 with cost 3 and minRemaining 1 is payable and leaves HP 1 | HP cost bypasses Shield and Block and emits no damage event | Known failure: OI-006: oracle arithmetic is inconsistent (3 - 3 = 0, which violates minRemaining 1); the engine rejects the card. Needs Product Owner clarification. |
++| QA-019 | Hand limit | **PASS** | QA-019: hand limit discards excess drawn cards immediately, oldest first | draw effects obey the ten-card hand limit |  |
++| QA-020 | Discard reshuffle | **PASS** | QA-020: discard pile reshuffles deterministically before drawing | discard pile is reshuffled deterministically when the draw pile is empty |  |
++| QA-021 | Empty draw and discard | **PASS** | QA-021: drawing from empty draw and discard piles is a no-op | empty draw and discard piles produce no fatigue damage or invented draw |  |
++| QA-022 | Freeze/Stun intent advancement | **PASS** | QA-022: Freeze and Stun both advance the enemy intent exactly once | enemy Freeze cancels and consumes an Attack intent<br>enemy Stun takes priority over Freeze and preserves Freeze |  |
++| QA-023 | Lethal direct hit and bounded on-defeat window | **PASS** | QA-023: a lethal direct hit opens only the bounded on-defeat window | enemy defeat opens the bounded after_enemy_defeated Power window |  |
++| QA-024 | Trigger limit enforcement | **PASS** | QA-024: trigger limits reset only at the next player turn start | once-per-turn Power trigger resolves only once across multiple cards<br>once-per-battle Power limit survives the next player turn |  |
++| QA-025 | Duplicate Power ID | **PASS** | QA-025: a duplicate Power ID is rejected before payment | duplicate Power IDs cannot be activated twice |  |
++| QA-026 | Status runtime caps | **PASS** | QA-026: status runtime caps and duration validation | status stack caps and timed-status expiry are enforced<br>Weak, Vulnerable, Silence and Strength use their distinct duration defaults |  |
++| QA-027 | Timed status decrement | **PASS** | QA-027: timed statuses expire only after ticks and end-of-turn triggers | status stack caps and timed-status expiry are enforced<br>Weak, Vulnerable, Silence and Strength use their distinct duration defaults |  |
++| QA-028 | Simultaneous lethal priority | **PASS** | QA-028: player defeat has priority over simultaneous enemy defeat | player defeat takes priority when player Burn ticks while enemy is already at zero | Assertions are split between end-to-end and unit level (OI-007). |
++| QA-029 | Invalid enemy definition | **FAIL** | QA-029: malformed enemy definitions are rejected before battle initialization<br>QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field | validator rejects empty enemy intents and malformed card targets | Known failure: OI-004: validator paths use array indexes only (enemies[0].intents[0]); the enemy ID is never reported. |
++| QA-030 | Invalid card/effect payload | **FAIL** | QA-030: malformed card payloads are rejected before runtime<br>QA-030: a damage effect missing a modifier flag is rejected<br>QA-030: card validation errors identify the card ID and effect/trigger path | validator rejects empty enemy intents and malformed card targets | Known failure: OI-005: validator accepts a damage effect without affectedByVulnerable (valid: true); the flag then silently behaves as false. Known failure: OI-004: validator paths use array indexes only (cards[0].effects[0]); the card ID is not reported except for duplicates. |
++| QA-031 | Rejected Attack does not consume Freeze | **PASS** | QA-031: a rejected Attack does not consume Freeze | rejected play does not spend Energy, count, discard, or consume Freeze |  |
++| QA-032 | Stun takes precedence over Freeze | **PASS** | QA-032: Stun takes precedence over Freeze on the player | Stun skips the next player action turn and preserves Freeze |  |
++| QA-033 | Stun applied after action gate | **PASS** | QA-033: Stun applied after the action gate skips the next turn, not the current one | Stun applied after the action gate does not cancel the current action |  |
++| QA-034 | Stunned player still resolves boundaries and statuses | **PASS** | QA-034: a Stunned player still resolves boundaries and status ticks | Stunned player still resolves turn-boundary Powers and status ticks |  |
++| QA-035 | Stunned enemy preserves Freeze | **PASS** | QA-035: a Stunned enemy preserves Freeze | enemy Stun takes priority over Freeze and preserves Freeze |  |
++| QA-036 | Status tick defeats enemy | **PASS** | QA-036: an enemy defeated by a status tick opens only the bounded defeat window | enemy defeated by Burn opens after_enemy_defeated but not after_damage_dealt |  |
++| QA-037 | Status tick defeats player | **PASS** | QA-037: a status tick that defeats the player ends the battle without an enemy-victory window | player defeat takes priority when player Burn ticks while enemy is already at zero<br>player defeat interrupts the enemy turn before its end-of-turn status ticks |  |
++| QA-038 | Multi-hit damage event attribution | **PASS** | QA-038: multi-hit damage attributes one event per hit that removes enemy HP | fully blocked player damage does not trigger after_damage_dealt<br>multi-hit damage emits one event for each hit that removes enemy HP |  |
++| QA-039 | Zero Block gain is not an event | **PASS** | QA-039: a zero Block gain is not an event | zero-Block card data is rejected before it can emit after_block_gained |  |
++| QA-040 | Silence checked when queued trigger resolves | **PASS** | QA-040: Silence is checked when the queued trigger resolves and does not consume the limit | Silence is checked when a queued Power activation is processed |  |
++| QA-041 | FIFO nested trigger effects | **PASS** | QA-041: nested trigger effects keep FIFO order and the generated event goes to the queue tail | Power trigger effects finish in order before their nested events are processed |  |
++| QA-042 | Trigger limit consumed before effects | **PASS** | QA-042: the trigger limit is consumed before effects and resets at the next player turn | Power trigger limits are consumed before their nested events resolve |  |
++| QA-043 | Lethal Burn stops later Poison tick | **PASS** | QA-043: lethal enemy Burn stops the later Poison tick | — |  |
++| QA-044 | Lethal player Burn stops later Poison tick | **PASS** | QA-044: lethal player Burn stops the later Poison tick | player defeat interrupts the enemy turn before its end-of-turn status ticks |  |
++| D-001 | Base 10, Strength 0, Weak 0, Vulnerable 0 → 10 | **PASS** | D-001: base 10, Strength 0, Weak 0, Vulnerable 0 -> 10 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-002 | Base 10, Strength 2, Weak 0, Vulnerable 0 → 12 | **PASS** | D-002: base 10, Strength 2 -> 12 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-003 | Base 10, Strength 2, Weak 1, Vulnerable 0 → 9 | **PASS** | D-003: base 10, Strength 2, Weak 1 -> 9 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-004 | Base 10, Strength 2, Weak 0, Vulnerable 1 → 15 | **PASS** | D-004: base 10, Strength 2, Vulnerable 1 -> 15 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-005 | Base 10, Strength 2, Weak 1, Vulnerable 1 → 11 | **PASS** | D-005: base 10, Strength 2, Weak 1, Vulnerable 1 -> 11 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-006 | Base 10, Strength 2, Weak 2, Vulnerable 2 → 9 | **PASS** | D-006: base 10, Strength 2, Weak 2, Vulnerable 2 -> 9 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-007 | Base 10, Strength 10, Weak 2, Vulnerable 0 → 10 | **PASS** | D-007: base 10, Strength 10, Weak 2 -> 10 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| D-008 | Base 10, Strength 0, Weak 0, Vulnerable 2 → 15 | **PASS** | D-008: base 10, Vulnerable 2 -> 15 | Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step |  |
++| PWR-001 | Activate Inferno Heart | **PASS** | PWR-001: Inferno Heart burns once per turn after a resolved card | — |  |
++| PWR-002 | Activate Glacier Mirror | **PASS** | PWR-002: Glacier Mirror grants 4 Block after the reset at each player turn start | — |  |
++| PWR-003 | Activate Oath of the Deep | **PASS** | PWR-003: Oath of the Deep grants Shield only on the first start event | — |  |
++| PWR-004 | Activate Wildheart Cycle | **PASS** | PWR-004: Wildheart Cycle heals without overhealing | — |  |
++| PWR-005 | Activate Thunderhead with hand size 9 | **PASS** | PWR-005: Thunderhead draws 1 at turn start; excess follows the normal draw rules | — |  |
++| PWR-006 | Activate Storm Conduit with BG=3 | **PASS** | PWR-006: Storm Conduit requests +1 Energy after the counter reset | — |  |
++| PWR-007 | Activate The Mountain King | **PASS** | PWR-007: The Mountain King grants 6 Block after the reset | — |  |
++| PWR-008 | Activate Choir of Wardens | **PASS** | PWR-008: Choir of Wardens triggers once; its nested Block event does not re-trigger it | — |  |
++| PWR-009 | Activate Void Eater | **PASS** | PWR-009: Void Eater heals 2 at turn end, after Burn and Poison ticks | — |  |
++| PWR-010 | Activate Furnace Heart | **PASS** | PWR-010: Furnace Heart reacts only to direct damage that removes enemy HP | — |  |
++| PWR-011 | Activate Stillwater Sanctum | **PASS** | PWR-011: Stillwater Sanctum grants Shield 1 each turn start, capped at 3 | — |  |
++| PWR-012 | Activate Venom Bloom | **PASS** | PWR-012: Venom Bloom applies Poison 1 at each player turn end, capped at 10 | — |  |
++| PWR-013 | Activate Livewire Engine | **PASS** | PWR-013: Livewire Engine applies Weak 1 at turn end before the enemy acts | — |  |
++| PWR-014 | Activate Deep Mountain | **PASS** | PWR-014: Deep Mountain grants Block 3 and temporary Strength for the turn | — |  |
++| PWR-015 | Activate Halo of Mercy with at least one removable status | **BLOCKED** | — | cleanse removes one full debuff, including Freeze and Stun | Cleanse semantics (removable statuses, beneficial statuses, removal priority) await Product Owner approval. The engine currently implements an UNAPPROVED order (statuses.ts `cleanseStatuses`); no expected result may be asserted. |
++| PWR-016 | Activate Abyssal Throne | **PASS** | PWR-016: Abyssal Throne heals 1 then gains 3 Block; healing at full HP is a no-op | — |  |
+diff --git a/docs/battle-engine-runtime-v1.md b/docs/battle-engine-runtime-v1.md
+new file mode 100644
+index 0000000..f97d530
+--- /dev/null
++++ b/docs/battle-engine-runtime-v1.md
+@@ -0,0 +1,98 @@
++# Battle Engine Runtime v1
++
++**Status:** Deterministic single-enemy engine implemented on branch `feat/battle-engine-v1`; this is a code milestone, not a playable UI release.
++**Design authority:** Combat Rules v1.1, Card Effect Data Contract v1.1, and Combat Resolution Clarifications v1.
++**Scope:** One player hero versus one enemy. No React dependencies inside the engine.
++
++## 1. Runtime modules
++
++| File | Responsibility |
++|---|---|
++| `src/types/cardEffects.ts` | Typed card effects, Power triggers, enemy intents, and card definitions. |
++| `src/types/combat.ts` | Serializable battle state and setup contracts. |
++| `src/data/cardCatalogue.ts` | Runtime copy of the approved 70-card typed catalogue. The docs catalogue remains the design reference. |
++| `src/data/starterDeck.ts` | Exact 12-card opening deck and validation result. |
++| `src/data/qaEnemyFixtures.ts` | Five deterministic test-only enemy fixtures. |
++| `src/engine/combat/validateCombatData.ts` | Card, enemy, intent, and 12–30 card deck validation. |
++| `src/engine/combat/energy.ts` | 3 base Energy and shared +4 bonus cap. |
++| `src/engine/combat/damage.ts` | Attack/Spell/True damage pipeline, Shield, Block, and HP. |
++| `src/engine/combat/statuses.ts` | Status caps, application, ticks, regeneration, durations, and cleanse. |
++| `src/engine/combat/powerQueue.ts` | Power event eligibility, usage keys, limits, and 20-resolution cap. |
++| `src/engine/combat/battleEngine.ts` | Battle initialization, card play, turn transitions, enemy intent resolution, and terminal state. |
++| `src/engine/combat/index.ts` | Public engine exports. |
++| `tests/combat/*.test.ts` | Node built-in tests for deterministic engine behavior; type-checked through `tsconfig.test.json` (part of `npm run build`). |
++
++## 2. Minimal API example
++
++```ts
++import {
++  createBattle,
++  playCard,
++  endPlayerTurn,
++  getCurrentEnemyIntent,
++} from './src/engine/combat/index.ts';
++import { cardDefinitionsV1 } from './src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from './src/data/starterDeck.ts';
++import { qaEnemyFixtures } from './src/data/qaEnemyFixtures.ts';
++
++let battle = createBattle({
++  playerMaxHp: 50,
++  enemy: qaEnemyFixtures[0],
++  cards: cardDefinitionsV1,
++  deck: STARTER_DECK_IDS,
++  randomSeed: 12345,
++});
++
++const intent = getCurrentEnemyIntent(battle, qaEnemyFixtures[0]);
++const result = playCard(battle, battle.hand[0], cardDefinitionsV1);
++battle = result.state;
++
++// After the player has finished choosing cards:
++battle = endPlayerTurn(battle, qaEnemyFixtures[0], cardDefinitionsV1);
++```
++
++- `createBattle` validates the catalogue, enemy and deck, shuffles deterministically from `randomSeed`, and draws five cards.
++- `playCard` returns a new state plus `played`, `cancelledByFreeze`, and an optional rejection reason. Rejected plays do not spend Energy or consume Freeze.
++- `endPlayerTurn` resolves player end effects, the enemy turn, enemy end effects, then begins the next player turn if the battle remains active.
++- `getCurrentEnemyIntent` returns the currently visible deterministic intent.
++- The engine does not mutate the supplied battle state; public actions clone it before applying transitions.
++
++## 3. Implemented rules
++
++- 12–30 card deck validation and rarity copy limits.
++- 5-card opening hand, 1 draw at each later player turn, 10-card hand cap, discard reshuffle.
++- 3 base Energy and +4 bonus Energy through one shared grant function.
++- 30 committed player card plays per turn, including Freeze-cancelled Attacks.
++- Attack/Skill/Spell discard; Power activation once per ID per battle.
++- Block reset at owner's next turn start; Shield consumes one direct hit.
++- Attack modifier order, Spell/True damage, multi-hit hit-by-hit resolution.
++- Burn, Poison, Freeze, Stun, Shield, Regeneration, Weak, Vulnerable, Silence, Strength.
++- Deterministic enemy intent cycling; Freeze-cancelled and Stun-skipped intents advance once.
++- Power FIFO processing, activation order, per-trigger limits, Silence checks, and bounded resolution.
++- Burn/Poison ticks do not emit `after_damage_dealt`; lethal enemy status ticks can still open the bounded defeat window.
++- Player defeat takes precedence; victory/defeat ends ordinary resolution.
++
++## 4. Known limitations — not yet a playable game
++
++- No battle screen, card-hand UI, target UI, animation, audio, or accessibility pass.
++- No backend, account persistence, save/load, Adventure rewards, or multiplayer.
++- One enemy only. `all_enemies` and `random_enemy` targets resolve to the sole opponent in this prototype.
++- Enemy Powers, enemy draw/Energy, summon/creature mechanics, Wellspring, and multi-enemy encounters are not implemented.
++- No production enemy roster or balance simulation; QA enemy numbers are fixtures only.
++- UI integration and end-to-end browser playtesting remain separate milestones.
++
++## 5. Verification
++
++Run locally with Node 22.18+ (native TypeScript type stripping; the same Node 22 line CI uses):
++
++```bash
++npm test
++npm run build
++npm run lint
++```
++
++At checkpoint CP2 the automated suite contains 120 top-level tests (`npm test`): the original engine regression tests plus an oracle suite (`tests/combat/oracle*.test.ts`) whose test titles start with the QA-, D- and PWR- IDs. The generated [QA traceability matrix](battle-engine-qa-traceability-v1.md) reports 64 PASS, 3 FAIL, 1 BLOCKED and 0 NOT COVERED across the 68 IDs. The 3 FAIL entries and the BLOCKED entry are contradictions or undecided rules, each recorded in [Battle Engine Open Issues](battle-engine-open-issues-v1.md); they are not hidden and are not worked around.
++
++## 6. Fixture reconciliation
++
++The QA aggressor's former `windup` intent was described as a no-op, while QA-029 requires empty enemy intents to be rejected. The runtime fixture therefore represents Wind Up as a test-only gain of 1 Block, making the intent valid typed data without adding a new effect kind. This is a fixture-only adjustment, not production enemy balance.
+diff --git a/docs/enemy-test-fixtures-v1.md b/docs/enemy-test-fixtures-v1.md
+index 9940e19..0a70a18 100644
+--- a/docs/enemy-test-fixtures-v1.md
++++ b/docs/enemy-test-fixtures-v1.md
+@@ -28,7 +28,7 @@
+ - **Test-only stats:** 55 Max HP; starts at 55 HP; 0 Block; no statuses.
+ - **Intent loop:**
+   1. quick_combo — 3 Attack damage × 3 hits.
+-  2. windup — no effect; consumes one intent turn.
++  2. windup — gain 1 Block; consumes one intent turn. This is a test-only typed placeholder because QA-029 rejects empty intent effect lists.
+   3. crushing_blow — 11 Attack damage, one hit.
+ - **Purpose:** Multi-hit damage, Block/Shield consumption per hit, Strength, Weak, and Vulnerable.
+ 
+diff --git a/package.json b/package.json
+index da6fc6b..33fe506 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,10 @@
+     "dev": "vite",
+     "build": "tsc -b && vite build",
+     "lint": "eslint .",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "test": "node --test \"tests/**/*.test.ts\"",
++    "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
++    "qa:matrix": "node tests/tools/qaMatrix.ts"
+   },
+   "dependencies": {
+     "react": "^19.3.1",
+@@ -26,5 +29,8 @@
+     "typescript": "~6.0.3",
+     "typescript-eslint": "^8.75.0",
+     "vite": "^8.4.3"
++  },
++  "engines": {
++    "node": ">=22.18.0"
+   }
+ }
+diff --git a/src/data/cardCatalogue.ts b/src/data/cardCatalogue.ts
+index 8812d87..1dea0f2 100644
+--- a/src/data/cardCatalogue.ts
++++ b/src/data/cardCatalogue.ts
+@@ -1,17 +1,6 @@
+-import type { CardEffect, CardType, ElementType, OwnedCard, PowerTrigger, RarityType } from '../types/card.ts';
+-
+-export interface CardDefinitionV1 {
+-  id: string;
+-  name: string;
+-  element: ElementType;
+-  rarity: RarityType;
+-  cardType: CardType;
+-  energyCost: number;
+-  effects: CardEffect[];
+-  powerTriggers?: PowerTrigger[];
+-  effectText: string;
+-  loreText: string;
+-}
++/** Runtime copy of the approved 70-card typed design catalogue. Keep the docs catalogue authoritative for design review. */
++import type { OwnedCard } from '../types/card.ts';
++import type { CardDefinitionV1 } from '../types/cardEffects.ts';
+ 
+ export const cardDefinitionsV1: CardDefinitionV1[] = [
+   {
+@@ -1742,9 +1731,8 @@ export const cardDefinitionsV1: CardDefinitionV1[] = [
+   }
+ ];
+ 
+-
+ /**
+- * Runtime collection entries for the 70-card catalogue.
++ * Runtime collection entries for the 70-card catalogue (Collection UI).
+  * Quantities are assigned by the app's current demo ownership map.
+  * Legacy numeric stats remain zeroed and are not combat-authoritative.
+  */
+diff --git a/src/data/qaEnemyFixtures.ts b/src/data/qaEnemyFixtures.ts
+new file mode 100644
+index 0000000..f570d78
+--- /dev/null
++++ b/src/data/qaEnemyFixtures.ts
+@@ -0,0 +1,58 @@
++import type { EnemyDefinitionV1 } from '../types/cardEffects.ts';
++
++/** Test-only deterministic enemies. These values are not production balance. */
++export const qaEnemyFixtures: EnemyDefinitionV1[] = [
++  {
++    id: 'qa-training-dummy',
++    name: 'Training Dummy',
++    maxHp: 40,
++    intents: [
++      { id: 'tap-1', label: 'Tap — 4', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 4, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++      { id: 'tap-2', label: 'Tap — 4', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 4, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++      { id: 'heavy-tap', label: 'Heavy Tap — 7', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 7, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++    ],
++  },
++  {
++    id: 'qa-aggressor',
++    name: 'Aggressor',
++    maxHp: 55,
++    intents: [
++      { id: 'quick-combo', label: 'Quick Combo — 3 × 3', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 3, damageType: 'attack', hits: 3, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++      { id: 'windup', label: 'Wind Up — brace', kind: 'other', effects: [{ kind: 'gain_block', target: 'self', amount: 1 }] },
++      { id: 'crushing-blow', label: 'Crushing Blow — 11', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 11, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++    ],
++  },
++  {
++    id: 'qa-controller',
++    name: 'Controller',
++    maxHp: 48,
++    intents: [
++      { id: 'frost-mark', label: 'Frost Mark — Freeze', kind: 'other', effects: [{ kind: 'apply_status', target: 'single_enemy', status: 'freeze', stacks: 1 }] },
++      { id: 'dazing-pulse', label: 'Dazing Pulse — Stun', kind: 'other', effects: [{ kind: 'apply_status', target: 'single_enemy', status: 'stun', stacks: 1 }] },
++      { id: 'dragging-mist', label: 'Dragging Mist — Weak', kind: 'other', effects: [{ kind: 'apply_status', target: 'single_enemy', status: 'weak', stacks: 1, durationTurns: 1 }] },
++      { id: 'staff-strike', label: 'Staff Strike — 5', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 5, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++    ],
++  },
++  {
++    id: 'qa-bulwark',
++    name: 'Bulwark',
++    maxHp: 70,
++    intents: [
++      { id: 'brace', label: 'Brace — 9 Block', kind: 'other', effects: [{ kind: 'gain_block', target: 'self', amount: 9 }] },
++      { id: 'shielding-stance', label: 'Shielding Stance — Shield', kind: 'other', effects: [{ kind: 'apply_status', target: 'self', status: 'shield', stacks: 1 }] },
++      { id: 'measured-strike', label: 'Measured Strike — 6', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 6, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++      { id: 'brace-again', label: 'Brace — 9 Block', kind: 'other', effects: [{ kind: 'gain_block', target: 'self', amount: 9 }] },
++    ],
++  },
++  {
++    id: 'qa-multi-hit-boss',
++    name: 'Multi-hit Test Boss',
++    maxHp: 100,
++    intents: [
++      { id: 'rending-sequence', label: 'Rending Sequence — 4 × 4', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 4, damageType: 'attack', hits: 4, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++      { id: 'hexing-roar', label: 'Hexing Roar — Weak + Vulnerable', kind: 'other', effects: [{ kind: 'apply_status', target: 'single_enemy', status: 'weak', stacks: 1, durationTurns: 1 }, { kind: 'apply_status', target: 'single_enemy', status: 'vulnerable', stacks: 1, durationTurns: 1 }] },
++      { id: 'iron-hide', label: 'Iron Hide — Shield + Block', kind: 'other', effects: [{ kind: 'apply_status', target: 'self', status: 'shield', stacks: 1 }, { kind: 'gain_block', target: 'self', amount: 8 }] },
++      { id: 'execution-swing', label: 'Execution Swing — 13', kind: 'attack', effects: [{ kind: 'damage', target: 'single_enemy', amount: 13, damageType: 'attack', hits: 1, scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true }] },
++    ],
++  },
++];
+diff --git a/src/data/starterDeck.ts b/src/data/starterDeck.ts
+new file mode 100644
+index 0000000..9841d3e
+--- /dev/null
++++ b/src/data/starterDeck.ts
+@@ -0,0 +1,31 @@
++import type { CardDefinitionV1 } from '../types/cardEffects.ts';
++import { cardDefinitionsV1 } from './cardCatalogue.ts';
++import { validateBattleDeck } from '../engine/combat/validateCombatData.ts';
++
++export const STARTER_DECK_IDS = [
++  'fire-ember-slash',
++  'fire-cinder-guard',
++  'water-riptide-cut',
++  'water-river-parry',
++  'nature-thorn-whip',
++  'nature-sapling-ritual',
++  'lightning-arc-bolt',
++  'lightning-static-step',
++  'earth-flint-bash',
++  'earth-stonewall',
++  'light-dawn-spark',
++  'dark-blood-price',
++] as const;
++
++const cardsById = new Map(cardDefinitionsV1.map((card) => [card.id, card]));
++
++export const starterDeck: CardDefinitionV1[] = STARTER_DECK_IDS.map((id) => {
++  const card = cardsById.get(id);
++  if (!card) throw new Error(`Starter deck card is missing from catalogue: ${id}`);
++  return card;
++});
++
++export const starterDeckValidation = validateBattleDeck(
++  STARTER_DECK_IDS,
++  cardDefinitionsV1,
++);
+diff --git a/src/engine/combat/battleEngine.ts b/src/engine/combat/battleEngine.ts
+new file mode 100644
+index 0000000..7fb9aaf
+--- /dev/null
++++ b/src/engine/combat/battleEngine.ts
+@@ -0,0 +1,462 @@
++import type {
++  CardDefinitionV1,
++  CardEffect,
++  EnemyDefinitionV1,
++  PowerEvent,
++} from '../../types/cardEffects.ts';
++import type {
++  BattleSetup,
++  BattleState,
++} from '../../types/combat.ts';
++import { grantEnergy, createTurnEnergy } from './energy.ts';
++import { resolveDirectHit } from './damage.ts';
++import {
++  applyStatus,
++  cleanseStatuses,
++  decrementTimedStatuses,
++  removeStatus,
++  resolveDamageOverTime,
++  resolveRegeneration,
++} from './statuses.ts';
++import { validateBattleDeck, validateCardDefinitions, validateEnemyDefinitions } from './validateCombatData.ts';
++import { getPowerTriggerMaximum, getPowerTriggerUsageKey, isPowerEventEligible, MAX_POWER_RESOLUTIONS_PER_ROOT } from './powerQueue.ts';
++
++const MAX_CARDS_PER_TURN = 30;
++const MAX_HAND_SIZE = 10;
++const OPENING_HAND_SIZE = 5;
++
++type Actor = 'player' | 'enemy';
++type EventSource = 'player' | 'enemy' | 'system';
++
++function nextRandom(seed: number): { seed: number; value: number } {
++  let next = seed | 0;
++  next ^= next << 13;
++  next ^= next >>> 17;
++  next ^= next << 5;
++  const normalized = (next >>> 0) / 0x1_0000_0000;
++  return { seed: next || 0x6d2b79f5, value: normalized };
++}
++
++function seededShuffle(items: string[], seed: number): { items: string[]; seed: number } {
++  const output = [...items];
++  let currentSeed = seed || 0x6d2b79f5;
++  for (let index = output.length - 1; index > 0; index -= 1) {
++    const next = nextRandom(currentSeed);
++    currentSeed = next.seed;
++    const swapIndex = Math.floor(next.value * (index + 1));
++    [output[index], output[swapIndex]] = [output[swapIndex], output[index]];
++  }
++  return { items: output, seed: currentSeed };
++}
++
++function getCardMap(cards: readonly CardDefinitionV1[]): Map<string, CardDefinitionV1> {
++  return new Map(cards.map((card) => [card.id, card]));
++}
++
++function emit(state: BattleState, event: PowerEvent, source: EventSource): void {
++  state.eventQueue.push({ event, source });
++}
++
++function isSilenced(state: BattleState): boolean {
++  return (state.player.statuses.silence?.stacks ?? 0) > 0;
++}
++
++function checkTerminal(state: BattleState): void {
++  if (state.player.hp <= 0) {
++    state.player.hp = 0;
++    state.result = 'defeat';
++    state.phase = 'ended';
++    state.eventQueue = [];
++    return;
++  }
++  if (state.enemy.hp <= 0) {
++    state.enemy.hp = 0;
++    if (!state.enemyDefeatEventQueued) {
++      state.enemyDefeatEventQueued = true;
++      emit(state, 'after_enemy_defeated', 'system');
++    }
++  }
++}
++
++function executeEffectCore(
++  state: BattleState,
++  effect: CardEffect,
++  actor: Actor,
++  cards: ReadonlyMap<string, CardDefinitionV1>,
++): void {
++  const self = actor === 'player' ? state.player : state.enemy;
++  const opponent = actor === 'player' ? state.enemy : state.player;
++
++  switch (effect.kind) {
++    case 'damage': {
++      const target = opponent;
++      for (let hit = 0; hit < effect.hits; hit += 1) {
++        if (target.hp <= 0 || state.player.hp <= 0) break;
++        const result = resolveDirectHit(target, {
++          amount: effect.amount,
++          damageType: effect.damageType,
++          strength: self.statuses.strength?.stacks ?? 0,
++          weakStacks: self.statuses.weak?.stacks ?? 0,
++          vulnerableStacks: target.statuses.vulnerable?.stacks ?? 0,
++          scalesWithStrength: effect.scalesWithStrength,
++          affectedByWeak: effect.affectedByWeak,
++          affectedByVulnerable: effect.affectedByVulnerable,
++        });
++        if (actor === 'player' && result.hpLost > 0) emit(state, 'after_damage_dealt', 'player');
++        checkTerminal(state);
++        if (state.result) break;
++      }
++      break;
++    }
++    case 'lose_hp': {
++      const remaining = self.hp - effect.amount;
++      if (remaining < effect.minRemaining) {
++        throw new Error(`Cannot pay HP cost: requires at least ${effect.minRemaining} HP to remain.`);
++      }
++      self.hp = remaining;
++      checkTerminal(state);
++      break;
++    }
++    case 'gain_block': {
++      const before = self.block;
++      self.block += effect.amount;
++      if (actor === 'player' && self.block > before) emit(state, 'after_block_gained', 'player');
++      break;
++    }
++    case 'heal':
++      self.hp = Math.min(self.maxHp, self.hp + effect.amount);
++      break;
++    case 'draw':
++      if (actor === 'player') drawCards(state, effect.amount);
++      break;
++    case 'gain_energy':
++      if (actor === 'player') state.energy = grantEnergy(state.energy, effect.amount).turn;
++      break;
++    case 'apply_status': {
++      const target = effect.target === 'self' ? self : opponent;
++      applyStatus(target, effect.status, effect.stacks, effect.durationTurns);
++      break;
++    }
++    case 'cleanse':
++      cleanseStatuses(self, effect.count);
++      break;
++    case 'add_power': {
++      if (actor !== 'player') break;
++      const powerCard = cards.get(effect.powerId);
++      if (!powerCard || powerCard.cardType !== 'power') throw new Error(`Unknown Power: ${effect.powerId}`);
++      if (state.activePowers.some((power) => power.card.id === powerCard.id)) break;
++      activatePower(state, powerCard);
++      break;
++    }
++  }
++}
++
++function drawCards(state: BattleState, amount: number): void {
++  for (let index = 0; index < amount; index += 1) {
++    if (state.drawPile.length === 0 && state.discardPile.length > 0) {
++      const shuffled = seededShuffle(state.discardPile, state.randomSeed);
++      state.randomSeed = shuffled.seed;
++      state.drawPile = shuffled.items;
++      state.discardPile = [];
++    }
++    const cardId = state.drawPile.shift();
++    if (!cardId) break;
++    if (state.hand.length < MAX_HAND_SIZE) state.hand.push(cardId);
++    else state.discardPile.push(cardId);
++  }
++}
++
++function activatePower(state: BattleState, card: CardDefinitionV1): void {
++  if (state.activePowers.some((power) => power.card.id === card.id)) return;
++  state.activePowers.push({
++    card,
++    activationOrder: state.activePowers.length,
++    triggerUses: {},
++  });
++}
++
++function drainPowerQueue(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
++  let resolutions = 0;
++  let inDefeatWindow = false;
++  let capReached = false;
++  while (state.eventQueue.length > 0 && !state.result) {
++    const queued = state.eventQueue.shift();
++    if (!queued) break;
++    if (inDefeatWindow && queued.event !== 'after_enemy_defeated') continue;
++    if (queued.event === 'after_enemy_defeated') inDefeatWindow = true;
++    if (!isPowerEventEligible(queued.event, queued.source)) continue;
++    const powers = [...state.activePowers].sort((a, b) => a.activationOrder - b.activationOrder);
++
++    for (const power of powers) {
++      if (isSilenced(state)) continue;
++      const triggers = power.card.powerTriggers ?? [];
++      for (let triggerIndex = 0; triggerIndex < triggers.length; triggerIndex += 1) {
++        const trigger = triggers[triggerIndex];
++        if (trigger.event !== queued.event) continue;
++        const limitKey = getPowerTriggerUsageKey(triggerIndex, state.turn, trigger.limit);
++        const used = power.triggerUses[limitKey] ?? 0;
++        const max = getPowerTriggerMaximum(trigger.limit);
++        if (used >= max) continue;
++
++        // Consume the limit before resolving effects to prevent recursive re-entry.
++        power.triggerUses[limitKey] = used + 1;
++        for (const effect of trigger.effects) {
++          if (resolutions >= MAX_POWER_RESOLUTIONS_PER_ROOT) {
++            state.debugWarnings.push(`Power resolution cap reached for ${queued.event}; ${state.eventQueue.length} events remain queued.`);
++            state.eventQueue = [];
++            capReached = true;
++            break;
++          }
++          resolutions += 1;
++          executeEffectCore(state, effect, 'player', cards);
++          checkTerminal(state);
++          if (state.result) break;
++        }
++        if (state.result || capReached) break;
++      }
++      if (state.result || capReached) break;
++    }
++    if (capReached) break;
++    if (inDefeatWindow) {
++      state.eventQueue = [];
++      break;
++    }
++  }
++
++  if (!state.result && state.enemy.hp <= 0 && state.player.hp > 0) {
++    state.result = 'victory';
++    state.phase = 'ended';
++    state.eventQueue = [];
++  }
++}
++
++function resolveEffect(
++  state: BattleState,
++  effect: CardEffect,
++  actor: Actor,
++  cards: ReadonlyMap<string, CardDefinitionV1>,
++): void {
++  executeEffectCore(state, effect, actor, cards);
++  drainPowerQueue(state, cards);
++}
++
++function resolveEndOfTurnStatuses(
++  state: BattleState,
++  actor: Actor,
++  cards: ReadonlyMap<string, CardDefinitionV1>,
++): void {
++  const combatant = actor === 'player' ? state.player : state.enemy;
++  resolveDamageOverTime(combatant, 'burn');
++  checkTerminal(state);
++  if (state.result) return;
++  resolveDamageOverTime(combatant, 'poison');
++  checkTerminal(state);
++  if (state.result) return;
++  drainPowerQueue(state, cards);
++}
++
++function beginPlayerTurn(state: BattleState, cards: ReadonlyMap<string, CardDefinitionV1>): void {
++  if (state.result) return;
++  state.phase = 'player_action';
++  state.player.block = 0;
++  state.energy = createTurnEnergy();
++  state.cardsCommittedThisTurn = 0;
++  resolveRegeneration(state.player);
++  emit(state, 'player_turn_start', 'player');
++  drainPowerQueue(state, cards);
++
++  state.playerActionSkipped = (state.player.statuses.stun?.stacks ?? 0) > 0;
++  if (state.playerActionSkipped) return;
++  drawCards(state, 1);
++}
++
++export function createBattle(setup: BattleSetup): BattleState {
++  const cardsValidation = validateCardDefinitions(setup.cards);
++  if (!cardsValidation.valid) {
++    throw new Error(`Invalid card catalogue: ${cardsValidation.issues.map((item) => item.message).join('; ')}`);
++  }
++  const enemyValidation = validateEnemyDefinitions([setup.enemy]);
++  if (!enemyValidation.valid) {
++    throw new Error(`Invalid enemy definition: ${enemyValidation.issues.map((item) => item.message).join('; ')}`);
++  }
++  const deckValidation = validateBattleDeck(setup.deck, setup.cards);
++  if (!deckValidation.valid) {
++    throw new Error(`Invalid battle deck: ${deckValidation.issues.map((item) => item.message).join('; ')}`);
++  }
++  if (!Number.isInteger(setup.playerMaxHp) || setup.playerMaxHp < 1) {
++    throw new Error('Player max HP must be a positive integer.');
++  }
++
++  const seed = setup.randomSeed ?? 0x1234abcd;
++  if (!Number.isInteger(seed)) throw new Error('randomSeed must be an integer.');
++  const seeded = seededShuffle([...setup.deck], seed);
++  const shuffled = setup.shuffle ? setup.shuffle([...setup.deck]) : seeded.items;
++  const expectedDeck = [...setup.deck].sort();
++  const actualDeck = [...shuffled].sort();
++  if (actualDeck.length !== expectedDeck.length || actualDeck.some((id, index) => id !== expectedDeck[index])) {
++    throw new Error('Shuffle function must return an exact permutation of the input deck.');
++  }
++  const openingHandSize = setup.openingHand ?? OPENING_HAND_SIZE;
++  if (!Number.isInteger(openingHandSize) || openingHandSize < 0 || openingHandSize > MAX_HAND_SIZE || openingHandSize > shuffled.length) {
++    throw new Error('Opening hand size must be an integer from 0 to 10.');
++  }
++  const hand = shuffled.slice(0, openingHandSize);
++  const drawPile = shuffled.slice(openingHandSize);
++
++  return {
++    phase: 'player_action',
++    enemyId: setup.enemy.id,
++    enemyIntentCount: setup.enemy.intents.length,
++    playerActionSkipped: false,
++    enemyDefeatEventQueued: false,
++    turn: 1,
++    player: { hp: setup.playerMaxHp, maxHp: setup.playerMaxHp, block: 0, statuses: {} },
++    enemy: { hp: setup.enemy.maxHp, maxHp: setup.enemy.maxHp, block: 0, statuses: {} },
++    energy: createTurnEnergy(),
++    cardsCommittedThisTurn: 0,
++    drawPile,
++    hand,
++    discardPile: [],
++    activePowers: [],
++    enemyIntentIndex: 0,
++    eventQueue: [],
++    debugWarnings: [],
++    randomSeed: seeded.seed,
++  };
++}
++
++export interface PlayCardResult {
++  state: BattleState;
++  played: boolean;
++  cancelledByFreeze: boolean;
++  reason?: string;
++}
++
++export function playCard(
++  state: BattleState,
++  cardId: string,
++  cards: readonly CardDefinitionV1[],
++): PlayCardResult {
++  const next = structuredClone(state) as BattleState;
++  const catalogueValidation = validateCardDefinitions(cards);
++  if (!catalogueValidation.valid) return { state: next, played: false, cancelledByFreeze: false, reason: 'Invalid card catalogue.' };
++  if (next.phase !== 'player_action' || next.result) return { state: next, played: false, cancelledByFreeze: false, reason: 'Not the player action phase.' };
++  if (next.playerActionSkipped) return { state: next, played: false, cancelledByFreeze: false, reason: 'Player is Stunned and cannot play cards this turn.' };
++  const card = cards.find((item) => item.id === cardId);
++  const handIndex = next.hand.indexOf(cardId);
++  if (!card || handIndex < 0) return { state: next, played: false, cancelledByFreeze: false, reason: 'Card is not in hand.' };
++  if (next.energy.energy < card.energyCost) return { state: next, played: false, cancelledByFreeze: false, reason: 'Not enough Energy.' };
++  if (next.cardsCommittedThisTurn >= MAX_CARDS_PER_TURN) return { state: next, played: false, cancelledByFreeze: false, reason: 'The 30-card turn limit has been reached.' };
++  if (card.cardType === 'power' && next.activePowers.some((power) => power.card.id === card.id)) {
++    return { state: next, played: false, cancelledByFreeze: false, reason: 'This Power is already active.' };
++  }
++  for (const effect of card.effects) {
++    if (effect.kind === 'lose_hp' && next.player.hp - effect.amount < effect.minRemaining) {
++      return { state: next, played: false, cancelledByFreeze: false, reason: 'Not enough HP to pay this card cost.' };
++    }
++  }
++
++  next.energy.energy -= card.energyCost;
++  next.cardsCommittedThisTurn += 1;
++  next.hand.splice(handIndex, 1);
++
++  if (card.cardType === 'attack' && (next.player.statuses.freeze?.stacks ?? 0) > 0) {
++    removeStatus(next.player, 'freeze', 1);
++    next.discardPile.push(cardId);
++    return { state: next, played: true, cancelledByFreeze: true };
++  }
++
++  const map = getCardMap(cards);
++  for (const effect of card.effects) {
++    resolveEffect(next, effect, 'player', map);
++    if (next.result || next.enemy.hp <= 0) break;
++  }
++
++  if (!next.result && card.cardType === 'power') {
++    emit(next, 'after_card_played', 'player');
++    drainPowerQueue(next, map);
++    if (!next.result && !next.activePowers.some((power) => power.card.id === card.id)) activatePower(next, card);
++  } else if (!next.result && card.cardType !== 'power') {
++    emit(next, 'after_card_played', 'player');
++    drainPowerQueue(next, map);
++  }
++
++  if (card.cardType !== 'power') next.discardPile.push(cardId);
++  return { state: next, played: true, cancelledByFreeze: false };
++}
++
++export function endPlayerTurn(
++  state: BattleState,
++  enemy: EnemyDefinitionV1,
++  cards: readonly CardDefinitionV1[],
++): BattleState {
++  const next = structuredClone(state) as BattleState;
++  if (next.phase !== 'player_action' || next.result) return next;
++  const catalogueValidation = validateCardDefinitions(cards);
++  const enemyValidation = validateEnemyDefinitions([enemy]);
++  if (!catalogueValidation.valid || !enemyValidation.valid || enemy.id !== next.enemyId) {
++    throw new Error('Battle turn received an invalid or mismatched card catalogue/enemy definition.');
++  }
++  const map = getCardMap(cards);
++  resolveEndOfTurnStatuses(next, 'player', map);
++  if (next.result) return next;
++  emit(next, 'player_turn_end', 'player');
++  drainPowerQueue(next, map);
++  if (next.result) return next;
++  decrementTimedStatuses(next.player);
++  if (next.playerActionSkipped) removeStatus(next.player, 'stun', 1);
++
++  next.phase = 'enemy_action';
++  resolveEnemyTurn(next, enemy, map);
++  return next;
++}
++
++function resolveEnemyTurn(
++  state: BattleState,
++  enemy: EnemyDefinitionV1,
++  cards: ReadonlyMap<string, CardDefinitionV1>,
++): void {
++  if (state.result) return;
++  state.enemy.block = 0;
++  resolveRegeneration(state.enemy);
++  emit(state, 'enemy_turn_start', 'enemy');
++  drainPowerQueue(state, cards);
++  if (state.result) return;
++
++  const intent = enemy.intents[state.enemyIntentIndex % enemy.intents.length];
++  const stunned = (state.enemy.statuses.stun?.stacks ?? 0) > 0;
++  if (stunned) {
++    // Stun has priority; Freeze is preserved.
++  } else if (intent.kind === 'attack' && (state.enemy.statuses.freeze?.stacks ?? 0) > 0) {
++    removeStatus(state.enemy, 'freeze', 1);
++  } else {
++    for (const effect of intent.effects) {
++      resolveEffect(state, effect, 'enemy', cards);
++      if (state.result || state.player.hp <= 0 || state.enemy.hp <= 0) break;
++    }
++  }
++
++  if (state.result) return;
++  state.enemyIntentIndex = (state.enemyIntentIndex + 1) % enemy.intents.length;
++  resolveEndOfTurnStatuses(state, 'enemy', cards);
++  if (state.result) return;
++  emit(state, 'enemy_turn_end', 'enemy');
++  drainPowerQueue(state, cards);
++  if (state.result) return;
++  decrementTimedStatuses(state.enemy);
++  if (stunned) removeStatus(state.enemy, 'stun', 1);
++
++  state.turn += 1;
++  beginPlayerTurn(state, cards);
++}
++
++export function getCurrentEnemyIntent(state: BattleState, enemy: EnemyDefinitionV1) {
++  if (enemy.id !== state.enemyId || enemy.intents.length !== state.enemyIntentCount) {
++    throw new Error('Enemy definition does not match this battle state.');
++  }
++  return enemy.intents[state.enemyIntentIndex % enemy.intents.length];
++}
++
++export function cloneBattleState(state: BattleState): BattleState {
++  return structuredClone(state) as BattleState;
++}
+diff --git a/src/engine/combat/damage.ts b/src/engine/combat/damage.ts
+new file mode 100644
+index 0000000..819a2f8
+--- /dev/null
++++ b/src/engine/combat/damage.ts
+@@ -0,0 +1,62 @@
++import type { CombatantState } from '../../types/combat.ts';
++import type { DamageType } from '../../types/cardEffects.ts';
++
++export interface DamageInput {
++  amount: number;
++  damageType: DamageType;
++  strength?: number;
++  weakStacks?: number;
++  vulnerableStacks?: number;
++  scalesWithStrength: boolean;
++  affectedByWeak: boolean;
++  affectedByVulnerable: boolean;
++}
++
++export interface DamageResult {
++  damage: number;
++  hpLost: number;
++  blockLost: number;
++  shieldConsumed: boolean;
++  defeated: boolean;
++}
++
++export function resolveDirectHit(target: CombatantState, input: DamageInput): DamageResult {
++  if (!Number.isInteger(input.amount) || input.amount < 0) {
++    throw new Error('Damage amount must be a non-negative integer.');
++  }
++
++  let damage = input.amount;
++  if (input.damageType === 'attack' && input.scalesWithStrength) {
++    damage += Math.max(0, input.strength ?? 0);
++  }
++  if (input.damageType === 'attack' && input.affectedByWeak) {
++    damage = Math.max(0, Math.floor(damage * (1 - 0.25 * Math.min(2, Math.max(0, input.weakStacks ?? 0)))));
++  }
++  if (input.damageType === 'attack' && input.affectedByVulnerable) {
++    damage = Math.floor(damage * (1 + 0.25 * Math.min(2, Math.max(0, input.vulnerableStacks ?? 0))));
++  }
++
++  if (damage === 0) {
++    return { damage: 0, hpLost: 0, blockLost: 0, shieldConsumed: false, defeated: target.hp <= 0 };
++  }
++
++  if (input.damageType === 'true') {
++    const hpLost = Math.min(target.hp, damage);
++    target.hp = Math.max(0, target.hp - hpLost);
++    return { damage, hpLost, blockLost: 0, shieldConsumed: false, defeated: target.hp === 0 };
++  }
++
++  const shield = target.statuses.shield;
++  if ((shield?.stacks ?? 0) > 0) {
++    const remaining = (shield?.stacks ?? 0) - 1;
++    if (remaining === 0) delete target.statuses.shield;
++    else target.statuses.shield = { stacks: remaining };
++    return { damage, hpLost: 0, blockLost: 0, shieldConsumed: true, defeated: target.hp <= 0 };
++  }
++
++  const blockLost = Math.min(target.block, damage);
++  target.block -= blockLost;
++  const hpLost = Math.min(target.hp, damage - blockLost);
++  target.hp = Math.max(0, target.hp - hpLost);
++  return { damage, hpLost, blockLost, shieldConsumed: false, defeated: target.hp === 0 };
++}
+diff --git a/src/engine/combat/energy.ts b/src/engine/combat/energy.ts
+new file mode 100644
+index 0000000..e6d9527
+--- /dev/null
++++ b/src/engine/combat/energy.ts
+@@ -0,0 +1,29 @@
++import type { TurnEnergy } from '../../types/combat.ts';
++
++export const BASE_ENERGY = 3;
++export const BONUS_ENERGY_CAP = 4;
++export const MAX_SPENDABLE_ENERGY = BASE_ENERGY + BONUS_ENERGY_CAP;
++
++export function createTurnEnergy(): TurnEnergy {
++  return { energy: BASE_ENERGY, bonusGranted: 0 };
++}
++
++export function grantEnergy(turn: TurnEnergy, requested: number): { turn: TurnEnergy; granted: number } {
++  if (!Number.isInteger(requested) || requested <= 0) {
++    throw new Error('Energy request must be a positive integer.');
++  }
++  if (
++    !Number.isInteger(turn.energy) || turn.energy < 0 ||
++    !Number.isInteger(turn.bonusGranted) ||
++    turn.bonusGranted < 0 || turn.bonusGranted > BONUS_ENERGY_CAP ||
++    turn.energy > BASE_ENERGY + turn.bonusGranted
++  ) {
++    throw new Error('Invalid turn Energy state.');
++  }
++
++  const granted = Math.min(requested, BONUS_ENERGY_CAP - turn.bonusGranted);
++  return {
++    turn: { energy: turn.energy + granted, bonusGranted: turn.bonusGranted + granted },
++    granted,
++  };
++}
+diff --git a/src/engine/combat/index.ts b/src/engine/combat/index.ts
+new file mode 100644
+index 0000000..e1bd227
+--- /dev/null
++++ b/src/engine/combat/index.ts
+@@ -0,0 +1,55 @@
++export {
++  cloneBattleState,
++  createBattle,
++  endPlayerTurn,
++  getCurrentEnemyIntent,
++  playCard,
++} from './battleEngine.ts';
++
++export {
++  validateBattleDeck,
++  validateCardDefinitions,
++  validateEnemyDefinitions,
++  MIN_BATTLE_DECK_SIZE,
++  MAX_BATTLE_DECK_SIZE,
++  RARITY_COPY_LIMITS,
++} from './validateCombatData.ts';
++
++export {
++  BASE_ENERGY,
++  BONUS_ENERGY_CAP,
++  MAX_SPENDABLE_ENERGY,
++  createTurnEnergy,
++  grantEnergy,
++} from './energy.ts';
++
++export { resolveDirectHit } from './damage.ts';
++export {
++  applyStatus,
++  cleanseStatuses,
++  decrementTimedStatuses,
++  removeStatus,
++  resolveDamageOverTime,
++  resolveRegeneration,
++  STATUS_STACK_CAPS,
++} from './statuses.ts';
++
++export type {
++  BattleSetup,
++  BattleState,
++  BattleResult,
++  BattlePhase,
++  CombatantState,
++  StatusState,
++} from '../../types/combat.ts';
++export type {
++  CardDefinitionV1,
++  CardEffect,
++  DamageType,
++  EnemyDefinitionV1,
++  EnemyIntentV1,
++  PowerEvent,
++  PowerTrigger,
++  StatusId,
++  TriggerLimit,
++} from '../../types/cardEffects.ts';
+diff --git a/src/engine/combat/powerQueue.ts b/src/engine/combat/powerQueue.ts
+new file mode 100644
+index 0000000..3e87c79
+--- /dev/null
++++ b/src/engine/combat/powerQueue.ts
+@@ -0,0 +1,35 @@
++import type { PowerEvent, TriggerLimit } from '../../types/cardEffects.ts';
++
++export const MAX_POWER_RESOLUTIONS_PER_ROOT = 20;
++
++export function isPowerEventEligible(event: PowerEvent, source: 'player' | 'enemy' | 'system'): boolean {
++  switch (event) {
++    case 'player_turn_start':
++    case 'player_turn_end':
++    case 'enemy_turn_start':
++    case 'enemy_turn_end':
++    case 'after_enemy_defeated':
++      return true;
++    case 'after_card_played':
++    case 'after_block_gained':
++    case 'after_damage_dealt':
++      return source === 'player';
++    default:
++      return false;
++  }
++}
++
++export function getPowerTriggerUsageKey(
++  triggerIndex: number,
++  turn: number,
++  limit: TriggerLimit,
++): string {
++  return limit.type === 'once_per_battle'
++    ? `battle:${triggerIndex}`
++    : `turn:${turn}:${triggerIndex}`;
++}
++
++export function getPowerTriggerMaximum(limit: TriggerLimit): number {
++  if (limit.type === 'once_per_battle' || limit.type === 'once_per_turn') return 1;
++  return limit.max;
++}
+diff --git a/src/engine/combat/statuses.ts b/src/engine/combat/statuses.ts
+new file mode 100644
+index 0000000..f57d9c7
+--- /dev/null
++++ b/src/engine/combat/statuses.ts
+@@ -0,0 +1,97 @@
++import type { CombatantState, StatusState } from '../../types/combat.ts';
++import type { StatusId } from '../../types/cardEffects.ts';
++
++export const STATUS_STACK_CAPS: Record<StatusId, number> = {
++  burn: 10, poison: 10, freeze: 1, stun: 1, shield: 3,
++  regeneration: 10, weak: 2, vulnerable: 2, silence: 2, strength: 10,
++};
++
++const TIMED_STATUSES = new Set<StatusId>(['weak', 'vulnerable', 'silence', 'strength']);
++
++export function applyStatus(
++  combatant: CombatantState,
++  status: StatusId,
++  stacks: number,
++  durationTurns?: number,
++): number {
++  if (!Number.isInteger(stacks) || stacks <= 0) {
++    throw new Error('Status stacks must be a positive integer.');
++  }
++  if (TIMED_STATUSES.has(status)) {
++    if (durationTurns !== undefined && (!Number.isInteger(durationTurns) || durationTurns < 1 || durationTurns > 5)) {
++      throw new Error('Timed status duration must be an integer from 1 to 5.');
++    }
++  } else if (durationTurns !== undefined) {
++    throw new Error(`${status} does not support durationTurns.`);
++  }
++
++  const previous = combatant.statuses[status];
++  const nextStacks = Math.min(STATUS_STACK_CAPS[status], (previous?.stacks ?? 0) + stacks);
++  const next: StatusState = { stacks: nextStacks };
++  if (status === 'weak' || status === 'vulnerable') {
++    next.durationTurns = durationTurns ?? 2;
++  } else if (status === 'silence') {
++    next.durationTurns = durationTurns ?? 1;
++  } else if (status === 'strength' && (durationTurns !== undefined || previous?.durationTurns !== undefined)) {
++    next.durationTurns = durationTurns ?? previous?.durationTurns;
++  }
++  combatant.statuses[status] = next;
++  return nextStacks - (previous?.stacks ?? 0);
++}
++
++export function removeStatus(combatant: CombatantState, status: StatusId, stacks: number): number {
++  if (!Number.isInteger(stacks) || stacks <= 0) throw new Error('Removal count must be positive.');
++  const current = combatant.statuses[status];
++  if (!current) return 0;
++  const removed = Math.min(current.stacks, stacks);
++  const remaining = current.stacks - removed;
++  if (remaining === 0) delete combatant.statuses[status];
++  else current.stacks = remaining;
++  return removed;
++}
++
++export function resolveRegeneration(combatant: CombatantState): number {
++  const regen = combatant.statuses.regeneration;
++  if (!regen || combatant.hp <= 0) return 0;
++  const healed = Math.min(regen.stacks, combatant.maxHp - combatant.hp);
++  combatant.hp += healed;
++  removeStatus(combatant, 'regeneration', 1);
++  return healed;
++}
++
++export function resolveDamageOverTime(combatant: CombatantState, status: 'burn' | 'poison'): number {
++  const current = combatant.statuses[status];
++  if (!current || combatant.hp <= 0) return 0;
++  const lost = Math.min(combatant.hp, current.stacks);
++  combatant.hp = Math.max(0, combatant.hp - current.stacks);
++  removeStatus(combatant, status, 1);
++  return lost;
++}
++
++export function decrementTimedStatuses(combatant: CombatantState): void {
++  for (const status of TIMED_STATUSES) {
++    const current = combatant.statuses[status];
++    if (!current?.durationTurns) continue;
++    current.durationTurns -= 1;
++    if (current.durationTurns <= 0) delete combatant.statuses[status];
++  }
++}
++
++/**
++ * UNAPPROVED RULE: which statuses are removable and the removal priority are NOT approved by the Product Owner
++ * (docs/power-trigger-registry-v1.md §5; PWR-015 is BLOCKED). This order was added in commit 445867f and is
++ * kept unchanged until the Product Owner decides. Do not build further behaviour on top of it.
++ */
++export function cleanseStatuses(combatant: CombatantState, count: number): StatusId[] {
++  if (!Number.isInteger(count) || count <= 0) throw new Error('Cleanse count must be positive.');
++  const removable: StatusId[] = ['burn', 'poison', 'freeze', 'stun', 'weak', 'vulnerable', 'silence'];
++  const removed: StatusId[] = [];
++  for (const status of removable) {
++    if (removed.length >= count) break;
++    if (combatant.statuses[status]) {
++      delete combatant.statuses[status];
++      removed.push(status);
++    }
++  }
++  return removed;
++}
+diff --git a/src/engine/combat/validateCombatData.ts b/src/engine/combat/validateCombatData.ts
+new file mode 100644
+index 0000000..4225164
+--- /dev/null
++++ b/src/engine/combat/validateCombatData.ts
+@@ -0,0 +1,204 @@
++import type {
++  CardDefinitionV1,
++  CardEffect,
++  EnemyDefinitionV1,
++  EnemyIntentV1,
++  StatusId,
++} from '../../types/cardEffects.ts';
++import type { RarityType } from '../../types/card.ts';
++
++export const MIN_BATTLE_DECK_SIZE = 12;
++export const MAX_BATTLE_DECK_SIZE = 30;
++export const RARITY_COPY_LIMITS: Record<RarityType, number> = {
++  common: 3,
++  rare: 3,
++  epic: 2,
++  legendary: 1,
++  mythic: 1,
++};
++
++const STATUS_CAPS: Record<StatusId, number> = {
++  burn: 10, poison: 10, freeze: 1, stun: 1, shield: 3,
++  regeneration: 10, weak: 2, vulnerable: 2, silence: 2, strength: 10,
++};
++const TIMED_STATUSES = new Set<StatusId>(['weak', 'vulnerable', 'silence', 'strength']);
++const PLAYER_ONLY_EFFECTS = new Set<CardEffect['kind']>(['draw', 'gain_energy', 'add_power']);
++
++export interface ValidationIssue {
++  path: string;
++  message: string;
++}
++export interface ValidationResult {
++  valid: boolean;
++  issues: ValidationIssue[];
++}
++
++function issue(issues: ValidationIssue[], path: string, message: string): void {
++  issues.push({ path, message });
++}
++
++function validateEffects(
++  effects: readonly CardEffect[],
++  path: string,
++  issues: ValidationIssue[],
++  knownPowerIds: ReadonlySet<string>,
++  enemyActor = false,
++): void {
++  if (!Array.isArray(effects) || effects.length > 8) {
++    issue(issues, path, 'Effects must be an array containing no more than 8 entries.');
++    return;
++  }
++
++  effects.forEach((effect, index) => {
++    const at = `${path}[${index}]`;
++    if (!effect || typeof effect !== 'object' || !('kind' in effect)) {
++      issue(issues, at, 'Effect must have a supported kind.');
++      return;
++    }
++    if (enemyActor && PLAYER_ONLY_EFFECTS.has(effect.kind)) {
++      issue(issues, at, `${effect.kind} is not allowed in an enemy intent.`);
++    }
++
++    switch (effect.kind) {
++      case 'damage':
++        if (!['single_enemy', 'all_enemies', 'random_enemy'].includes(effect.target)) issue(issues, at, 'Damage must target an enemy.');
++        if (!Number.isInteger(effect.amount) || effect.amount < 1 || effect.amount > 30) issue(issues, at, 'Damage amount must be an integer from 1 to 30.');
++        if (!Number.isInteger(effect.hits) || effect.hits < 1 || effect.hits > 5) issue(issues, at, 'Hit count must be an integer from 1 to 5.');
++        if (!['attack', 'spell', 'true'].includes(effect.damageType)) issue(issues, at, 'Unsupported damage type.');
++        if (effect.damageType === 'true' && (effect.scalesWithStrength || effect.affectedByWeak || effect.affectedByVulnerable)) {
++          issue(issues, at, 'True damage cannot scale with Strength or be modified by Weak/Vulnerable.');
++        }
++        break;
++      case 'lose_hp':
++        if (effect.target !== 'self') issue(issues, at, 'HP costs must target self.');
++        if (!Number.isInteger(effect.amount) || effect.amount < 1 || effect.amount > 30) issue(issues, at, 'HP loss must be an integer from 1 to 30.');
++        if (!Number.isInteger(effect.minRemaining) || effect.minRemaining < 1) issue(issues, at, 'minRemaining must be a positive integer.');
++        break;
++      case 'gain_block':
++      case 'heal':
++      case 'draw':
++      case 'gain_energy':
++        if (effect.target !== 'self') issue(issues, at, `${effect.kind} must target self.`);
++        if (!Number.isInteger(effect.amount) || effect.amount < 1 || effect.amount > 30) issue(issues, at, 'Amount must be an integer from 1 to 30.');
++        break;
++      case 'apply_status':
++        if (!['self', 'single_enemy', 'all_enemies', 'random_enemy'].includes(effect.target)) issue(issues, at, 'Unsupported status target.');
++        if (!(effect.status in STATUS_CAPS)) issue(issues, at, 'Unknown status ID.');
++        if (!Number.isInteger(effect.stacks) || effect.stacks < 1 || effect.stacks > 10) issue(issues, at, 'Status stacks must be an integer from 1 to 10.');
++        if (TIMED_STATUSES.has(effect.status)) {
++          if (effect.durationTurns !== undefined && (!Number.isInteger(effect.durationTurns) || effect.durationTurns < 1 || effect.durationTurns > 5)) {
++            issue(issues, at, 'Timed status duration must be an integer from 1 to 5.');
++          }
++        } else if (effect.durationTurns !== undefined) {
++          issue(issues, at, `${effect.status} does not accept durationTurns.`);
++        }
++        break;
++      case 'cleanse':
++        if (effect.target !== 'self') issue(issues, at, 'Cleanse must target self.');
++        if (!Number.isInteger(effect.count) || effect.count < 1 || effect.count > 10) issue(issues, at, 'Cleanse count must be an integer from 1 to 10.');
++        break;
++      case 'add_power':
++        if (effect.target !== 'self') issue(issues, at, 'add_power must target self.');
++        if (!knownPowerIds.has(effect.powerId)) issue(issues, at, `Unknown Power ID: ${effect.powerId}.`);
++        break;
++      default:
++        issue(issues, at, 'Unknown effect kind.');
++    }
++  });
++}
++
++export function validateCardDefinitions(cards: readonly CardDefinitionV1[]): ValidationResult {
++  const issues: ValidationIssue[] = [];
++  const ids = new Set<string>();
++  const powerIds = new Set(cards.filter((card) => card.cardType === 'power').map((card) => card.id));
++
++  cards.forEach((card, index) => {
++    const path = `cards[${index}]`;
++    if (!card.id.trim()) issue(issues, path, 'Card ID cannot be empty.');
++    if (ids.has(card.id)) issue(issues, path, `Duplicate card ID: ${card.id}.`);
++    ids.add(card.id);
++    if (!card.name.trim()) issue(issues, path, 'Card name cannot be empty.');
++    if (!Number.isInteger(card.energyCost) || card.energyCost < 0 || card.energyCost > 10) issue(issues, path, 'Energy cost must be an integer from 0 to 10.');
++    validateEffects(card.effects, `${path}.effects`, issues, powerIds);
++    if (card.cardType === 'attack' && !card.effects.some((effect) => effect.kind === 'damage' && effect.damageType === 'attack')) {
++      issue(issues, path, 'Attack cards must contain at least one Attack damage effect.');
++    }
++    const triggers = card.powerTriggers ?? [];
++    if (card.cardType === 'power') {
++      if (triggers.length > 4) issue(issues, path, 'A Power may define at most 4 triggers.');
++      if (card.effects.length === 0 && triggers.length === 0) issue(issues, path, 'A Power needs an entry effect or at least one trigger.');
++    } else if (triggers.length > 0) {
++      issue(issues, path, 'Only Power cards may define passive triggers.');
++    }
++    triggers.forEach((trigger, triggerIndex) => {
++      const triggerPath = `${path}.powerTriggers[${triggerIndex}]`;
++      if (!trigger.event) issue(issues, triggerPath, 'Trigger event is required.');
++      if (!trigger.effects.length || trigger.effects.length > 8) issue(issues, triggerPath, 'A trigger must contain 1 to 8 effects.');
++      if (trigger.limit.type === 'max_per_turn' && (!Number.isInteger(trigger.limit.max) || trigger.limit.max < 1 || trigger.limit.max > 20)) {
++        issue(issues, triggerPath, 'max_per_turn must be an integer from 1 to 20.');
++      }
++      validateEffects(trigger.effects, `${triggerPath}.effects`, issues, powerIds);
++    });
++  });
++
++  return { valid: issues.length === 0, issues };
++}
++
++function validateEnemyIntent(intent: EnemyIntentV1, path: string, issues: ValidationIssue[]): void {
++  if (!intent.id.trim()) issue(issues, path, 'Intent ID cannot be empty.');
++  if (!intent.label.trim()) issue(issues, path, 'Intent label cannot be empty.');
++  if (!Array.isArray(intent.effects) || intent.effects.length === 0) issue(issues, path, 'Intent must contain at least one typed effect.');
++  if (!['attack', 'other'].includes(intent.kind)) issue(issues, path, 'Intent kind must be attack or other.');
++  validateEffects(intent.effects, `${path}.effects`, issues, new Set(), true);
++  if (intent.kind === 'attack' && !intent.effects.some((effect) =>
++    effect.kind === 'damage' && effect.damageType === 'attack' && effect.target === 'single_enemy')) {
++    issue(issues, path, 'An Attack intent must contain single-enemy Attack damage.');
++  }
++}
++
++export function validateEnemyDefinitions(enemies: readonly EnemyDefinitionV1[]): ValidationResult {
++  const issues: ValidationIssue[] = [];
++  const ids = new Set<string>();
++  enemies.forEach((enemy, index) => {
++    const path = `enemies[${index}]`;
++    if (!enemy.id.trim()) issue(issues, path, 'Enemy ID cannot be empty.');
++    if (ids.has(enemy.id)) issue(issues, path, `Duplicate enemy ID: ${enemy.id}.`);
++    ids.add(enemy.id);
++    if (!enemy.name.trim()) issue(issues, path, 'Enemy name cannot be empty.');
++    if (!Number.isInteger(enemy.maxHp) || enemy.maxHp < 1) issue(issues, path, 'Enemy maxHp must be a positive integer.');
++    if (!Array.isArray(enemy.intents) || enemy.intents.length === 0) {
++      issue(issues, path, 'Enemy must have at least one intent.');
++      return;
++    }
++    enemy.intents.forEach((intent, intentIndex) => validateEnemyIntent(intent, `${path}.intents[${intentIndex}]`, issues));
++  });
++  return { valid: issues.length === 0, issues };
++}
++
++export function validateBattleDeck(
++  deck: readonly string[],
++  cards: readonly CardDefinitionV1[],
++): ValidationResult {
++  const issues: ValidationIssue[] = [];
++  if (deck.length < MIN_BATTLE_DECK_SIZE || deck.length > MAX_BATTLE_DECK_SIZE) {
++    issue(issues, 'deck', `Deck must contain ${MIN_BATTLE_DECK_SIZE} to ${MAX_BATTLE_DECK_SIZE} cards.`);
++  }
++  const byId = new Map(cards.map((card) => [card.id, card]));
++  const copies = new Map<string, number>();
++  for (const id of deck) {
++    const card = byId.get(id);
++    if (!card) {
++      issue(issues, 'deck', `Unknown card ID: ${id}.`);
++      continue;
++    }
++    const count = (copies.get(id) ?? 0) + 1;
++    copies.set(id, count);
++    if (count > RARITY_COPY_LIMITS[card.rarity]) {
++      issue(issues, 'deck', `${card.name} exceeds its ${card.rarity} copy limit of ${RARITY_COPY_LIMITS[card.rarity]}.`);
++    }
++    if (card.energyCost > 3 && deck.length === MIN_BATTLE_DECK_SIZE) {
++      issue(issues, 'deck', `Starter deck card ${card.name} costs more than 3 Energy.`);
++    }
++  }
++  return { valid: issues.length === 0, issues };
++}
+diff --git a/src/types/card.ts b/src/types/card.ts
+index b62795b..1e1aba8 100644
+--- a/src/types/card.ts
++++ b/src/types/card.ts
+@@ -16,35 +16,12 @@ export type RarityType =
+ 
+ export type CardType = 'attack' | 'skill' | 'power' | 'spell';
+ 
+-export type StatusId =
+-  | 'burn' | 'poison' | 'freeze' | 'stun' | 'shield'
+-  | 'regeneration' | 'weak' | 'vulnerable' | 'silence' | 'strength';
+-export type DamageType = 'attack' | 'spell' | 'true';
+-export type DamageTarget = 'single_enemy' | 'all_enemies' | 'random_enemy';
+-export type EffectTarget = 'self' | 'single_enemy' | 'all_enemies' | 'random_enemy';
+-
+-export type CardEffect =
+-  | { kind: 'damage'; target: DamageTarget; amount: number; damageType: DamageType; hits: number; scalesWithStrength: boolean; affectedByWeak: boolean; affectedByVulnerable: boolean }
+-  | { kind: 'lose_hp'; target: 'self'; amount: number; minRemaining: number }
+-  | { kind: 'gain_block'; target: 'self'; amount: number }
+-  | { kind: 'heal'; target: 'self'; amount: number }
+-  | { kind: 'draw'; target: 'self'; amount: number }
+-  | { kind: 'gain_energy'; target: 'self'; amount: number }
+-  | { kind: 'apply_status'; target: EffectTarget; status: StatusId; stacks: number; durationTurns?: number }
+-  | { kind: 'cleanse'; target: 'self'; count: number };
+-
+-export type PowerEvent =
+-  | 'player_turn_start' | 'player_turn_end' | 'enemy_turn_start' | 'enemy_turn_end'
+-  | 'after_card_played' | 'after_block_gained' | 'after_damage_dealt' | 'after_enemy_defeated';
+-export type TriggerLimit =
+-  | { type: 'once_per_turn' }
+-  | { type: 'once_per_battle' }
+-  | { type: 'max_per_turn'; max: number };
+-export interface PowerTrigger {
+-  event: PowerEvent;
+-  limit: TriggerLimit;
+-  effects: CardEffect[];
+-}
++// Combat effect types live in cardEffects.ts (single source of truth); re-exported for compatibility.
++import type { CardEffect, EffectTarget, PowerTrigger } from './cardEffects.ts';
++export type {
++  CardEffect, DamageType, EffectTarget, PowerEvent, PowerTrigger, StatusId, TriggerLimit,
++} from './cardEffects.ts';
++export type DamageTarget = Exclude<EffectTarget, 'self'>;
+ 
+ export interface CardDefinition {
+   id: string;
+diff --git a/src/types/cardEffects.ts b/src/types/cardEffects.ts
+new file mode 100644
+index 0000000..27805f3
+--- /dev/null
++++ b/src/types/cardEffects.ts
+@@ -0,0 +1,71 @@
++import type { CardType, ElementType, RarityType } from './card.ts';
++
++export type EffectTarget = 'self' | 'single_enemy' | 'all_enemies' | 'random_enemy';
++export type DamageType = 'attack' | 'spell' | 'true';
++export type StatusId =
++  | 'burn' | 'poison' | 'freeze' | 'stun' | 'shield'
++  | 'regeneration' | 'weak' | 'vulnerable' | 'silence' | 'strength';
++
++export type CardEffect =
++  | {
++      kind: 'damage';
++      target: Exclude<EffectTarget, 'self'>;
++      amount: number;
++      damageType: DamageType;
++      hits: number;
++      scalesWithStrength: boolean;
++      affectedByWeak: boolean;
++      affectedByVulnerable: boolean;
++    }
++  | { kind: 'lose_hp'; target: 'self'; amount: number; minRemaining: number }
++  | { kind: 'gain_block'; target: 'self'; amount: number }
++  | { kind: 'heal'; target: 'self'; amount: number }
++  | { kind: 'draw'; target: 'self'; amount: number }
++  | { kind: 'gain_energy'; target: 'self'; amount: number }
++  | { kind: 'apply_status'; target: EffectTarget; status: StatusId; stacks: number; durationTurns?: number }
++  | { kind: 'cleanse'; target: 'self'; count: number }
++  | { kind: 'add_power'; target: 'self'; powerId: string };
++
++export type PowerEvent =
++  | 'player_turn_start' | 'player_turn_end'
++  | 'enemy_turn_start' | 'enemy_turn_end'
++  | 'after_card_played' | 'after_block_gained'
++  | 'after_damage_dealt' | 'after_enemy_defeated';
++
++export type TriggerLimit =
++  | { type: 'once_per_turn' }
++  | { type: 'once_per_battle' }
++  | { type: 'max_per_turn'; max: number };
++
++export interface PowerTrigger {
++  event: PowerEvent;
++  limit: TriggerLimit;
++  effects: CardEffect[];
++}
++
++export interface CardDefinitionV1 {
++  id: string;
++  name: string;
++  element: ElementType;
++  rarity: RarityType;
++  cardType: CardType;
++  energyCost: number;
++  effects: CardEffect[];
++  powerTriggers?: PowerTrigger[];
++  effectText: string;
++  loreText: string;
++}
++
++export interface EnemyIntentV1 {
++  id: string;
++  label: string;
++  kind: 'attack' | 'other';
++  effects: CardEffect[];
++}
++
++export interface EnemyDefinitionV1 {
++  id: string;
++  name: string;
++  maxHp: number;
++  intents: EnemyIntentV1[];
++}
+diff --git a/src/types/combat.ts b/src/types/combat.ts
+new file mode 100644
+index 0000000..9022d20
+--- /dev/null
++++ b/src/types/combat.ts
+@@ -0,0 +1,62 @@
++import type { CardDefinitionV1, PowerEvent, StatusId } from './cardEffects.ts';
++
++export type BattlePhase = 'player_action' | 'enemy_action' | 'ended';
++export type BattleResult = 'victory' | 'defeat';
++
++export interface StatusState {
++  stacks: number;
++  durationTurns?: number;
++}
++
++export type StatusMap = Partial<Record<StatusId, StatusState>>;
++
++export interface CombatantState {
++  hp: number;
++  maxHp: number;
++  block: number;
++  statuses: StatusMap;
++}
++
++export interface TurnEnergy {
++  energy: number;
++  bonusGranted: number;
++}
++
++export interface ActivePower {
++  card: CardDefinitionV1;
++  activationOrder: number;
++  triggerUses: Record<string, number>;
++  silencedAtLastCheck?: boolean;
++}
++
++export interface BattleState {
++  phase: BattlePhase;
++  result?: BattleResult;
++  enemyId: string;
++  enemyIntentCount: number;
++  playerActionSkipped: boolean;
++  enemyDefeatEventQueued: boolean;
++  randomSeed: number;
++  turn: number;
++  player: CombatantState;
++  enemy: CombatantState;
++  energy: TurnEnergy;
++  cardsCommittedThisTurn: number;
++  drawPile: string[];
++  hand: string[];
++  discardPile: string[];
++  activePowers: ActivePower[];
++  enemyIntentIndex: number;
++  eventQueue: Array<{ event: PowerEvent; source: 'player' | 'enemy' | 'system' }>;
++  debugWarnings: string[];
++}
++
++export interface BattleSetup {
++  playerMaxHp: number;
++  enemy: import('./cardEffects.ts').EnemyDefinitionV1;
++  cards: readonly CardDefinitionV1[];
++  deck: readonly string[];
++  openingHand?: number;
++  shuffle?: (cards: string[]) => string[];
++  randomSeed?: number;
++}
+diff --git a/tests/combat/battleEngine.test.ts b/tests/combat/battleEngine.test.ts
+new file mode 100644
+index 0000000..c420f10
+--- /dev/null
++++ b/tests/combat/battleEngine.test.ts
+@@ -0,0 +1,147 @@
++import test from 'node:test';
++import type { CardDefinitionV1 } from '../../src/types/cardEffects.ts';
++import assert from 'node:assert/strict';
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
++import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
++import { grantEnergy, createTurnEnergy } from '../../src/engine/combat/energy.ts';
++import { resolveDirectHit } from '../../src/engine/combat/damage.ts';
++import { validateCardDefinitions, validateEnemyDefinitions, validateBattleDeck } from '../../src/engine/combat/validateCombatData.ts';
++
++function makeBattle() {
++  return createBattle({
++    playerMaxHp: 50,
++    enemy: qaEnemyFixtures[0],
++    cards: cardDefinitionsV1,
++    deck: [...STARTER_DECK_IDS],
++    shuffle: (cards) => cards,
++    randomSeed: 12345,
++  });
++}
++
++test('70-card catalogue, QA enemies and 12-card starter deck validate', () => {
++  assert.equal(cardDefinitionsV1.length, 70);
++  assert.equal(validateCardDefinitions(cardDefinitionsV1).valid, true);
++  assert.equal(validateEnemyDefinitions(qaEnemyFixtures).valid, true);
++  assert.equal(validateBattleDeck(STARTER_DECK_IDS, cardDefinitionsV1).valid, true);
++});
++
++test('battle setup draws five cards and starts with three Energy [related: QA-001]', () => {
++  const state = makeBattle();
++  assert.equal(state.hand.length, 5);
++  assert.equal(state.energy.energy, 3);
++  assert.equal(state.player.hp, 50);
++  assert.equal(state.enemy.hp, 40);
++});
++
++test('bonus Energy is capped at four even after spending [related: QA-004]', () => {
++  let turn = createTurnEnergy();
++  const first = grantEnergy(turn, 3);
++  turn = { ...first.turn, energy: first.turn.energy - 2 };
++  const second = grantEnergy(turn, 3);
++  assert.equal(second.granted, 1);
++  assert.equal(second.turn.bonusGranted, 4);
++  assert.equal(second.turn.energy, 5);
++});
++
++test('Shield consumes one whole hit before Block [related: QA-014]', () => {
++  const target = { hp: 20, maxHp: 20, block: 5, statuses: { shield: { stacks: 1 } } };
++  const first = resolveDirectHit(target, {
++    amount: 6, damageType: 'attack', scalesWithStrength: false,
++    affectedByWeak: false, affectedByVulnerable: false,
++  });
++  assert.equal(first.shieldConsumed, true);
++  assert.equal(target.block, 5);
++  const second = resolveDirectHit(target, {
++    amount: 6, damageType: 'attack', scalesWithStrength: false,
++    affectedByWeak: false, affectedByVulnerable: false,
++  });
++  assert.equal(second.blockLost, 5);
++  assert.equal(second.hpLost, 1);
++  assert.equal(target.hp, 19);
++});
++
++test('Freeze cancels a committed Attack after Energy payment [related: QA-008]', () => {
++  const state = makeBattle();
++  state.player.statuses.freeze = { stacks: 1 };
++  const result = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(result.played, true);
++  assert.equal(result.cancelledByFreeze, true);
++  assert.equal(result.state.energy.energy, 2);
++  assert.equal(result.state.cardsCommittedThisTurn, 1);
++  assert.equal(result.state.discardPile.includes('fire-ember-slash'), true);
++  assert.equal(result.state.player.statuses.freeze, undefined);
++  assert.equal(result.state.enemy.hp, 40);
++});
++
++test('rejected play does not spend Energy, count, discard, or consume Freeze [related: QA-031]', () => {
++  const state = makeBattle();
++  state.energy.energy = 0;
++  state.player.statuses.freeze = { stacks: 1 };
++  const result = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(result.played, false);
++  assert.equal(result.state.energy.energy, 0);
++  assert.equal(result.state.cardsCommittedThisTurn, 0);
++  assert.equal(result.state.player.statuses.freeze?.stacks, 1);
++  assert.equal(result.state.hand.includes('fire-ember-slash'), true);
++});
++
++test('once-per-turn Power trigger resolves only once across multiple cards [related: QA-024]', () => {
++  const state = makeBattle();
++  const power = cardDefinitionsV1.find((card) => card.id === 'fire-inferno-heart');
++  assert.ok(power);
++  state.activePowers.push({ card: power, activationOrder: 0, triggerUses: {} });
++  const first = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  const second = playCard(first.state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(second.state.enemy.statuses.burn?.stacks, 2);
++});
++
++test('Stun skips the next player action turn and preserves Freeze [related: QA-032]', () => {
++  const state = makeBattle();
++  state.player.statuses.stun = { stacks: 1 };
++  state.player.statuses.freeze = { stacks: 1 };
++  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.playerActionSkipped, true);
++  assert.equal(nextTurn.player.statuses.stun?.stacks, 1);
++  assert.equal(nextTurn.player.statuses.freeze?.stacks, 1);
++  const afterSkippedTurn = endPlayerTurn(nextTurn, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(afterSkippedTurn.player.statuses.stun, undefined);
++  assert.equal(afterSkippedTurn.player.statuses.freeze?.stacks, 1);
++});
++
++test('Burn tick does not emit after_damage_dealt for player Powers [related: QA-013]', () => {
++  const state = makeBattle();
++  const observer: CardDefinitionV1 = {
++    id: 'qa-observer-power', name: 'Observer', element: 'light', rarity: 'common',
++    cardType: 'power', energyCost: 1, effects: [], effectText: '', loreText: '',
++    powerTriggers: [{
++      event: 'after_damage_dealt',
++      limit: { type: 'max_per_turn', max: 20 },
++      effects: [{ kind: 'gain_block', target: 'self', amount: 5 }],
++    }],
++  };
++  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
++  state.enemy.statuses.burn = { stacks: 1 };
++  const afterTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(afterTurn.player.block, 0);
++  assert.equal(afterTurn.enemy.hp, 39);
++});
++
++test('fully blocked player damage does not trigger after_damage_dealt [related: QA-014, QA-038]', () => {
++  const state = makeBattle();
++  const observer: CardDefinitionV1 = {
++    id: 'qa-observer-power', name: 'Observer', element: 'light', rarity: 'common',
++    cardType: 'power', energyCost: 1, effects: [], effectText: '', loreText: '',
++    powerTriggers: [{
++      event: 'after_damage_dealt',
++      limit: { type: 'max_per_turn', max: 20 },
++      effects: [{ kind: 'gain_block', target: 'self', amount: 5 }],
++    }],
++  };
++  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
++  state.enemy.block = 20;
++  const result = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(result.state.player.block, 0);
++  assert.equal(result.state.enemy.hp, 40);
++});
+diff --git a/tests/combat/combatEdgeCases.test.ts b/tests/combat/combatEdgeCases.test.ts
+new file mode 100644
+index 0000000..94e3268
+--- /dev/null
++++ b/tests/combat/combatEdgeCases.test.ts
+@@ -0,0 +1,87 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
++import type { EnemyDefinitionV1 } from '../../src/types/cardEffects.ts';
++import { observerPower } from './helpers.ts';
++import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
++
++function makeBattle(enemy: EnemyDefinitionV1 = qaEnemyFixtures[0]) {
++  return createBattle({
++    playerMaxHp: 50,
++    enemy,
++    cards: cardDefinitionsV1,
++    deck: [...STARTER_DECK_IDS],
++    shuffle: (cards) => cards,
++    randomSeed: 6789,
++  });
++}
++
++test('second player turn draws one card, unless Stunned [related: QA-003]', () => {
++  const state = makeBattle();
++  const openingCount = state.hand.length;
++  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.turn, 2);
++  assert.equal(nextTurn.hand.length, openingCount + 1);
++});
++
++test('Freeze-cancelled Attack still consumes the 30th committed play [related: QA-010]', () => {
++  const state = makeBattle();
++  state.cardsCommittedThisTurn = 29;
++  state.player.statuses.freeze = { stacks: 1 };
++  const cancelled = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(cancelled.cancelledByFreeze, true);
++  assert.equal(cancelled.state.cardsCommittedThisTurn, 30);
++  const rejected = playCard(cancelled.state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(rejected.played, false);
++  assert.equal(rejected.state.energy.energy, cancelled.state.energy.energy);
++});
++
++test('enemy Freeze cancels and consumes an Attack intent [related: QA-022]', () => {
++  const state = makeBattle();
++  state.enemy.statuses.freeze = { stacks: 1 };
++  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.player.hp, 50);
++  assert.equal(nextTurn.enemyIntentIndex, 1);
++  assert.equal(nextTurn.enemy.statuses.freeze, undefined);
++});
++
++test('enemy Stun takes priority over Freeze and preserves Freeze [related: QA-022, QA-035]', () => {
++  const state = makeBattle();
++  state.enemy.statuses.stun = { stacks: 1 };
++  state.enemy.statuses.freeze = { stacks: 1 };
++  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.player.hp, 50);
++  assert.equal(nextTurn.enemyIntentIndex, 1);
++  assert.equal(nextTurn.enemy.statuses.stun, undefined);
++  assert.equal(nextTurn.enemy.statuses.freeze?.stacks, 1);
++});
++
++test('enemy defeat opens the bounded after_enemy_defeated Power window [related: QA-023]', () => {
++  const state = makeBattle();
++  state.enemy.hp = 7;
++  state.activePowers.push({
++    card: observerPower('qa-victory-power', 'after_enemy_defeated', {
++      kind: 'gain_block', target: 'self', amount: 5,
++    }),
++    activationOrder: 0,
++    triggerUses: {},
++  });
++  const result = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(result.state.result, 'victory');
++  assert.equal(result.state.player.block, 5);
++  assert.equal(result.state.eventQueue.length, 0);
++});
++
++test('Power recursion is FIFO and bounded at twenty effect resolutions [related: QA-016]', () => {
++  const state = makeBattle();
++  state.activePowers.push(
++    { card: observerPower('qa-loop-a', 'after_block_gained', { kind: 'gain_block', target: 'self', amount: 1 }), activationOrder: 0, triggerUses: {} },
++    { card: observerPower('qa-loop-b', 'after_block_gained', { kind: 'gain_block', target: 'self', amount: 1 }), activationOrder: 1, triggerUses: {} },
++  );
++  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(result.state.debugWarnings.length, 1);
++  assert.match(result.state.debugWarnings[0], /Power resolution cap reached/);
++  assert.equal(result.state.eventQueue.length, 0);
++});
+diff --git a/tests/combat/combatRulesCoverage.test.ts b/tests/combat/combatRulesCoverage.test.ts
+new file mode 100644
+index 0000000..c57d0c2
+--- /dev/null
++++ b/tests/combat/combatRulesCoverage.test.ts
+@@ -0,0 +1,434 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
++import type { CombatantState } from '../../src/types/combat.ts';
++import type { CardEffect, EnemyDefinitionV1 } from '../../src/types/cardEffects.ts';
++import { customCard, power } from './helpers.ts';
++import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
++import { resolveDirectHit } from '../../src/engine/combat/damage.ts';
++import { createTurnEnergy, grantEnergy } from '../../src/engine/combat/energy.ts';
++import { validateBattleDeck } from '../../src/engine/combat/validateCombatData.ts';
++import { applyStatus, cleanseStatuses, decrementTimedStatuses, resolveDamageOverTime } from '../../src/engine/combat/statuses.ts';
++import { validateCardDefinitions, validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
++
++function makeBattle() {
++  return createBattle({
++    playerMaxHp: 50,
++    enemy: qaEnemyFixtures[0],
++    cards: cardDefinitionsV1,
++    deck: [...STARTER_DECK_IDS],
++    shuffle: (cards) => cards,
++    randomSeed: 24680,
++  });
++}
++
++test('Freeze is preserved when a Skill is played [related: QA-009]', () => {
++  const state = makeBattle();
++  state.player.statuses.freeze = { stacks: 1 };
++  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(result.played, true);
++  assert.equal(result.cancelledByFreeze, false);
++  assert.equal(result.state.player.statuses.freeze?.stacks, 1);
++  assert.equal(result.state.player.block, 7);
++});
++
++test('Burn and Poison bypass Block and Shield and decay by one stack [related: QA-013]', () => {
++  const target: CombatantState = { hp: 20, maxHp: 20, block: 9, statuses: { shield: { stacks: 1 }, burn: { stacks: 2 }, poison: { stacks: 3 } } };
++  assert.equal(resolveDamageOverTime(target, 'burn'), 2);
++  assert.equal(target.hp, 18);
++  assert.equal(target.block, 9);
++  assert.equal(target.statuses.shield?.stacks, 1);
++  assert.equal(target.statuses.burn?.stacks, 1);
++  assert.equal(resolveDamageOverTime(target, 'poison'), 3);
++  assert.equal(target.hp, 15);
++  assert.equal(target.statuses.poison?.stacks, 2);
++});
++
++test('Stun applied after the action gate does not cancel the current action [related: QA-033]', () => {
++  const state = makeBattle();
++  const applyStun = customCard('qa-apply-stun', [
++    { kind: 'apply_status', target: 'self', status: 'stun', stacks: 1 },
++  ]);
++  state.hand.push(applyStun.id);
++  const cards = [...cardDefinitionsV1, applyStun];
++  const applied = playCard(state, applyStun.id, cards);
++  assert.equal(applied.played, true);
++  assert.equal(applied.state.playerActionSkipped, false);
++  const stillPlayable = playCard(applied.state, 'fire-cinder-guard', cards);
++  assert.equal(stillPlayable.played, true);
++  const nextTurn = endPlayerTurn(stillPlayable.state, qaEnemyFixtures[0], cards);
++  assert.equal(nextTurn.playerActionSkipped, true);
++});
++
++test('draw effects obey the ten-card hand limit [related: QA-019]', () => {
++  const state = makeBattle();
++  const drawCard = customCard('qa-draw-ten', [{ kind: 'draw', target: 'self', amount: 10 }]);
++  state.hand.push(drawCard.id);
++  const cards = [...cardDefinitionsV1, drawCard];
++  const result = playCard(state, drawCard.id, cards);
++  assert.equal(result.state.hand.length, 10);
++  assert.equal(result.state.discardPile.includes(drawCard.id), true);
++});
++
++test('empty draw and discard piles produce no fatigue damage or invented draw [related: QA-021]', () => {
++  const state = makeBattle();
++  const drawCard = customCard('qa-draw-empty', [{ kind: 'draw', target: 'self', amount: 3 }]);
++  state.hand.push(drawCard.id);
++  state.drawPile = [];
++  state.discardPile = [];
++  const result = playCard(state, drawCard.id, [...cardDefinitionsV1, drawCard]);
++  assert.equal(result.state.hand.length, 5);
++  assert.equal(result.state.player.hp, 50);
++});
++
++test('Power entry effects resolve before registration and cannot self-trigger [related: QA-015]', () => {
++  const state = makeBattle();
++  const entryPower = customCard(
++    'qa-entry-power',
++    [{ kind: 'gain_block', target: 'self', amount: 1 }],
++    'power',
++    [{ event: 'after_card_played', limit: { type: 'once_per_battle' }, effects: [{ kind: 'gain_block', target: 'self', amount: 5 }] }],
++  );
++  state.hand.push(entryPower.id);
++  const result = playCard(state, entryPower.id, [...cardDefinitionsV1, entryPower]);
++  assert.equal(result.state.player.block, 1);
++  assert.equal(result.state.activePowers.length, 1);
++});
++
++test('an existing Power sees a newly played Power card event [related: QA-015]', () => {
++  const state = makeBattle();
++  const existing = power('qa-existing-power', 'after_card_played', [{ kind: 'gain_block', target: 'self', amount: 2 }]);
++  const newPower = customCard('qa-new-power', [{ kind: 'gain_block', target: 'self', amount: 1 }], 'power', []);
++  state.activePowers.push({ card: existing, activationOrder: 0, triggerUses: {} });
++  state.hand.push(newPower.id);
++  const result = playCard(state, newPower.id, [...cardDefinitionsV1, newPower]);
++  assert.equal(result.state.player.block, 3);
++  assert.equal(result.state.activePowers.some((item) => item.card.id === newPower.id), true);
++});
++
++test('HP cost bypasses Shield and Block and emits no damage event [related: QA-018]', () => {
++  const state = makeBattle();
++  const costCard = customCard('qa-hp-cost', [
++    { kind: 'lose_hp', target: 'self', amount: 2, minRemaining: 1 },
++    { kind: 'gain_block', target: 'self', amount: 10 },
++  ]);
++  const observer = power('qa-damage-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
++  state.hand.push(costCard.id);
++  state.player.block = 4;
++  state.player.statuses.shield = { stacks: 1 };
++  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
++  const result = playCard(state, costCard.id, [...cardDefinitionsV1, costCard]);
++  assert.equal(result.state.player.hp, 48);
++  assert.equal(result.state.player.statuses.shield?.stacks, 1);
++  assert.equal(result.state.player.block, 14);
++});
++
++test('duplicate Power IDs cannot be activated twice [related: QA-025]', () => {
++  const state = makeBattle();
++  const powerCard = cardDefinitionsV1.find((card) => card.id === 'fire-inferno-heart');
++  assert.ok(powerCard);
++  state.activePowers.push({ card: powerCard, activationOrder: 0, triggerUses: {} });
++  state.hand.push(powerCard.id);
++  const result = playCard(state, powerCard.id, cardDefinitionsV1);
++  assert.equal(result.played, false);
++  assert.equal(result.state.energy.energy, 3);
++  assert.equal(result.state.hand.includes(powerCard.id), true);
++});
++
++test('status stack caps and timed-status expiry are enforced [related: QA-026, QA-027]', () => {
++  const combatant: CombatantState = { hp: 20, maxHp: 20, block: 0, statuses: {} };
++  applyStatus(combatant, 'burn', 20);
++  applyStatus(combatant, 'freeze', 2);
++  applyStatus(combatant, 'stun', 2);
++  applyStatus(combatant, 'weak', 1, 1);
++  assert.equal(combatant.statuses.burn?.stacks, 10);
++  assert.equal(combatant.statuses.freeze?.stacks, 1);
++  assert.equal(combatant.statuses.stun?.stacks, 1);
++  assert.equal(combatant.statuses.weak?.durationTurns, 1);
++  decrementTimedStatuses(combatant);
++  assert.equal(combatant.statuses.weak, undefined);
++});
++
++test('enemy defeated by Burn opens after_enemy_defeated but not after_damage_dealt [related: QA-036]', () => {
++  const state = makeBattle();
++  state.enemy.hp = 1;
++  state.enemy.statuses.burn = { stacks: 1 };
++  const damageObserver = power('qa-damage-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 1 }]);
++  const defeatObserver = power('qa-defeat-observer', 'after_enemy_defeated', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
++  state.activePowers.push(
++    { card: damageObserver, activationOrder: 0, triggerUses: {} },
++    { card: defeatObserver, activationOrder: 1, triggerUses: {} },
++  );
++  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(result.result, 'victory');
++  assert.equal(result.player.block, 5);
++});
++
++test('player defeat takes priority when player Burn ticks while enemy is already at zero [related: QA-028, QA-037]', () => {
++  const state = makeBattle();
++  state.player.hp = 1;
++  state.player.statuses.burn = { stacks: 1 };
++  state.enemy.hp = 0;
++  const defeatObserver = power('qa-defeat-observer', 'after_enemy_defeated', [{ kind: 'gain_block', target: 'self', amount: 5 }]);
++  state.activePowers.push({ card: defeatObserver, activationOrder: 0, triggerUses: {} });
++  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(result.result, 'defeat');
++  assert.equal(result.player.block, 0);
++  assert.equal(result.enemyDefeatEventQueued, false);
++});
++
++test('multi-hit damage emits one event for each hit that removes enemy HP [related: QA-038]', () => {
++  const state = makeBattle();
++  state.hand.push('lightning-arc-bolt');
++  state.enemy.block = 2;
++  const observer = power('qa-hit-observer', 'after_damage_dealt', [{ kind: 'gain_block', target: 'self', amount: 1 }], { type: 'max_per_turn', max: 20 });
++  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
++  const result = playCard(state, 'lightning-arc-bolt', cardDefinitionsV1);
++  assert.equal(result.state.enemy.hp, 36);
++  assert.equal(result.state.player.block, 2);
++});
++
++test('Silence is checked when a queued Power activation is processed [related: QA-040]', () => {
++  const state = makeBattle();
++  const silencer = power('qa-silencer', 'after_block_gained', [
++    { kind: 'apply_status', target: 'self', status: 'silence', stacks: 1 },
++    { kind: 'gain_block', target: 'self', amount: 1 },
++  ]);
++  const suppressed = power('qa-suppressed', 'after_block_gained', [
++    { kind: 'gain_block', target: 'self', amount: 5 },
++  ]);
++  state.activePowers.push(
++    { card: silencer, activationOrder: 0, triggerUses: {} },
++    { card: suppressed, activationOrder: 1, triggerUses: {} },
++  );
++  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(result.state.player.block, 8);
++  assert.equal(result.state.activePowers[1].triggerUses['turn:1:0'], undefined);
++});
++
++test('Power trigger limits are consumed before their nested events resolve [related: QA-042]', () => {
++  const state = makeBattle();
++  const loopGuard = power('qa-loop-guard', 'after_block_gained', [
++    { kind: 'gain_block', target: 'self', amount: 1 },
++  ]);
++  state.activePowers.push({ card: loopGuard, activationOrder: 0, triggerUses: {} });
++  const result = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(result.state.player.block, 8);
++  assert.equal(result.state.activePowers[0].triggerUses['turn:1:0'], 1);
++});
++
++test('validator rejects empty enemy intents and malformed card targets [related: QA-029, QA-030]', () => {
++  const emptyIntentEnemy: EnemyDefinitionV1 = {
++    id: 'qa-invalid-enemy', name: 'Invalid', maxHp: 10,
++    intents: [{ id: 'empty', label: 'Empty', kind: 'other', effects: [] }],
++  };
++  assert.equal(validateEnemyDefinitions([emptyIntentEnemy]).valid, false);
++  const invalidCard = customCard('qa-invalid-card', [
++    { kind: 'gain_block', target: 'single_enemy', amount: 5 } as unknown as CardEffect, // deliberately malformed payload
++  ]);
++  assert.equal(validateCardDefinitions([...cardDefinitionsV1, invalidCard]).valid, false);
++});
++
++
++test('player Block protects through the enemy turn and resets at next player start [related: QA-006]', () => {
++  const state = makeBattle();
++  state.player.block = 10;
++  const nextTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.player.hp, 50);
++  assert.equal(nextTurn.player.block, 0);
++  assert.equal(nextTurn.turn, 2);
++});
++
++test('enemy Block protects through the player action and resets at enemy turn start [related: QA-007]', () => {
++  const state = makeBattle();
++  state.enemy.block = 9;
++  const played = playCard(state, 'fire-ember-slash', cardDefinitionsV1);
++  assert.equal(played.state.enemy.block, 2);
++  const nextTurn = endPlayerTurn(played.state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(nextTurn.enemy.block, 0);
++});
++
++test('discard pile is reshuffled deterministically when the draw pile is empty [related: QA-020]', () => {
++  const state = makeBattle();
++  const drawCard = customCard('qa-reshuffle', [{ kind: 'draw', target: 'self', amount: 1 }]);
++  state.hand.push(drawCard.id);
++  state.drawPile = [];
++  state.discardPile = ['earth-stonewall'];
++  const result = playCard(state, drawCard.id, [...cardDefinitionsV1, drawCard]);
++  assert.equal(result.state.hand.includes('earth-stonewall'), true);
++  assert.equal(result.state.discardPile.includes('earth-stonewall'), false);
++});
++
++test('player defeat interrupts the enemy turn before its end-of-turn status ticks [related: QA-037, QA-044]', () => {
++  const state = makeBattle();
++  state.player.hp = 4;
++  state.enemy.statuses.burn = { stacks: 2 };
++  const result = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(result.result, 'defeat');
++  assert.equal(result.enemy.hp, 40);
++  assert.equal(result.enemy.statuses.burn?.stacks, 2);
++});
++
++
++test('Attack modifiers apply Strength, Weak, then Vulnerable with floor at each step [related: D-001, D-002, D-003, D-004, D-005, D-006, D-007, D-008]', () => {
++  const target: CombatantState = { hp: 30, maxHp: 30, block: 0, statuses: { vulnerable: { stacks: 1 } } };
++  const result = resolveDirectHit(target, {
++    amount: 5, damageType: 'attack', strength: 1, weakStacks: 1, vulnerableStacks: 1,
++    scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true,
++  });
++  assert.equal(result.damage, 5);
++  assert.equal(result.hpLost, 5);
++});
++
++test('True damage bypasses both Shield and Block', () => {
++  const target: CombatantState = { hp: 20, maxHp: 20, block: 5, statuses: { shield: { stacks: 1 } } };
++  const result = resolveDirectHit(target, {
++    amount: 8, damageType: 'true', strength: 10, weakStacks: 2, vulnerableStacks: 2,
++    scalesWithStrength: false, affectedByWeak: false, affectedByVulnerable: false,
++  });
++  assert.equal(result.hpLost, 8);
++  assert.equal(target.block, 5);
++  assert.equal(target.statuses.shield?.stacks, 1);
++});
++
++test('Weak, Vulnerable, Silence and Strength use their distinct duration defaults [related: QA-026, QA-027]', () => {
++  const combatant: CombatantState = { hp: 20, maxHp: 20, block: 0, statuses: {} };
++  applyStatus(combatant, 'weak', 1);
++  applyStatus(combatant, 'vulnerable', 1);
++  applyStatus(combatant, 'silence', 1);
++  applyStatus(combatant, 'strength', 1);
++  assert.equal(combatant.statuses.weak?.durationTurns, 2);
++  assert.equal(combatant.statuses.vulnerable?.durationTurns, 2);
++  assert.equal(combatant.statuses.silence?.durationTurns, 1);
++  assert.equal(combatant.statuses.strength?.durationTurns, undefined);
++  decrementTimedStatuses(combatant);
++  assert.equal(combatant.statuses.silence, undefined);
++  assert.equal(combatant.statuses.strength?.stacks, 1);
++});
++
++test('deck validator enforces 12–30 cards and rarity copy limits', () => {
++  assert.equal(validateBattleDeck(STARTER_DECK_IDS.slice(0, 11), cardDefinitionsV1).valid, false);
++  assert.equal(validateBattleDeck(cardDefinitionsV1.slice(0, 31).map((card) => card.id), cardDefinitionsV1).valid, false);
++  const overCopies = [
++    'fire-ember-slash', 'fire-ember-slash', 'fire-ember-slash', 'fire-ember-slash',
++    ...STARTER_DECK_IDS.slice(1, 9),
++  ];
++  assert.equal(validateBattleDeck(overCopies, cardDefinitionsV1).valid, false);
++});
++
++test('battle rejects a shuffle function that drops or duplicates cards', () => {
++  assert.throws(() => createBattle({
++    playerMaxHp: 50,
++    enemy: qaEnemyFixtures[0],
++    cards: cardDefinitionsV1,
++    deck: [...STARTER_DECK_IDS],
++    shuffle: () => ['fire-ember-slash'],
++  }), /exact permutation/);
++});
++
++test('endPlayerTurn rejects an enemy definition from another encounter', () => {
++  const state = makeBattle();
++  assert.throws(() => endPlayerTurn(state, qaEnemyFixtures[1], cardDefinitionsV1), /mismatched/);
++});
++
++test('once-per-battle Power limit survives the next player turn [related: QA-024]', () => {
++  const state = makeBattle();
++  const oneShot = power('qa-once-battle', 'after_card_played', [
++    { kind: 'gain_block', target: 'self', amount: 1 },
++  ], { type: 'once_per_battle' });
++  state.activePowers.push({ card: oneShot, activationOrder: 0, triggerUses: {} });
++  const first = playCard(state, 'fire-cinder-guard', cardDefinitionsV1);
++  assert.equal(first.state.player.block, 8);
++  const nextTurn = endPlayerTurn(first.state, qaEnemyFixtures[0], cardDefinitionsV1);
++  const second = playCard(nextTurn, 'water-riptide-cut', cardDefinitionsV1);
++  assert.equal(second.state.player.block, 0);
++  assert.equal(second.state.activePowers[0].triggerUses['battle:0'], 1);
++});
++
++test('a single +5 Energy request is clamped to the remaining +4 cap [related: QA-005]', () => {
++  const result = grantEnergy(createTurnEnergy(), 5);
++  assert.equal(result.granted, 4);
++  assert.equal(result.turn.energy, 7);
++  assert.equal(result.turn.bonusGranted, 4);
++});
++
++
++test('cleanse removes one full debuff, including Freeze and Stun [related: PWR-015] [UNAPPROVED: cleanse semantics await Product Owner decision]', () => {
++  const combatant = {
++    hp: 20, maxHp: 20, block: 0,
++    statuses: {
++      freeze: { stacks: 1 },
++      stun: { stacks: 1 },
++      shield: { stacks: 1 },
++    },
++  };
++  const removed = cleanseStatuses(combatant, 1);
++  assert.deepEqual(removed, ['freeze']);
++  assert.equal(combatant.statuses.freeze, undefined);
++  assert.equal(combatant.statuses.stun?.stacks, 1);
++  assert.equal(combatant.statuses.shield?.stacks, 1);
++});
++
++
++test('Stunned player still resolves turn-boundary Powers and status ticks [related: QA-011, QA-034]', () => {
++  const state = makeBattle();
++  state.player.statuses.stun = { stacks: 1 };
++  state.player.statuses.burn = { stacks: 2 };
++  const startPower = power('qa-start-boundary', 'player_turn_start', [
++    { kind: 'gain_block', target: 'self', amount: 3 },
++  ]);
++  const endPower = power('qa-end-boundary', 'player_turn_end', [
++    { kind: 'gain_block', target: 'self', amount: 2 },
++  ]);
++  state.activePowers.push(
++    { card: startPower, activationOrder: 0, triggerUses: {} },
++    { card: endPower, activationOrder: 1, triggerUses: {} },
++  );
++  const skippedTurn = endPlayerTurn(state, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(skippedTurn.playerActionSkipped, true);
++  assert.equal(skippedTurn.hand.length, 5);
++  assert.equal(skippedTurn.player.block, 3);
++  assert.equal(skippedTurn.activePowers[0].triggerUses['turn:2:0'], 1);
++  assert.equal(skippedTurn.activePowers[1].triggerUses['turn:1:0'], 1);
++  const afterSkip = endPlayerTurn(skippedTurn, qaEnemyFixtures[0], cardDefinitionsV1);
++  assert.equal(afterSkip.player.statuses.stun, undefined);
++  assert.equal(afterSkip.player.hp, 45);
++  assert.equal(afterSkip.hand.length, 6);
++});
++
++test('zero-Block card data is rejected before it can emit after_block_gained [related: QA-039]', () => {
++  const state = makeBattle();
++  const zeroBlock = customCard('qa-zero-block', [
++    { kind: 'gain_block', target: 'self', amount: 0 },
++  ]);
++  const observer = power('qa-block-observer', 'after_block_gained', [
++    { kind: 'gain_block', target: 'self', amount: 5 },
++  ]);
++  state.hand.push(zeroBlock.id);
++  state.activePowers.push({ card: observer, activationOrder: 0, triggerUses: {} });
++  const result = playCard(state, zeroBlock.id, [...cardDefinitionsV1, zeroBlock]);
++  assert.equal(result.played, false);
++  assert.equal(result.state.player.block, 0);
++  assert.equal(result.state.activePowers[0].triggerUses['turn:1:0'], undefined);
++});
++
++test('Power trigger effects finish in order before their nested events are processed [related: QA-017, QA-041]', () => {
++  const state = makeBattle();
++  const producer = power('qa-event-producer', 'after_card_played', [
++    { kind: 'gain_block', target: 'self', amount: 1 },
++    { kind: 'apply_status', target: 'self', status: 'silence', stacks: 1 },
++  ]);
++  const nestedObserver = power('qa-nested-observer', 'after_block_gained', [
++    { kind: 'apply_status', target: 'self', status: 'poison', stacks: 1 },
++  ]);
++  state.activePowers.push(
++    { card: producer, activationOrder: 0, triggerUses: {} },
++    { card: nestedObserver, activationOrder: 1, triggerUses: {} },
++  );
++  const result = playCard(state, 'water-riptide-cut', cardDefinitionsV1);
++  assert.equal(result.state.player.block, 1);
++  assert.equal(result.state.player.statuses.silence?.stacks, 1);
++  assert.equal(result.state.player.statuses.poison, undefined);
++});
+diff --git a/tests/combat/helpers.ts b/tests/combat/helpers.ts
+new file mode 100644
+index 0000000..324ecf3
+--- /dev/null
++++ b/tests/combat/helpers.ts
+@@ -0,0 +1,101 @@
++import type { CardType } from '../../src/types/card.ts';
++import type {
++  CardDefinitionV1, CardEffect, PowerEvent, PowerTrigger, TriggerLimit,
++} from '../../src/types/cardEffects.ts';
++
++/** Zero-cost test card. `powerTriggers` is only meaningful when `cardType` is 'power'. */
++export function customCard(
++  id: string,
++  effects: CardEffect[],
++  cardType: CardType = 'skill',
++  powerTriggers?: PowerTrigger[],
++): CardDefinitionV1 {
++  return {
++    id, name: id, element: 'light', rarity: 'common', cardType,
++    energyCost: 0, effects, powerTriggers, effectText: id, loreText: '',
++  };
++}
++
++/** Zero-cost Power with a single trigger. */
++export function power(
++  id: string,
++  event: PowerEvent,
++  effects: CardEffect[],
++  limit: TriggerLimit = { type: 'once_per_turn' },
++): CardDefinitionV1 {
++  return customCard(id, [], 'power', [{ event, limit, effects }]);
++}
++
++/** One-cost Power observer with a generous per-turn limit. */
++export function observerPower(id: string, event: PowerEvent, effect: CardEffect): CardDefinitionV1 {
++  return {
++    id, name: id, element: 'light', rarity: 'common', cardType: 'power',
++    energyCost: 1, effects: [], effectText: '', loreText: '',
++    powerTriggers: [{ event, limit: { type: 'max_per_turn', max: 20 }, effects: [effect] }],
++  };
++}
++
++// ---------------------------------------------------------------------------
++// Oracle harness: fresh deterministic battle, identity shuffle, fixed seed.
++// ---------------------------------------------------------------------------
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { qaEnemyFixtures } from '../../src/data/qaEnemyFixtures.ts';
++import { createBattle, endPlayerTurn, playCard } from '../../src/engine/combat/battleEngine.ts';
++import type { ActivePower, BattleState } from '../../src/types/combat.ts';
++import type { EnemyDefinitionV1 } from '../../src/types/cardEffects.ts';
++
++export const CARDS: readonly CardDefinitionV1[] = cardDefinitionsV1;
++export const STARTER = STARTER_DECK_IDS;
++export const [DUMMY, AGGRESSOR, CONTROLLER, BULWARK, BOSS] = qaEnemyFixtures;
++
++export const BLOCK = (amount: number): CardEffect => ({ kind: 'gain_block', target: 'self', amount });
++export const HEAL = (amount: number): CardEffect => ({ kind: 'heal', target: 'self', amount });
++export const DRAW = (amount: number): CardEffect => ({ kind: 'draw', target: 'self', amount });
++export const STATUS_SELF = (status: Extract<CardEffect, { kind: 'apply_status' }>['status'], stacks = 1): CardEffect =>
++  ({ kind: 'apply_status', target: 'self', status, stacks });
++export const DAMAGE = (amount: number, hits = 1): CardEffect => ({
++  kind: 'damage', target: 'single_enemy', amount, damageType: 'attack', hits,
++  scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true,
++});
++
++/** Zero-cost Attack card dealing `amount` x `hits`. */
++export function attackCard(id: string, amount: number, hits = 1, cost = 0): CardDefinitionV1 {
++  return { ...customCard(id, [DAMAGE(amount, hits)], 'attack'), energyCost: cost };
++}
++
++export function newBattle(enemy: EnemyDefinitionV1 = DUMMY): BattleState {
++  return createBattle({
++    playerMaxHp: 50, enemy, cards: CARDS, deck: [...STARTER_DECK_IDS], shuffle: (cards) => cards, randomSeed: 424242,
++  });
++}
++
++/** Registers a Power directly as active (activation order = registration order). */
++export function activate(state: BattleState, card: CardDefinitionV1): void {
++  const active: ActivePower = { card, activationOrder: state.activePowers.length, triggerUses: {} };
++  state.activePowers.push(active);
++}
++
++export function powerOf(state: BattleState, id: string): ActivePower {
++  const found = state.activePowers.find((item) => item.card.id === id);
++  if (!found) throw new Error(`Power ${id} is not active`);
++  return found;
++}
++
++export function uses(state: BattleState, id: string): number {
++  return Object.values(powerOf(state, id).triggerUses).reduce((sum, value) => sum + value, 0);
++}
++
++export function card(id: string): CardDefinitionV1 {
++  const found = CARDS.find((item) => item.id === id);
++  if (!found) throw new Error(`Unknown card ${id}`);
++  return found;
++}
++
++export function play(state: BattleState, id: string, extra: CardDefinitionV1[] = []) {
++  return playCard(state, id, [...CARDS, ...extra]);
++}
++
++export function endTurn(state: BattleState, enemy: EnemyDefinitionV1 = DUMMY, extra: CardDefinitionV1[] = []): BattleState {
++  return endPlayerTurn(state, enemy, [...CARDS, ...extra]);
++}
+diff --git a/tests/combat/oracleCore.test.ts b/tests/combat/oracleCore.test.ts
+new file mode 100644
+index 0000000..ac4b504
+--- /dev/null
++++ b/tests/combat/oracleCore.test.ts
+@@ -0,0 +1,599 @@
++/** Oracle suite part 1: QA-001–QA-030 and D-001–D-008. Expected values come from battle-engine-qa-test-oracle-v1.md. */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import type { CardEffect, EnemyDefinitionV1 } from '../../src/types/cardEffects.ts';
++import type { CombatantState } from '../../src/types/combat.ts';
++import { createBattle, getCurrentEnemyIntent } from '../../src/engine/combat/battleEngine.ts';
++import { resolveDirectHit } from '../../src/engine/combat/damage.ts';
++import { createTurnEnergy, grantEnergy } from '../../src/engine/combat/energy.ts';
++import { applyStatus, decrementTimedStatuses } from '../../src/engine/combat/statuses.ts';
++import { validateCardDefinitions, validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
++import {
++  BLOCK, BULWARK, CARDS, DAMAGE, DRAW, DUMMY, HEAL, STARTER, STATUS_SELF,
++  activate, attackCard, card, customCard, endTurn, newBattle, observerPower, play, power, powerOf, uses,
++} from './helpers.ts';
++
++const fighter = (over: Partial<CombatantState> = {}): CombatantState => ({ hp: 50, maxHp: 50, block: 0, statuses: {}, ...over });
++const flags = { scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true } as const;
++
++test('QA-001: battle initialization', () => {
++  const state = newBattle();
++  assert.equal(state.player.hp, 50);
++  assert.equal(state.enemy.hp, 40);
++  assert.equal(state.player.block, 0);
++  assert.equal(state.enemy.block, 0);
++  assert.deepEqual(state.energy, { energy: 3, bonusGranted: 0 });
++  assert.equal(state.cardsCommittedThisTurn, 0);
++  assert.deepEqual(state.hand, STARTER.slice(0, 5));
++  assert.deepEqual(state.drawPile, STARTER.slice(5));
++  assert.equal(state.drawPile.length, 7);
++  assert.deepEqual(state.discardPile, []);
++  const intent = getCurrentEnemyIntent(state, DUMMY);
++  assert.match(intent.id, /^tap/); // fixture id is "tap-1"; the oracle calls it "tap"
++  assert.equal(intent.kind, 'attack');
++  assert.equal(intent.effects[0].kind === 'damage' && intent.effects[0].amount, 4);
++  assert.equal(state.phase, 'player_action');
++  assert.equal(state.result, undefined);
++});
++
++test('QA-002: first player turn does not draw twice', () => {
++  const state = newBattle();
++  assert.equal(state.turn, 1);
++  assert.equal(state.hand.length, 5);
++  assert.equal(state.drawPile.length, 7);
++  assert.equal(state.discardPile.length, 0);
++  assert.equal(state.energy.energy, 3);
++});
++
++test('QA-003: later player turn resets and draws exactly one card [split: OI-007]', () => {
++  const state = newBattle(BULWARK); // intent 1 = brace (enemy gains 9 Block), so enemy Block is observable
++  state.player.block = 6;
++  state.energy = { energy: 1, bonusGranted: 2 };
++  state.cardsCommittedThisTurn = 4;
++  const next = endTurn(state, BULWARK);
++  assert.equal(next.turn, 2);
++  assert.equal(next.player.block, 0);
++  assert.deepEqual(next.energy, { energy: 3, bonusGranted: 0 });
++  assert.equal(next.cardsCommittedThisTurn, 0);
++  assert.equal(next.hand.length, 6);
++  assert.equal(next.drawPile.length, 6);
++  assert.equal(next.enemy.block, 9, 'player turn start must not reset enemy Block');
++});
++
++test('QA-004: bonus Energy cap holds across multiple grants', () => {
++  const first = grantEnergy(createTurnEnergy(), 3);
++  assert.deepEqual(first.turn, { energy: 6, bonusGranted: 3 });
++  const spent = { ...first.turn, energy: first.turn.energy - 2 };
++  assert.equal(spent.energy, 4);
++  assert.equal(spent.bonusGranted, 3);
++  const second = grantEnergy(spent, 3);
++  assert.equal(second.granted, 1);
++  assert.deepEqual(second.turn, { energy: 5, bonusGranted: 4 });
++});
++
++test('QA-005: a single request above the cap grants exactly the remaining bonus', () => {
++  const result = grantEnergy(createTurnEnergy(), 5);
++  assert.equal(result.granted, 4);
++  assert.deepEqual(result.turn, { energy: 7, bonusGranted: 4 });
++});
++
++test('QA-006: player Block survives the enemy action and resets next turn [split: OI-007]', () => {
++  const state = newBattle();
++  const blocked = play(state, 'fire-cinder-guard').state;
++  assert.equal(blocked.player.block, 7);
++  const after = endTurn(blocked);
++  assert.equal(after.player.hp, 50, 'the 4-damage hit was absorbed by Block');
++  assert.equal(after.player.block, 0, 'Block resets at the next player turn start');
++  // The intermediate "B=3" state is not observable through endPlayerTurn, so verify the same hit at unit level.
++  const target = fighter({ block: 7 });
++  resolveDirectHit(target, { amount: 4, damageType: 'attack', ...flags });
++  assert.equal(target.hp, 50);
++  assert.equal(target.block, 3);
++});
++
++test('QA-007: enemy Block survives the player action and resets at enemy turn start [split: OI-007]', () => {
++  const state = newBattle();
++  state.enemy.block = 9;
++  state.hand.push('earth-flint-bash'); // 6 Attack damage
++  const hit = play(state, 'earth-flint-bash').state;
++  assert.equal(hit.enemy.block, 3);
++  assert.equal(hit.enemy.hp, 40);
++  const after = endTurn(hit);
++  assert.equal(after.enemy.block, 0, 'enemy Block resets at the enemy turn start');
++});
++
++test('QA-008: Freeze cancels a committed player Attack', () => {
++  const state = newBattle();
++  state.player.statuses.freeze = { stacks: 1 };
++  activate(state, observerPower('qa-card-observer', 'after_card_played', BLOCK(5)));
++  const result = play(state, 'fire-ember-slash'); // 1-cost Attack
++  assert.equal(result.played, true);
++  assert.equal(result.cancelledByFreeze, true);
++  assert.equal(result.state.energy.energy, 2);
++  assert.equal(result.state.cardsCommittedThisTurn, 1);
++  assert.equal(result.state.discardPile.includes('fire-ember-slash'), true);
++  assert.equal(result.state.enemy.hp, 40);
++  assert.equal(result.state.enemy.statuses.burn, undefined, 'Attack effects must not resolve');
++  assert.equal(uses(result.state, 'qa-card-observer'), 0, 'no after_card_played event');
++  assert.equal(result.state.player.statuses.freeze, undefined);
++});
++
++test('QA-009: Freeze does not cancel non-Attack cards', () => {
++  const state = newBattle();
++  state.player.statuses.freeze = { stacks: 1 };
++  const result = play(state, 'fire-cinder-guard');
++  assert.equal(result.cancelledByFreeze, false);
++  assert.equal(result.state.energy.energy, 2);
++  assert.equal(result.state.player.block, 7);
++  assert.equal(result.state.discardPile.includes('fire-cinder-guard'), true);
++  assert.equal(result.state.player.statuses.freeze?.stacks, 1);
++});
++
++test('QA-010: a Freeze-cancelled play counts toward the 30-card cap', () => {
++  const state = newBattle();
++  const zeroAttack = attackCard('qa-zero-attack', 1);
++  const zeroSkill = customCard('qa-zero-skill', [BLOCK(1)]);
++  state.hand.push(zeroAttack.id, zeroSkill.id);
++  state.cardsCommittedThisTurn = 29;
++  state.player.statuses.freeze = { stacks: 1 };
++  const first = play(state, zeroAttack.id, [zeroAttack, zeroSkill]);
++  assert.equal(first.cancelledByFreeze, true);
++  assert.equal(first.state.cardsCommittedThisTurn, 30);
++  assert.equal(first.state.discardPile.includes(zeroAttack.id), true);
++  assert.equal(first.state.enemy.hp, 40);
++  const second = play(first.state, zeroSkill.id, [zeroAttack, zeroSkill]);
++  assert.equal(second.played, false);
++  assert.match(second.reason ?? '', /30-card/);
++  assert.deepEqual(second.state.energy, first.state.energy);
++  assert.equal(second.state.cardsCommittedThisTurn, 30);
++  assert.equal(second.state.hand.includes(zeroSkill.id), true);
++  assert.deepEqual(second.state.discardPile, first.state.discardPile);
++  assert.deepEqual(second.state.player.statuses, first.state.player.statuses);
++});
++
++test('QA-011: a Stunned player skips the action phase only', () => {
++  const state = newBattle();
++  activate(state, power('qa-start', 'player_turn_start', [BLOCK(1)], { type: 'max_per_turn', max: 20 }));
++  activate(state, power('qa-end', 'player_turn_end', [BLOCK(2)], { type: 'max_per_turn', max: 20 }));
++  state.player.statuses.stun = { stacks: 1 };
++  const skipped = endTurn(state); // turn 1 ends (not skipped), enemy hits for 4, turn 2 begins Stunned
++  assert.equal(skipped.turn, 2);
++  assert.equal(skipped.playerActionSkipped, true);
++  assert.equal(skipped.player.block, 1, 'start trigger resolved');
++  assert.equal(skipped.hand.length, 5, 'no draw while Stunned');
++  assert.equal(skipped.drawPile.length, 7);
++  assert.equal(play(skipped, 'fire-cinder-guard').played, false, 'cannot play cards while Stunned');
++  assert.equal(skipped.player.statuses.stun?.stacks, 1, 'Stun is consumed only after end processing');
++  assert.equal(skipped.player.hp, 48, 'turn 1: end trigger +2 Block absorbs 2 of the first 4 damage');
++  const after = endTurn(skipped);
++  assert.equal(powerOf(after, 'qa-end').triggerUses['turn:2:0'], 1, 'end trigger resolved in the skipped turn');
++  assert.equal(after.player.statuses.stun, undefined);
++  assert.equal(after.turn, 3);
++  // Skipped turn 2: start +1 and end +2 Block absorb 3 of the next 4 damage (48 -> 47); both gains were applied.
++  assert.equal(after.player.hp, 47);
++});
++
++test('QA-012: a Stunned enemy skips and consumes its intent', () => {
++  const state = newBattle();
++  state.enemy.statuses.stun = { stacks: 1 };
++  activate(state, power('qa-enemy-start', 'enemy_turn_start', [BLOCK(1)], { type: 'max_per_turn', max: 20 }));
++  activate(state, power('qa-enemy-end', 'enemy_turn_end', [BLOCK(1)], { type: 'max_per_turn', max: 20 }));
++  const after = endTurn(state);
++  assert.equal(after.player.hp, 50, 'no damage dealt');
++  assert.equal(after.enemyIntentIndex, 1, 'intent index advances exactly once');
++  assert.equal(after.enemy.statuses.stun, undefined, 'Stun consumed after end processing');
++  assert.equal(uses(after, 'qa-enemy-start'), 1);
++  assert.equal(uses(after, 'qa-enemy-end'), 1);
++});
++
++test('QA-013: Burn and Poison bypass defenses and emit no damage event [split: OI-007]', () => {
++  const unit = fighter({ hp: 30, block: 9, statuses: { shield: { stacks: 1 }, burn: { stacks: 2 }, poison: { stacks: 1 } } });
++  // Unit level covers B=9 (enemy Block is already reset by the time end-of-turn ticks run in a real turn).
++  const state = newBattle();
++  Object.assign(state.enemy, unit);
++  state.enemy.maxHp = 40;
++  activate(state, observerPower('qa-damage-observer', 'after_damage_dealt', BLOCK(5)));
++  const after = endTurn(state);
++  assert.equal(after.enemy.hp, 27);
++  assert.equal(after.enemy.statuses.burn?.stacks, 1);
++  assert.equal(after.enemy.statuses.poison, undefined);
++  assert.equal(after.enemy.statuses.shield?.stacks, 1);
++  assert.equal(uses(after, 'qa-damage-observer'), 0, 'ticks emit no after_damage_dealt');
++});
++
++test('QA-014: multi-hit damage resolves each hit independently', () => {
++  const state = newBattle();
++  const triple = attackCard('qa-3x4', 4, 3);
++  state.hand.push(triple.id);
++  state.enemy.hp = 30;
++  state.enemy.block = 5;
++  state.enemy.statuses.shield = { stacks: 1 };
++  activate(state, observerPower('qa-damage-observer', 'after_damage_dealt', BLOCK(1)));
++  const result = play(state, triple.id, [triple]).state;
++  assert.equal(result.enemy.hp, 27);
++  assert.equal(result.enemy.block, 0);
++  assert.equal(result.enemy.statuses.shield, undefined);
++  assert.equal(uses(result, 'qa-damage-observer'), 1, 'only hit 3 removes HP');
++});
++
++test('QA-015: Power entry resolves first; the new Power registers after the event window', () => {
++  const triggerA = power('qa-power-a', 'after_card_played', [BLOCK(10)]);
++  const triggers = [{ event: 'after_card_played' as const, limit: { type: 'once_per_turn' as const }, effects: [BLOCK(20)] }];
++  const powerB = customCard('qa-power-b', [BLOCK(1)], 'power', triggers);
++  const state = newBattle();
++  activate(state, triggerA);
++  state.hand.push(powerB.id);
++  const committed = play(state, powerB.id, [powerB]).state;
++  assert.equal(committed.player.block, 11, 'entry +1 and A +10; B must not trigger on its own commit');
++  assert.equal(uses(committed, 'qa-power-a'), 1);
++  assert.equal(uses(committed, 'qa-power-b'), 0);
++  const later = play(committed, 'fire-cinder-guard', [powerB]).state;
++  assert.equal(uses(later, 'qa-power-b'), 1, 'B reacts to later eligible events');
++  assert.equal(later.player.block, 11 + 7 + 20);
++
++  // Ordering probe: an entry effect that applies Silence must take effect before the event window opens.
++  const silencer = customCard('qa-power-silencer', [STATUS_SELF('silence', 1)], 'power', triggers);
++  const probe = newBattle();
++  activate(probe, triggerA);
++  probe.hand.push(silencer.id);
++  const result = play(probe, silencer.id, [silencer]).state;
++  assert.equal(uses(result, 'qa-power-a'), 0, 'entry effect resolved before the after_card_played window');
++});
++
++test('QA-016: recursive Power chains stop at 20 trigger-effect resolutions', () => {
++  const state = newBattle();
++  const loop = (id: string) => power(id, 'after_block_gained', [BLOCK(1)], { type: 'max_per_turn', max: 20 });
++  activate(state, loop('qa-loop-a'));
++  activate(state, loop('qa-loop-b'));
++  const result = play(state, 'fire-cinder-guard').state;
++  assert.equal(result.player.block, 7 + 20, 'exactly 20 trigger effects resolved');
++  assert.equal(result.debugWarnings.length, 1);
++  assert.match(result.debugWarnings[0], /cap reached for after_block_gained; \d+ events remain queued/);
++  assert.equal(result.eventQueue.length, 0, 'remaining queued work is stopped');
++});
++
++test('QA-017: Power activation order and per-Power trigger declaration order', () => {
++  const silencer = power('qa-silencer', 'after_card_played', [STATUS_SELF('silence', 1)]);
++  const marker = power('qa-marker', 'after_card_played', [BLOCK(5)]);
++  const silencerFirst = newBattle();
++  activate(silencerFirst, silencer);
++  activate(silencerFirst, marker);
++  const a = play(silencerFirst, 'fire-cinder-guard').state;
++  assert.equal(uses(a, 'qa-silencer'), 1);
++  assert.equal(uses(a, 'qa-marker'), 0, 'A resolved first, so B was silenced');
++  const markerFirst = newBattle();
++  activate(markerFirst, marker);
++  activate(markerFirst, silencer);
++  const b = play(markerFirst, 'fire-cinder-guard').state;
++  assert.equal(uses(b, 'qa-marker'), 1);
++  assert.equal(uses(b, 'qa-silencer'), 1);
++  // Multiple triggers of one Power resolve in declaration order: Strength first makes the hit 6 instead of 5.
++  const limit = { type: 'once_per_turn' as const };
++  const ordered = customCard('qa-ordered', [], 'power', [
++    { event: 'after_card_played', limit, effects: [STATUS_SELF('strength', 1)] },
++    { event: 'after_card_played', limit, effects: [DAMAGE(5)] },
++  ]);
++  const multi = newBattle();
++  activate(multi, ordered);
++  assert.equal(play(multi, 'fire-cinder-guard').state.enemy.hp, 34);
++});
++
++test('QA-018: HP cost is not damage and respects minRemaining', () => {
++  const cost = customCard('qa-hp-cost', [{ kind: 'lose_hp', target: 'self', amount: 3, minRemaining: 1 }]);
++  const setup = (hp: number) => {
++    const state = newBattle();
++    state.player.hp = hp;
++    state.player.block = 8;
++    state.player.statuses.shield = { stacks: 1 };
++    state.hand.push(cost.id);
++    activate(state, observerPower('qa-damage-observer', 'after_damage_dealt', BLOCK(5)));
++    return state;
++  };
++  const five = play(setup(5), cost.id, [cost]).state;
++  assert.equal(five.player.hp, 2);
++  assert.equal(five.player.block, 8);
++  assert.equal(five.player.statuses.shield?.stacks, 1);
++  assert.equal(uses(five, 'qa-damage-observer'), 0);
++  assert.equal(play(setup(4), cost.id, [cost]).state.player.hp, 1, 'boundary: leaves exactly minRemaining');
++  const rejected = play(setup(2), cost.id, [cost]);
++  assert.equal(rejected.played, false);
++  assert.equal(rejected.state.player.hp, 2);
++  assert.equal(rejected.state.hand.includes(cost.id), true);
++  assert.equal(rejected.state.energy.energy, 3);
++});
++
++test('QA-018: HP 3 with cost 3 and minRemaining 1 is payable and leaves HP 1',
++  { todo: 'OI-006: oracle arithmetic is inconsistent (3 - 3 = 0, which violates minRemaining 1); the engine rejects the card. Needs Product Owner clarification.' },
++  () => {
++    const cost = customCard('qa-hp-cost-3', [{ kind: 'lose_hp', target: 'self', amount: 3, minRemaining: 1 }]);
++    const state = newBattle();
++    state.player.hp = 3;
++    state.hand.push(cost.id);
++    assert.equal(play(state, cost.id, [cost]).state.player.hp, 1);
++  });
++
++test('QA-019: hand limit discards excess drawn cards immediately, oldest first', () => {
++  const draw3 = customCard('qa-draw-3', [DRAW(3)]);
++  const state = newBattle();
++  state.hand = [...STARTER.slice(0, 9), draw3.id];
++  state.drawPile = [...STARTER.slice(9)]; // stonewall, dawn-spark, blood-price
++  state.discardPile = [];
++  const result = play(state, draw3.id, [draw3]).state;
++  assert.equal(result.hand.length, 10);
++  assert.equal(result.hand.includes('earth-stonewall'), true);
++  assert.deepEqual(result.discardPile, ['light-dawn-spark', 'dark-blood-price', draw3.id]);
++  const all = [...result.hand, ...result.discardPile, ...result.drawPile].sort();
++  assert.deepEqual(all, [...state.hand, ...state.drawPile].sort(), 'no card duplicated or lost');
++});
++
++test('QA-020: discard pile reshuffles deterministically before drawing', () => {
++  const [a, b, c] = ['earth-flint-bash', 'light-dawn-spark', 'dark-blood-price'];
++  const draw2 = customCard('qa-draw-2', [DRAW(2)]);
++  const run = (seed: number) => {
++    const state = newBattle();
++    state.hand = [draw2.id];
++    state.drawPile = [];
++    state.discardPile = [a, b, c];
++    state.randomSeed = seed;
++    return play(state, draw2.id, [draw2]).state;
++  };
++  // The engine's RNG is seed-driven (not a BattleSetup.shuffle callback), so the oracle's injected order
++  // [B, C, A] is realised by selecting the seed that produces it. See OI-007.
++  const seed = Array.from({ length: 2000 }, (_, i) => i + 1).find((s) => run(s).hand.join() === [b, c].join());
++  assert.notEqual(seed, undefined, 'a seed producing [B, C, A] exists');
++  const result = run(seed as number);
++  assert.deepEqual(result.hand, [b, c]);
++  assert.deepEqual(result.drawPile, [a]);
++  assert.deepEqual(result.discardPile, [draw2.id], 'discard was emptied by the reshuffle before the draw card was discarded');
++  assert.deepEqual(run(seed as number), result, 'same seed, same outcome');
++});
++
++test('QA-021: drawing from empty draw and discard piles is a no-op', () => {
++  const draw2 = customCard('qa-draw-empty', [DRAW(2)]);
++  const state = newBattle();
++  state.hand = [draw2.id, 'fire-ember-slash'];
++  state.drawPile = [];
++  state.discardPile = [];
++  const result = play(state, draw2.id, [draw2]).state;
++  assert.deepEqual(result.hand, ['fire-ember-slash']);
++  assert.equal(result.player.hp, 50);
++  assert.deepEqual(result.player.statuses, {});
++  assert.deepEqual(result.energy, state.energy);
++});
++
++test('QA-022: Freeze and Stun both advance the enemy intent exactly once', () => {
++  const frozen = newBattle();
++  frozen.enemy.statuses.freeze = { stacks: 1 };
++  const a = endTurn(frozen);
++  assert.equal(a.player.hp, 50, 'Attack cancelled');
++  assert.equal(a.enemy.statuses.freeze, undefined);
++  assert.equal(a.enemyIntentIndex, 1);
++  const stunned = newBattle(BULWARK);
++  stunned.enemy.statuses.stun = { stacks: 1 };
++  const b = endTurn(stunned, BULWARK);
++  assert.equal(b.enemy.block, 0, 'intent effects skipped');
++  assert.equal(b.enemy.statuses.stun, undefined);
++  assert.equal(b.enemyIntentIndex, 1);
++  const both = newBattle();
++  both.enemy.statuses.stun = { stacks: 1 };
++  both.enemy.statuses.freeze = { stacks: 1 };
++  const c = endTurn(both);
++  assert.equal(c.enemy.statuses.stun, undefined);
++  assert.equal(c.enemy.statuses.freeze?.stacks, 1, 'Stun takes precedence; Freeze remains');
++  assert.equal(c.enemyIntentIndex, 1);
++});
++
++test('QA-023: a lethal direct hit opens only the bounded on-defeat window', () => {
++  const lethal = attackCard('qa-lethal-5', 5);
++  const state = newBattle();
++  state.hand.push(lethal.id);
++  state.enemy.hp = 5;
++  activate(state, power('qa-on-defeat', 'after_enemy_defeated', [BLOCK(3)]));
++  const result = play(state, lethal.id, [lethal]).state;
++  assert.equal(result.enemy.hp, 0);
++  assert.equal(result.result, 'victory');
++  assert.equal(result.player.block, 3);
++  assert.equal(uses(result, 'qa-on-defeat'), 1);
++  assert.equal(result.eventQueue.length, 0);
++  assert.equal(result.enemyIntentIndex, 0, 'no later enemy intent');
++  assert.deepEqual(endTurn(result), result, 'no ordinary action after victory');
++});
++
++test('QA-024: trigger limits reset only at the next player turn start', () => {
++  const state = newBattle();
++  activate(state, power('qa-per-turn', 'after_card_played', [BLOCK(1)]));
++  activate(state, power('qa-per-turn-start', 'player_turn_start', [BLOCK(1)]));
++  activate(state, power('qa-per-battle', 'player_turn_start', [BLOCK(2)], { type: 'once_per_battle' }));
++  const first = play(play(state, 'fire-cinder-guard').state, 'water-river-parry').state;
++  assert.equal(uses(first, 'qa-per-turn'), 1, 'second event in the same turn does not trigger');
++  const turn2 = endTurn(first);
++  assert.equal(turn2.player.block, 3, 'start-of-turn: once-per-turn +1 and once-per-battle +2');
++  const turn2Played = play(turn2, 'earth-stonewall').state; // not in hand unless drawn; ignore if rejected
++  const turn3 = endTurn(turn2Played);
++  assert.equal(turn3.player.block, 1, 'once_per_turn is eligible again; once_per_battle never resets');
++  assert.equal(Object.keys(powerOf(turn3, 'qa-per-turn').triggerUses).every((key) => key.startsWith('turn:')), true);
++  // Enemy turn events share the preceding player turn number, so enemy boundaries never reset the counters.
++  const enemyEvent = newBattle();
++  activate(enemyEvent, power('qa-enemy-boundary', 'enemy_turn_start', [BLOCK(1)]));
++  assert.deepEqual(Object.keys(powerOf(endTurn(enemyEvent), 'qa-enemy-boundary').triggerUses), ['turn:1:0']);
++});
++
++test('QA-025: a duplicate Power ID is rejected before payment', () => {
++  const state = newBattle();
++  activate(state, card('fire-inferno-heart'));
++  state.hand.push('fire-inferno-heart');
++  const result = play(state, 'fire-inferno-heart');
++  assert.equal(result.played, false);
++  assert.deepEqual(result.state.energy, state.energy);
++  assert.equal(result.state.cardsCommittedThisTurn, 0);
++  assert.deepEqual(result.state.hand, state.hand);
++  assert.deepEqual(result.state.discardPile, state.discardPile);
++  assert.equal(result.state.activePowers.length, 1);
++  assert.deepEqual(result.state.activePowers[0].triggerUses, {});
++});
++
++test('QA-026: status runtime caps and duration validation', () => {
++  const target = fighter();
++  const requests: Array<[Parameters<typeof applyStatus>[1], number, number]> = [
++    ['burn', 12, 10], ['poison', 12, 10], ['freeze', 2, 1], ['stun', 2, 1],
++    ['shield', 5, 3], ['regeneration', 12, 10], ['weak', 3, 2], ['vulnerable', 3, 2],
++  ];
++  for (const [status, stacks, expected] of requests) {
++    applyStatus(target, status, stacks);
++    assert.equal(target.statuses[status]?.stacks, expected, `${status} cap`);
++  }
++  assert.throws(() => applyStatus(fighter(), 'weak', 1, 6), /duration/i);
++  assert.throws(() => applyStatus(fighter(), 'weak', 1, 0), /duration/i);
++  assert.throws(() => applyStatus(fighter(), 'burn', 1, 1), /durationTurns/);
++});
++
++test('QA-027: timed statuses expire only after ticks and end-of-turn triggers', () => {
++  const probe = (status: 'strength' | 'weak') => {
++    const state = newBattle();
++    activate(state, power('qa-end-probe', 'player_turn_end', [DAMAGE(5)]));
++    activate(state, power('qa-end-heal', 'player_turn_end', [HEAL(2)]));
++    state.player.statuses[status] = { stacks: status === 'strength' ? 2 : 1, durationTurns: 1 };
++    state.player.statuses.burn = { stacks: 2 };
++    state.player.statuses.poison = { stacks: 1 };
++    state.player.statuses.vulnerable = { stacks: 1, durationTurns: 1 };
++    state.player.statuses.silence = { stacks: 1, durationTurns: 1 };
++    return state;
++  };
++  // Silence on the player would block Powers, so exercise ordering with Silence removed first.
++  const strengthRun = probe('strength');
++  delete strengthRun.player.statuses.silence;
++  const afterStrength = endTurn(strengthRun);
++  assert.equal(afterStrength.enemy.hp, 33, 'end trigger still saw Strength 2 (5 + 2)');
++  const weakRun = probe('weak');
++  delete weakRun.player.statuses.silence;
++  const afterWeak = endTurn(weakRun);
++  assert.equal(afterWeak.enemy.hp, 37, 'end trigger still saw Weak 1 (floor(5 x 0.75) = 3)');
++  for (const result of [afterStrength, afterWeak]) {
++    assert.equal(result.player.statuses.weak, undefined);
++    assert.equal(result.player.statuses.strength, undefined);
++    assert.equal(result.player.statuses.vulnerable, undefined);
++  }
++  // Silence expires after end processing as well.
++  const silenced = newBattle();
++  silenced.player.statuses.silence = { stacks: 1, durationTurns: 1 };
++  assert.equal(endTurn(silenced).player.statuses.silence, undefined);
++  // Burn and Poison tick before end triggers: 50 HP, burn 2 + poison 1, heal 2 -> ticks first leave 47 then heal to 49 (heal-first would end at 47).
++  const ordered = probe('strength');
++  delete ordered.player.statuses.silence;
++  ordered.player.block = 20; // absorb the enemy turn
++  assert.equal(endTurn(ordered).player.hp, 49);
++  const pure = fighter({ statuses: { weak: { stacks: 1, durationTurns: 1 } } });
++  decrementTimedStatuses(pure);
++  assert.equal(pure.statuses.weak, undefined);
++});
++
++test('QA-028: player defeat has priority over simultaneous enemy defeat [split: OI-007]', () => {
++  // v1 has no atomic effect that zeroes both HPs; the priority rule is exercised via one terminal checkpoint
++  // where the enemy is already at 0 HP and the player's Burn tick is lethal.
++  const state = newBattle();
++  state.enemy.hp = 0;
++  state.player.hp = 2;
++  state.player.statuses.burn = { stacks: 2 };
++  activate(state, power('qa-on-defeat', 'after_enemy_defeated', [BLOCK(5)]));
++  const result = endTurn(state);
++  assert.equal(result.result, 'defeat');
++  assert.equal(uses(result, 'qa-on-defeat'), 0, 'enemy-victory window must not run');
++  assert.equal(result.player.block, 0);
++  assert.equal(result.eventQueue.length, 0);
++});
++
++const dmgEffect = DAMAGE(4) as Extract<CardEffect, { kind: 'damage' }>;
++const blk = BLOCK(1);
++const enemyOf = (intents: unknown[]): EnemyDefinitionV1 => ({ id: 'bad-enemy', name: 'Bad', maxHp: 10, intents } as EnemyDefinitionV1);
++const goodIntent = { id: 'i0', label: 'L', kind: 'other', effects: [blk] };
++
++test('QA-029: malformed enemy definitions are rejected before battle initialization', () => {
++  const cases: Record<string, EnemyDefinitionV1> = {
++    'no intents': enemyOf([]),
++    'empty effects': enemyOf([{ ...goodIntent, effects: [] }]),
++    'player-only effect': enemyOf([{ ...goodIntent, effects: [DRAW(1)] }]),
++    'missing intent kind': enemyOf([{ id: 'i0', label: 'L', effects: [blk] }]),
++    'Attack intent without Attack damage': enemyOf([{ ...goodIntent, kind: 'attack' }]),
++  };
++  for (const [name, enemy] of Object.entries(cases)) {
++    assert.equal(validateEnemyDefinitions([enemy]).valid, false, name);
++    assert.throws(() => createBattle({ playerMaxHp: 50, enemy, cards: CARDS, deck: [...STARTER] }), /Invalid enemy definition/, name);
++  }
++});
++
++test('QA-029: enemy validation errors identify enemy ID, intent index/ID and offending field',
++  { todo: 'OI-004: validator paths use array indexes only (enemies[0].intents[0]); the enemy ID is never reported.' },
++  () => {
++    const issues = validateEnemyDefinitions([enemyOf([{ ...goodIntent, effects: [] }])]).issues;
++    assert.equal(issues.some((issue) => `${issue.path} ${issue.message}`.includes('bad-enemy')), true, 'enemy ID missing from error');
++  });
++
++const flagless = { ...dmgEffect } as Partial<typeof dmgEffect>;
++delete flagless.affectedByVulnerable;
++const bad = (effects: unknown[], over: Record<string, unknown> = {}, cardType = 'skill') =>
++  ({ ...customCard('bad-card', [], 'skill'), cardType, effects, ...over }) as unknown as ReturnType<typeof customCard>;
++const trueMod = { ...dmgEffect, damageType: 'true' };
++const trigger = (limit: unknown) => ({ powerTriggers: [{ event: 'after_card_played', limit, effects: [blk] }] });
++
++test('QA-030: malformed card payloads are rejected before runtime', () => {
++  const cases: Record<string, ReturnType<typeof customCard>> = {
++    'unknown effect kind': bad([{ kind: 'explode' }]),
++    'invalid target': bad([{ kind: 'gain_block', target: 'single_enemy', amount: 1 }]),
++    'invalid status ID': bad([{ kind: 'apply_status', target: 'self', status: 'wet', stacks: 1 }]),
++    'true damage with modifiers': bad([trueMod], {}, 'attack'),
++    'energy cost above 10': bad([blk], { energyCost: 11 }),
++    'negative energy cost': bad([blk], { energyCost: -1 }),
++    'zero hits': bad([{ ...dmgEffect, hits: 0 }], {}, 'attack'),
++    'six hits': bad([{ ...dmgEffect, hits: 6 }], {}, 'attack'),
++    'unbounded trigger (max 21)': bad([], trigger({ type: 'max_per_turn', max: 21 }), 'power'),
++    'unbounded trigger (no max)': bad([], trigger({ type: 'max_per_turn' }), 'power'),
++    'passive trigger on non-Power': bad([blk], trigger({ type: 'once_per_turn' })),
++  };
++  for (const [name, definition] of Object.entries(cases)) {
++    assert.equal(validateCardDefinitions([definition]).valid, false, name);
++  }
++});
++
++test('QA-030: a damage effect missing a modifier flag is rejected',
++  { todo: 'OI-005: validator accepts a damage effect without affectedByVulnerable (valid: true); the flag then silently behaves as false.' },
++  () => {
++    assert.equal(validateCardDefinitions([bad([flagless], {}, 'attack')]).valid, false);
++  });
++
++test('QA-030: card validation errors identify the card ID and effect/trigger path',
++  { todo: 'OI-004: validator paths use array indexes only (cards[0].effects[0]); the card ID is not reported except for duplicates.' },
++  () => {
++    const issues = validateCardDefinitions([bad([{ kind: 'explode' }])]).issues;
++    assert.equal(issues.some((issue) => `${issue.path} ${issue.message}`.includes('bad-card')), true, 'card ID missing from error');
++  });
++
++const damageVector = (strength: number, weak: number, vulnerable: number) =>
++  resolveDirectHit(fighter({ hp: 100, maxHp: 100 }), {
++    amount: 10, damageType: 'attack', strength, weakStacks: weak, vulnerableStacks: vulnerable, ...flags,
++  }).damage;
++
++test('D-001: base 10, Strength 0, Weak 0, Vulnerable 0 -> 10', () => assert.equal(damageVector(0, 0, 0), 10));
++test('D-002: base 10, Strength 2 -> 12', () => assert.equal(damageVector(2, 0, 0), 12));
++test('D-003: base 10, Strength 2, Weak 1 -> 9', () => assert.equal(damageVector(2, 1, 0), 9));
++test('D-004: base 10, Strength 2, Vulnerable 1 -> 15', () => assert.equal(damageVector(2, 0, 1), 15));
++test('D-005: base 10, Strength 2, Weak 1, Vulnerable 1 -> 11', () => assert.equal(damageVector(2, 1, 1), 11));
++test('D-006: base 10, Strength 2, Weak 2, Vulnerable 2 -> 9', () => assert.equal(damageVector(2, 2, 2), 9));
++test('D-007: base 10, Strength 10, Weak 2 -> 10', () => assert.equal(damageVector(10, 2, 0), 10));
++test('D-008: base 10, Vulnerable 2 -> 15', () => assert.equal(damageVector(0, 0, 2), 15));
++
++test('damage helper: Spell ignores modifiers and True damage also bypasses Shield and Block', () => {
++  const spell = resolveDirectHit(fighter({ hp: 100, maxHp: 100 }), {
++    amount: 10, damageType: 'spell', strength: 5, weakStacks: 2, vulnerableStacks: 2, ...flags,
++  });
++  assert.equal(spell.damage, 10);
++  const shielded = fighter({ block: 9, statuses: { shield: { stacks: 1 } } });
++  const trueHit = resolveDirectHit(shielded, {
++    amount: 10, damageType: 'true', strength: 5, weakStacks: 2, vulnerableStacks: 2,
++    scalesWithStrength: false, affectedByWeak: false, affectedByVulnerable: false,
++  });
++  assert.equal(trueHit.damage, 10);
++  assert.equal(shielded.hp, 40);
++  assert.equal(shielded.block, 9);
++  assert.equal(shielded.statuses.shield?.stacks, 1);
++});
++
+diff --git a/tests/combat/oraclePowers.test.ts b/tests/combat/oraclePowers.test.ts
+new file mode 100644
+index 0000000..df04b6a
+--- /dev/null
++++ b/tests/combat/oraclePowers.test.ts
+@@ -0,0 +1,166 @@
++/** Oracle suite part 3: PWR-001–PWR-016 using the real catalogue Powers. PWR-015 is BLOCKED and intentionally has no test. */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { BULWARK, DAMAGE, DUMMY, activate, attackCard, card, customCard, endTurn, newBattle, play, power, powerOf, uses, BLOCK } from './helpers.ts';
++import type { BattleState } from '../../src/types/combat.ts';
++
++const withPower = (id: string, enemy = DUMMY): BattleState => {
++  const state = newBattle(enemy);
++  activate(state, card(id));
++  return state;
++};
++
++test('PWR-001: Inferno Heart burns once per turn after a resolved card', () => {
++  const state = withPower('fire-inferno-heart');
++  const first = play(state, 'fire-cinder-guard').state;
++  assert.equal(first.enemy.statuses.burn?.stacks, 1);
++  const second = play(first, 'water-river-parry').state;
++  assert.equal(second.enemy.statuses.burn?.stacks, 1, 'second event in the same turn does not trigger');
++});
++
++test('PWR-002: Glacier Mirror grants 4 Block after the reset at each player turn start', () => {
++  const state = withPower('water-glacier-mirror');
++  state.player.block = 5;
++  const turn2 = endTurn(state);
++  assert.equal(turn2.player.block, 4, 'reset to 0 first, then +4');
++  assert.equal(endTurn(turn2).player.block, 4);
++});
++
++test('PWR-003: Oath of the Deep grants Shield only on the first start event', () => {
++  const state = withPower('water-leviathan-oath');
++  const turn2 = endTurn(state);
++  assert.equal(turn2.player.statuses.shield?.stacks, 1);
++  const turn3 = endTurn(turn2); // the enemy hit consumed the Shield; no second grant
++  assert.equal(turn3.player.statuses.shield, undefined);
++  assert.equal(powerOf(turn3, 'water-leviathan-oath').triggerUses['battle:0'], 1);
++});
++
++test('PWR-004: Wildheart Cycle heals without overhealing', () => {
++  const state = withPower('nature-wildheart-cycle');
++  state.player.hp = 49;
++  state.player.block = 20; // absorb the enemy turn
++  assert.equal(endTurn(state).player.hp, 50);
++});
++
++test('PWR-005: Thunderhead draws 1 at turn start; excess follows the normal draw rules', () => {
++  const state = withPower('lightning-thunderhead');
++  state.hand = [...STARTER_IDS.slice(0, 9)];
++  state.drawPile = [...STARTER_IDS.slice(9)];
++  state.discardPile = [];
++  const turn2 = endTurn(state);
++  assert.equal(turn2.hand.length, 10, 'Power draw takes the hand from 9 to 10');
++  assert.equal(turn2.discardPile.length, 1, 'the ordinary turn draw is then discarded as excess');
++  const full = withPower('lightning-thunderhead');
++  full.hand = [...STARTER_IDS.slice(0, 10)];
++  full.drawPile = [...STARTER_IDS.slice(10), 'fire-ember-slash'];
++  full.discardPile = [];
++  const turn2Full = endTurn(full);
++  assert.equal(turn2Full.hand.length, 10);
++  assert.equal(turn2Full.discardPile.length, 2, 'both draws are excess at hand size 10');
++});
++
++test('PWR-006: Storm Conduit requests +1 Energy after the counter reset', () => {
++  const state = withPower('lightning-storm-conduit');
++  state.energy = { energy: 3, bonusGranted: 3 };
++  const turn2 = endTurn(state);
++  assert.deepEqual(turn2.energy, { energy: 4, bonusGranted: 1 });
++});
++
++test('PWR-007: The Mountain King grants 6 Block after the reset', () => {
++  const state = withPower('earth-mountain-king');
++  state.player.block = 5;
++  assert.equal(endTurn(state).player.block, 6);
++});
++
++test('PWR-008: Choir of Wardens triggers once; its nested Block event does not re-trigger it', () => {
++  const one = customCard('qa-block-1', [BLOCK(1)]);
++  const state = withPower('light-choir-of-wardens');
++  state.hand.push(one.id);
++  const result = play(state, one.id, [one]).state;
++  assert.equal(result.player.block, 5);
++  assert.equal(uses(result, 'light-choir-of-wardens'), 1);
++});
++
++test('PWR-009: Void Eater heals 2 at turn end, after Burn and Poison ticks', () => {
++  const plain = withPower('dark-void-eater');
++  plain.player.hp = 48;
++  plain.player.block = 20;
++  assert.equal(endTurn(plain).player.hp, 50);
++  const ordered = withPower('dark-void-eater');
++  ordered.player.hp = 49;
++  ordered.player.block = 20;
++  ordered.player.statuses.burn = { stacks: 2 };
++  assert.equal(endTurn(ordered).player.hp, 49, 'Burn first (47), then heal 2 (heal-first would end at 48)');
++});
++
++test('PWR-010: Furnace Heart reacts only to direct damage that removes enemy HP', () => {
++  const shielded = withPower('fire-furnace-heart');
++  shielded.enemy.statuses.shield = { stacks: 1 };
++  const absorbed = play(shielded, 'fire-ember-slash').state;
++  assert.equal(uses(absorbed, 'fire-furnace-heart'), 0, 'Shield-negated hit does not trigger');
++  const direct = withPower('fire-furnace-heart');
++  const hit = attackCard('qa-1-damage', 1);
++  direct.hand.push(hit.id);
++  const removed = play(direct, hit.id, [hit]).state;
++  assert.equal(uses(removed, 'fire-furnace-heart'), 1);
++  assert.equal(removed.enemy.statuses.burn?.stacks, 1, 'Burn 1 first');
++  assert.equal(removed.player.block, 2, 'then Block 2');
++  const poisoned = withPower('fire-furnace-heart');
++  poisoned.enemy.statuses.poison = { stacks: 1 };
++  assert.equal(uses(endTurn(poisoned), 'fire-furnace-heart'), 0, 'Poison tick does not trigger');
++});
++
++test('PWR-011: Stillwater Sanctum grants Shield 1 each turn start, capped at 3', () => {
++  const state = withPower('water-stillwater-sanctum');
++  assert.equal(endTurn(state).player.statuses.shield?.stacks, 1);
++  const capped = withPower('water-stillwater-sanctum', BULWARK); // brace: the enemy does not attack
++  capped.player.statuses.shield = { stacks: 3 };
++  assert.equal(endTurn(capped, BULWARK).player.statuses.shield?.stacks, 3);
++});
++
++test('PWR-012: Venom Bloom applies Poison 1 at each player turn end, capped at 10', () => {
++  const state = withPower('nature-venom-bloom');
++  const turn2 = endTurn(state);
++  assert.equal(turn2.enemy.hp, 39, 'Poison 1 ticked once at the enemy turn end');
++  assert.equal(endTurn(turn2).enemy.hp, 38);
++  const capped = withPower('nature-venom-bloom');
++  capped.enemy.statuses.poison = { stacks: 10 };
++  assert.equal(endTurn(capped).enemy.hp, 30, 'stacks stay at the cap of 10 (10 damage), not 11');
++});
++
++test('PWR-013: Livewire Engine applies Weak 1 at turn end before the enemy acts', () => {
++  const state = withPower('lightning-livewire');
++  const turn2 = endTurn(state);
++  assert.equal(turn2.player.hp, 47, 'the enemy 4-damage hit was weakened to 3');
++  assert.equal(turn2.enemy.statuses.weak?.stacks, 1);
++  assert.equal(turn2.enemy.statuses.weak?.durationTurns, 1, 'default duration 2, decremented at the enemy turn end');
++});
++
++test('PWR-014: Deep Mountain grants Block 3 and temporary Strength for the turn', () => {
++  const state = withPower('earth-deep-mountain');
++  activate(state, power('qa-end-probe', 'player_turn_end', [DAMAGE(5)]));
++  const turn2 = endTurn(state);
++  assert.equal(turn2.player.block, 3);
++  assert.equal(turn2.player.statuses.strength?.stacks, 1);
++  const hit = play(turn2, 'fire-ember-slash').state;
++  assert.equal(hit.enemy.hp, turn2.enemy.hp - 8, 'Attack 7 + Strength 1');
++  const expiring = structuredClone(turn2);
++  expiring.activePowers = expiring.activePowers.filter((item) => item.card.id === 'qa-end-probe');
++  const turn3 = endTurn(expiring);
++  assert.equal(turn3.player.statuses.strength, undefined, 'expired after the player end effects');
++  assert.equal(turn3.enemy.hp, turn2.enemy.hp - 6, 'the end trigger still saw Strength 1 (5 + 1)');
++});
++
++test('PWR-016: Abyssal Throne heals 1 then gains 3 Block; healing at full HP is a no-op', () => {
++  const missing = withPower('dark-abyssal-throne');
++  missing.player.hp = 45;
++  assert.equal(endTurn(missing).player.hp, 45, '45 + 1 heal, then Block 3 absorbs 3 of the 4 damage');
++  const full = withPower('dark-abyssal-throne');
++  assert.equal(endTurn(full).player.hp, 49, 'heal is a no-op and Block 3 still resolves');
++});
++
++const STARTER_IDS = [
++  'fire-ember-slash', 'fire-cinder-guard', 'water-riptide-cut', 'water-river-parry', 'nature-thorn-whip',
++  'nature-sapling-ritual', 'lightning-arc-bolt', 'lightning-static-step', 'earth-flint-bash', 'earth-stonewall',
++  'light-dawn-spark', 'dark-blood-price',
++];
+diff --git a/tests/combat/oraclePrecision.test.ts b/tests/combat/oraclePrecision.test.ts
+new file mode 100644
+index 0000000..63640eb
+--- /dev/null
++++ b/tests/combat/oraclePrecision.test.ts
+@@ -0,0 +1,211 @@
++/** Oracle suite part 2: QA-031–QA-044 (precision regression oracle). */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  BLOCK, DAMAGE, HEAL, STATUS_SELF,
++  activate, attackCard, customCard, endTurn, newBattle, observerPower, play, power, powerOf, uses,
++} from './helpers.ts';
++
++const limit20 = { type: 'max_per_turn' as const, max: 20 };
++
++test('QA-031: a rejected Attack does not consume Freeze', () => {
++  const expensive = attackCard('qa-cost-4', 4, 1, 4);
++  const zero = attackCard('qa-zero-attack', 1);
++  for (const [name, setup] of Object.entries({
++    'insufficient Energy': (state: ReturnType<typeof newBattle>) => { state.hand.push(expensive.id); return expensive; },
++    '30-card cap': (state: ReturnType<typeof newBattle>) => { state.hand.push(zero.id); state.cardsCommittedThisTurn = 30; return zero; },
++  })) {
++    const state = newBattle();
++    const attack = setup(state);
++    state.player.statuses.freeze = { stacks: 1 };
++    const result = play(state, attack.id, [expensive, zero]);
++    assert.equal(result.played, false, name);
++    assert.deepEqual(result.state.energy, state.energy, name);
++    assert.equal(result.state.cardsCommittedThisTurn, state.cardsCommittedThisTurn, name);
++    assert.equal(result.state.hand.includes(attack.id), true, name);
++    assert.deepEqual(result.state.discardPile, state.discardPile, name);
++    assert.equal(result.state.player.statuses.freeze?.stacks, 1, name);
++  }
++});
++
++test('QA-032: Stun takes precedence over Freeze on the player', () => {
++  const state = newBattle();
++  state.player.statuses.stun = { stacks: 1 };
++  state.player.statuses.freeze = { stacks: 1 };
++  const skipped = endTurn(state);
++  assert.equal(skipped.playerActionSkipped, true);
++  assert.equal(skipped.player.statuses.freeze?.stacks, 1);
++  const next = endTurn(skipped);
++  assert.equal(next.player.statuses.stun, undefined, 'Stun consumed after end processing');
++  assert.equal(next.player.statuses.freeze?.stacks, 1, 'Freeze preserved');
++  const cancelled = play(next, 'fire-ember-slash');
++  assert.equal(cancelled.cancelledByFreeze, true, 'next eligible Attack is cancelled');
++});
++
++test('QA-033: Stun applied after the action gate skips the next turn, not the current one', () => {
++  const state = newBattle();
++  activate(state, power('qa-end-stun', 'player_turn_end', [STATUS_SELF('stun', 1)]));
++  assert.equal(state.playerActionSkipped, false);
++  assert.equal(play(state, 'fire-cinder-guard').played, true);
++  const next = endTurn(state);
++  assert.equal(next.playerActionSkipped, true);
++  assert.equal(next.player.statuses.stun?.stacks, 1);
++  assert.equal(play(next, 'water-river-parry').played, false);
++});
++
++test('QA-034: a Stunned player still resolves boundaries and status ticks', () => {
++  const state = newBattle();
++  activate(state, power('qa-start', 'player_turn_start', [BLOCK(1)], limit20));
++  activate(state, power('qa-end', 'player_turn_end', [BLOCK(2)], limit20));
++  activate(state, observerPower('qa-damage-observer', 'after_damage_dealt', BLOCK(9)));
++  state.player.statuses.stun = { stacks: 1 };
++  const skipped = endTurn(state);
++  assert.equal(skipped.player.hp, 48);
++  assert.equal(skipped.player.block, 1, 'start Power ran');
++  skipped.player.statuses.burn = { stacks: 2 };
++  skipped.player.statuses.poison = { stacks: 1 };
++  const after = endTurn(skipped);
++  // 48 -2 (Burn) -1 (Poison) = 45; end Power +2 Block (3 total) absorbs 3 of the 4 enemy damage -> 44.
++  assert.equal(after.player.hp, 44);
++  assert.equal(after.player.statuses.burn?.stacks, 1);
++  assert.equal(after.player.statuses.poison, undefined);
++  assert.equal(after.player.statuses.stun, undefined);
++  assert.equal(powerOf(after, 'qa-end').triggerUses['turn:2:0'], 1);
++  assert.equal(uses(after, 'qa-damage-observer'), 0, 'ticks emit no after_damage_dealt');
++});
++
++test('QA-035: a Stunned enemy preserves Freeze', () => {
++  const state = newBattle();
++  state.enemy.statuses.stun = { stacks: 1 };
++  state.enemy.statuses.freeze = { stacks: 1 };
++  const first = endTurn(state);
++  assert.equal(first.player.hp, 50, 'Attack intent skipped');
++  assert.equal(first.enemyIntentIndex, 1);
++  assert.equal(first.enemy.statuses.stun, undefined);
++  assert.equal(first.enemy.statuses.freeze?.stacks, 1);
++  const second = endTurn(first);
++  assert.equal(second.player.hp, 50, 'next Attack intent is cancelled by Freeze');
++  assert.equal(second.enemy.statuses.freeze, undefined);
++});
++
++test('QA-036: an enemy defeated by a status tick opens only the bounded defeat window', () => {
++  const state = newBattle();
++  state.enemy.hp = 2;
++  state.enemy.statuses.burn = { stacks: 2 };
++  activate(state, power('qa-on-damage', 'after_damage_dealt', [BLOCK(5)]));
++  activate(state, power('qa-on-defeat', 'after_enemy_defeated', [BLOCK(3)]));
++  const result = endTurn(state);
++  assert.equal(result.enemy.hp, 0);
++  assert.equal(result.result, 'victory');
++  assert.equal(uses(result, 'qa-on-damage'), 0);
++  assert.equal(uses(result, 'qa-on-defeat'), 1);
++  assert.equal(result.player.hp, 46, 'the enemy acted before its end-of-turn tick');
++});
++
++test('QA-037: a status tick that defeats the player ends the battle without an enemy-victory window', () => {
++  const state = newBattle();
++  state.player.hp = 2;
++  state.player.statuses.burn = { stacks: 2 };
++  activate(state, power('qa-on-defeat', 'after_enemy_defeated', [BLOCK(3)]));
++  const result = endTurn(state);
++  assert.equal(result.player.hp, 0);
++  assert.equal(result.result, 'defeat');
++  assert.equal(uses(result, 'qa-on-defeat'), 0);
++  assert.equal(result.enemyIntentIndex, 0, 'the enemy does not take another turn');
++  assert.equal(result.enemy.hp, 40);
++});
++
++test('QA-038: multi-hit damage attributes one event per hit that removes enemy HP', () => {
++  const quad = attackCard('qa-4x4', 4, 4);
++  const state = newBattle();
++  state.hand.push(quad.id);
++  state.enemy.hp = 20;
++  state.enemy.block = 5;
++  state.enemy.statuses.shield = { stacks: 1 };
++  activate(state, observerPower('qa-damage-observer', 'after_damage_dealt', BLOCK(1)));
++  const result = play(state, quad.id, [quad]).state;
++  assert.equal(result.enemy.hp, 13);
++  assert.equal(result.enemy.block, 0);
++  assert.equal(result.enemy.statuses.shield, undefined);
++  assert.equal(result.player.block, 2, 'counter incremented exactly twice');
++});
++
++test('QA-039: a zero Block gain is not an event', () => {
++  const zero = customCard('qa-zero-block', [BLOCK(0)]);
++  const state = newBattle();
++  state.hand.push(zero.id);
++  activate(state, power('qa-block-listener', 'after_block_gained', [BLOCK(5)]));
++  const result = play(state, zero.id, [zero]);
++  assert.equal(result.played, false, 'a 0-Block effect is rejected as invalid data');
++  assert.equal(result.state.player.block, 0);
++  assert.equal(uses(result.state, 'qa-block-listener'), 0);
++});
++
++test('QA-040: Silence is checked when the queued trigger resolves and does not consume the limit', () => {
++  const state = newBattle();
++  activate(state, power('qa-silencer', 'after_card_played', [STATUS_SELF('silence', 1)], { type: 'once_per_battle' }));
++  activate(state, power('qa-victim', 'after_card_played', [BLOCK(5)]));
++  const silenced = play(state, 'fire-cinder-guard').state;
++  assert.equal(uses(silenced, 'qa-victim'), 0, 'skipped while Silenced');
++  assert.deepEqual(powerOf(silenced, 'qa-victim').triggerUses, {}, 'limit not consumed');
++  const later = play(endTurn(silenced), 'water-river-parry').state; // Silence expired at the end of the turn
++  assert.equal(uses(later, 'qa-victim'), 1, 'eligible again after Silence expires');
++});
++
++test('QA-041: nested trigger effects keep FIFO order and the generated event goes to the queue tail', () => {
++  const root = customCard('qa-root', [HEAL(1)]);
++  const state = newBattle();
++  state.hand.push(root.id);
++  activate(state, customCard('qa-a', [], 'power', [{
++    event: 'after_card_played', limit: { type: 'once_per_turn' }, effects: [BLOCK(1), STATUS_SELF('strength', 1)],
++  }]));
++  activate(state, power('qa-b', 'after_card_played', [DAMAGE(5)]));
++  activate(state, power('qa-c', 'after_block_gained', [DAMAGE(10)]));
++  const result = play(state, root.id, [root]).state;
++  // A1 (Block, emits C), A2 (Strength 1), B1 (5 + 1), then C (10 + 1): 40 - 6 - 11.
++  assert.equal(result.enemy.hp, 23);
++  assert.equal(uses(result, 'qa-a'), 1);
++  assert.equal(uses(result, 'qa-b'), 1);
++  assert.equal(uses(result, 'qa-c'), 1);
++  assert.equal(result.debugWarnings.length, 0, 'only 4 trigger effects, well under the cap');
++});
++
++test('QA-042: the trigger limit is consumed before effects and resets at the next player turn', () => {
++  const state = newBattle();
++  activate(state, power('qa-self-feeding', 'after_block_gained', [BLOCK(1)]));
++  const first = play(state, 'fire-cinder-guard').state;
++  assert.equal(first.player.block, 8, '7 + one trigger; the nested event cannot re-activate it');
++  assert.equal(uses(first, 'qa-self-feeding'), 1);
++  const second = play(endTurn(first), 'water-river-parry').state;
++  assert.equal(second.player.block, 7, 'counter reset at the next player turn start: 6 + 1');
++});
++
++test('QA-043: lethal enemy Burn stops the later Poison tick', () => {
++  const state = newBattle();
++  state.enemy.hp = 2;
++  state.enemy.statuses.burn = { stacks: 2 };
++  state.enemy.statuses.poison = { stacks: 3 };
++  activate(state, power('qa-on-defeat', 'after_enemy_defeated', [BLOCK(3)]));
++  activate(state, power('qa-enemy-end', 'enemy_turn_end', [BLOCK(9)]));
++  const result = endTurn(state);
++  assert.equal(result.enemy.hp, 0);
++  assert.equal(result.result, 'victory');
++  assert.equal(result.enemy.statuses.poison?.stacks, 3, 'Poison did not tick');
++  assert.equal(uses(result, 'qa-on-defeat'), 1);
++  assert.equal(uses(result, 'qa-enemy-end'), 0, 'no ordinary end-turn event after terminal victory');
++  assert.equal(result.eventQueue.length, 0);
++});
++
++test('QA-044: lethal player Burn stops the later Poison tick', () => {
++  const state = newBattle();
++  state.player.hp = 2;
++  state.player.statuses.burn = { stacks: 2 };
++  state.player.statuses.poison = { stacks: 3 };
++  activate(state, power('qa-player-end', 'player_turn_end', [BLOCK(9)]));
++  const result = endTurn(state);
++  assert.equal(result.player.hp, 0);
++  assert.equal(result.result, 'defeat');
++  assert.equal(result.player.statuses.poison?.stacks, 3, 'Poison did not tick');
++  assert.equal(uses(result, 'qa-player-end'), 0, 'no ordinary player-turn-end work');
++  assert.equal(result.enemyIntentIndex, 0, 'no enemy turn begins');
++});
+diff --git a/tests/tools/qaMatrix.ts b/tests/tools/qaMatrix.ts
+new file mode 100644
+index 0000000..94cb472
+--- /dev/null
++++ b/tests/tools/qaMatrix.ts
+@@ -0,0 +1,106 @@
++/**
++ * Generates docs/battle-engine-qa-traceability-v1.md by running the real test suite.
++ *
++ * Conventions (see the document header):
++ *  - A test whose title STARTS with an ID (e.g. "QA-009 — ...") claims full oracle coverage of that ID.
++ *  - A test carrying "[related: QA-009, D-003]" is regression context only and never makes an ID PASS.
++ *  - IDs listed in BLOCKED are never marked PASS or FAIL.
++ */
++import { spawnSync } from 'node:child_process';
++import { readFileSync, writeFileSync } from 'node:fs';
++
++type Status = 'PASS' | 'FAIL' | 'BLOCKED' | 'NOT COVERED';
++interface TestResult { title: string; ok: boolean; todo?: string }
++
++const BLOCKED: Record<string, string> = {
++  'PWR-015': 'Cleanse semantics (removable statuses, beneficial statuses, removal priority) await Product Owner approval. '
++    + 'The engine currently implements an UNAPPROVED order (statuses.ts `cleanseStatuses`); no expected result may be asserted.',
++};
++
++function range(prefix: string, count: number): string[] {
++  return Array.from({ length: count }, (_, i) => `${prefix}-${String(i + 1).padStart(3, '0')}`);
++}
++
++const ALL_IDS = [...range('QA', 44), ...range('D', 8), ...range('PWR', 16)];
++
++function names(): Map<string, string> {
++  const map = new Map<string, string>();
++  const oracle = readFileSync('docs/battle-engine-qa-test-oracle-v1.md', 'utf8');
++  for (const m of oracle.matchAll(/^### (QA-\d{3}) — (.+)$/gm)) map.set(m[1], m[2].trim());
++  for (const m of oracle.matchAll(/^\| (D-\d{3}) \| (.+?) \| (\d+) \|$/gm)) map.set(m[1], `${m[2]} → ${m[3]}`);
++  const registry = readFileSync('docs/power-trigger-registry-v1.md', 'utf8');
++  for (const m of registry.matchAll(/^\| (PWR-\d{3}) \| (.+?) \| .+ \|$/gm)) map.set(m[1], m[2].split(/[;.]/)[0].trim());
++  return map;
++}
++
++function runTests(): { results: TestResult[]; exitCode: number } {
++  const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'tests/**/*.test.ts'], { encoding: 'utf8' });
++  const results: TestResult[] = [];
++  for (const line of run.stdout.split('\n')) {
++    const m = /^(not )?ok \d+ - (.+?)(?: # (?:TODO|todo)\s*(.*))?$/.exec(line);
++    if (m) results.push({ title: m[2], ok: !m[1], todo: m[3] || undefined });
++  }
++  return { results, exitCode: run.status ?? 1 };
++}
++
++function cell(text: string): string {
++  return text.replaceAll('|', '\\|');
++}
++
++const { results, exitCode } = runTests();
++const nameById = names();
++const rows: string[] = [];
++const tally: Record<Status, number> = { PASS: 0, FAIL: 0, BLOCKED: 0, 'NOT COVERED': 0 };
++
++for (const id of ALL_IDS) {
++  const direct = results.filter((r) => new RegExp(`^${id}\\b`).test(r.title));
++  const related = results.filter((r) => !direct.includes(r)
++    && [...r.title.matchAll(/\[related: ([^\]]+)\]/g)].some((m) => m[1].split(',').map((s) => s.trim()).includes(id)));
++  let status: Status;
++  if (BLOCKED[id]) status = 'BLOCKED';
++  else if (direct.length === 0) status = 'NOT COVERED';
++  else status = direct.every((r) => r.ok) ? 'PASS' : 'FAIL';
++  tally[status] += 1;
++  const evidence = direct.map((r) => r.title.replace(/ \[related:[^\]]*\]/, '').replace(/ \[split:[^\]]*\]/, '')).join('<br>') || '—';
++  const context = related.map((r) => r.title.replace(/ \[related:[^\]]*\]/, '').replace(/ \[UNAPPROVED[^\]]*\]/, '')).join('<br>') || '—';
++  const notes = [BLOCKED[id] ?? ''];
++  for (const r of direct) {
++    const split = /\[split: ([^\]]+)\]/.exec(r.title);
++    if (split) notes.push(`Assertions are split between end-to-end and unit level (${split[1]}).`);
++    if (!r.ok && r.todo) notes.push(`Known failure: ${r.todo}`);
++  }
++  const note = notes.filter(Boolean).join(' ');
++  rows.push(`| ${id} | ${nameById.get(id) ? cell(nameById.get(id) as string) : ''} | **${status}** | ${cell(evidence)} | ${cell(context)} | ${cell(note)} |`);
++}
++
++const md = `# Battle Engine QA Traceability Matrix v1
++
++**Generated by \`npm run qa:matrix\`, which runs the real test suite. Do not edit by hand.**
++Sources: [QA Oracle](battle-engine-qa-test-oracle-v1.md) (QA-001–QA-044, D-001–D-008) and [Power Trigger Registry](power-trigger-registry-v1.md) (PWR-001–PWR-016).
++
++## How to read this
++
++- **PASS**: at least one test whose title starts with the ID exists and every such test passed.
++- **FAIL**: such a test exists and at least one failed.
++- **BLOCKED**: expected behaviour is not approved by the Product Owner; no expected result is asserted.
++- **NOT COVERED**: no test claims full oracle coverage of this ID yet.
++- *Related regression tests* are existing tests that touch the topic but do **not** assert every oracle statement. They never turn an ID into PASS.
++
++## Summary
++
++| PASS | FAIL | BLOCKED | NOT COVERED | Total IDs |
++|---:|---:|---:|---:|---:|
++| ${tally.PASS} | ${tally.FAIL} | ${tally.BLOCKED} | ${tally['NOT COVERED']} | ${ALL_IDS.length} |
++
++Test run: ${results.length} top-level tests, ${results.filter((r) => r.ok).length} passed, ${results.filter((r) => !r.ok).length} failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code ${exitCode}.
++
++## Matrix
++
++| ID | Scenario | Status | Covering test(s) | Related regression tests | Note |
++|---|---|---|---|---|---|
++${rows.join('\n')}
++`;
++
++writeFileSync('docs/battle-engine-qa-traceability-v1.md', md);
++console.log(`PASS ${tally.PASS}  FAIL ${tally.FAIL}  BLOCKED ${tally.BLOCKED}  NOT COVERED ${tally['NOT COVERED']}  (tests ${results.length}, exit ${exitCode})`);
++process.exit(exitCode === 0 && tally.FAIL === 0 ? 0 : 1);
+diff --git a/tsconfig.json b/tsconfig.json
+index 1ffef60..01490aa 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -2,6 +2,7 @@
+   "files": [],
+   "references": [
+     { "path": "./tsconfig.app.json" },
+-    { "path": "./tsconfig.node.json" }
++    { "path": "./tsconfig.node.json" },
++    { "path": "./tsconfig.test.json" }
+   ]
+ }
+diff --git a/tsconfig.test.json b/tsconfig.test.json
+new file mode 100644
+index 0000000..1fa095b
+--- /dev/null
++++ b/tsconfig.test.json
+@@ -0,0 +1,8 @@
++{
++  "extends": "./tsconfig.app.json",
++  "compilerOptions": {
++    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
++    "types": ["node", "vite/client"]
++  },
++  "include": ["src", "tests"]
++}
