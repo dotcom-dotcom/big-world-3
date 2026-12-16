@@ -3,7 +3,6 @@ import type { ReactElement } from 'react';
 const GENERATED_ART_MAP: Record<string, string> = {
   'fire-ember-slash': '/art/cards/fire-ember-slash.svg',
   'nature-elder-bloom': '/art/cards/nature-elder-bloom.jpg',
-  'water-glacier-mirror': '/art/cards/water-glacier-mirror.jpg',
   'fire-coal-runner': '/art/cards/01-flaming-sword.png',
   'water-tidal-ward': '/art/cards/02-crystal-shield.png',
   'nature-ancient-bloom': '/art/cards/04-healing-sigil.png',
@@ -12,7 +11,6 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'fire-cinder-guard': '/art/cards/01-cinder-guard.png',
   'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
   'fire-scorch-script': '/art/cards/03-scorching-sigil.svg',
-  'fire-inferno-heart': '/art/cards/04-inferno-heart.svg',
   'water-river-parry': '/art/cards/06-river-parry.png',
   'water-riptide-cut': '/art/cards/07-riptide-cut.png',
   'water-frostbind': '/art/cards/08-frostbind.png',
@@ -24,14 +22,12 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'lightning-arc-bolt': '/art/cards/04-arc-bolt.png',
   'lightning-static-step': '/art/cards/05-static-step.png',
   'lightning-chain-reaction': '/art/cards/06-chain-reaction.png',
-  'lightning-thunderhead': '/art/cards/07-thunderhead.png',
   'earth-flint-bash': '/art/cards/09-flint-bash.png',
   'earth-stonewall': '/art/cards/10-stonewall.png',
   'light-dawn-spark': '/art/cards/01-dawn-spark.png',
   'dark-void-eater': '/art/cards/02-void-eater.png',
   'nature-barkskin-remedy': '/art/cards/03-barkskin-remedy.png',
   'water-stillwater-sanctum': '/art/cards/04-stillwater-sanctum.png',
-  'dark-abyssal-throne': '/art/cards/05-abyssal-throne.png',
   'light-radiant-cover': '/art/cards/06-radiant-cover.png',
   'light-guiding-flare': '/art/cards/08-guiding-flare.png',
   'dark-shadow-pact': '/art/cards/09-shadow-pact.png',
@@ -81,10 +77,10 @@ const FIRST_BATCH_ART: Record<string, string> = {
 };
 
 const PHASE_TWO_ART: Record<string, string> = {
-  'lightning-storm-conduit': '/art/cards/legendary-storm-conduit.svg',
-  'earth-worldbreaker': '/art/cards/legendary-worldbreaker.svg',
-  'light-seraphic-aegis': '/art/cards/legendary-seraph-aegis.svg',
-  'dark-nightfall': '/art/cards/legendary-nightfall.svg',
+  'fire-inferno-heart': '/art/cards/epic-inferno-heart.svg',
+  'water-glacier-mirror': '/art/cards/epic-glacier-mirror.svg',
+  'lightning-thunderhead': '/art/cards/epic-thunderhead.svg',
+  'dark-abyssal-throne': '/art/cards/epic-abyssal-throne.svg',
 };
 
 interface CardArtworkProps {
