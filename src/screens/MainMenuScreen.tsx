@@ -23,6 +23,8 @@ function renderMenuIcon(id: string): ReactElement {
       return <CardsIcon size={22} />;
     case 'deck-builder':
       return <DeckIcon size={22} />;
+    case 'recruitment':
+      return <CardsIcon size={22} />;
     case 'shop':
       return (
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
