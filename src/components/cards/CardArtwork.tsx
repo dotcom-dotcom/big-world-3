@@ -20,7 +20,7 @@ const GENERATED_ART_MAP: Record<string, string> = {
   'fire-flame-juggler': '/art/cards/02-ashen-duelist.png',
   'fire-scorch-script': '/art/cards/03-scorching-sigil.png',
   'fire-inferno-heart': '/art/cards/04-inferno-heart.png',
-  'fire-eternal-phoenix': '/art/cards/05-eternal-phoenix.png',
+  'fire-eternal-phoenix': '/art/cards/05-eternal-phoenix.svg',
   'water-river-parry': '/art/cards/06-river-parry.png',
   'water-riptide-cut': '/art/cards/07-riptide-cut.png',
   'water-frostbind': '/art/cards/08-frostbind.png',
