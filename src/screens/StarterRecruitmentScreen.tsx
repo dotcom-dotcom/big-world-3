@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactElement } from 'react';
 import { CardArtwork } from '../components/cards/CardArtwork.tsx';
 import { RARITY_LABELS } from '../engine/cardRules.ts';
 import { STARTER_PACKS, type StarterPackId, type StarterProgress } from '../engine/starterRecruitment.ts';
@@ -23,7 +23,7 @@ export function StarterRecruitmentScreen({ progress, onOpenPack, onContinue }: P
         <span className="starter-recruitment__eyebrow">THE FIRST GIFT OF THE ETERNAL REALMS</span>
         <h1>Your journey begins with nine cards</h1>
         <p>Three sealed packs. Three cards in each. Open them to discover your first collection.</p>
-        <div className="starter-recruitment__progress"><span style={{ width: \`\${openedCount / 3 * 100}%\` }} /></div>
+        <div className="starter-recruitment__progress"><span style={{ width: `${openedCount / 3 * 100}%` }} /></div>
         <small>{openedCount} OF 3 PACKS OPENED · {openedCount * 3}/9 CARDS REVEALED</small>
       </header>
       <section className="starter-pack-grid" aria-label="Starter card packs">
@@ -31,9 +31,9 @@ export function StarterRecruitmentScreen({ progress, onOpenPack, onContinue }: P
           const opened = Boolean(progress.openedPacks[pack.id]);
           const active = selectedPack === pack.id;
           return (
-            <button key={pack.id} type="button" className={\`starter-pack starter-pack--\${pack.id} \${opened ? 'is-opened' : ''} \${active ? 'is-active' : ''}\`}
-              style={{ '--pack-accent': pack.accent } as React.CSSProperties}
-              onClick={() => handlePack(pack.id)} aria-label={opened ? \`View \${pack.name} results\` : \`Open \${pack.name}\`}>
+            <button key={pack.id} type="button" className={`starter-pack starter-pack--${pack.id} ${opened ? 'is-opened' : ''} ${active ? 'is-active' : ''}`}
+              style={{ '--pack-accent': pack.accent } as CSSProperties}
+              onClick={() => handlePack(pack.id)} aria-label={opened ? `View ${pack.name} results` : `Open ${pack.name}`}>
               <span className="starter-pack__number">PACK 0{index + 1}</span>
               <span className="starter-pack__seal" aria-hidden="true"><span>✦</span></span>
               <strong>{pack.name}</strong><small>{pack.subtitle}</small>
@@ -50,11 +50,11 @@ export function StarterRecruitmentScreen({ progress, onOpenPack, onContinue }: P
           </div>
           <div className="starter-card-grid">
             {revealed.map((item, index) => (
-              <article className="starter-reward-card" key={\`\${item.card.id}-\${index}\`} style={{ animationDelay: \`\${index * 110}ms\` }}>
+              <article className="starter-reward-card" key={`${item.card.id}-${index}`} style={{ animationDelay: `${index * 110}ms` }}>
                 <div className="starter-reward-card__art"><CardArtwork cardId={item.card.id} cardName={item.card.name} /></div>
                 <div className="starter-reward-card__info">
                   <strong>{item.card.name}</strong>
-                  <span className={\`rarity-\${item.card.rarity}\`}>{RARITY_LABELS[item.card.rarity]} · {item.card.element}</span>
+                  <span className={`rarity-${item.card.rarity}`}>{RARITY_LABELS[item.card.rarity]} · {item.card.element}</span>
                   <p>{item.card.effectText}</p>
                 </div>
               </article>

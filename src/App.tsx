@@ -44,8 +44,8 @@ export function App(): ReactElement {
       {!starterProgress.completed ? (
         <StarterRecruitmentScreen
           progress={starterProgress}
-          onOpenPack={(packId: StarterPackId) => setStarterProgress((current) => openStarterPack(current, packId))}
-          onContinue={() => setStarterProgress((current) => { const next = completeStarterRecruitment(current); saveStarterProgress(next); return next; })}
+          onOpenPack={(packId: StarterPackId) => setStarterProgress(openStarterPack(starterProgress, packId))}
+          onContinue={() => { const next = completeStarterRecruitment(starterProgress); saveStarterProgress(next); setStarterProgress(next); }}
         />
       ) : <>
       {activeScreen === 'menu' && (
