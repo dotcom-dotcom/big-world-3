@@ -16,3 +16,5 @@ createRoot(document.getElementById('root')!).render(
 );
 
 import './styles/visual-overhaul.css';
+
+import './styles/card-frame-refinement.css';
