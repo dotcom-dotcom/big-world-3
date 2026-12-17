@@ -52,6 +52,12 @@ export function App(): ReactElement {
             <iframe
               title="Legends of the Eternal Deck — Adventure"
               src="/legends-adventure-playable.html?screen=adventure"
+              onLoad={(event) => {
+                // The uploaded standalone campaign contains its own launcher.
+                // Enter its Adventure screen automatically when embedded here.
+                const adventureButton = event.currentTarget.contentDocument?.querySelector<HTMLButtonElement>('.menu-nav-btn--featured');
+                adventureButton?.click();
+              }}
               style={{ display: 'block', width: '100%', height: 'calc(100vh - 64px)', minHeight: 640, border: 0, borderRadius: 14, background: '#090c17' }}
               allow="fullscreen"
             />
