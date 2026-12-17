@@ -1,0 +1,54 @@
+/* Tilt, foil, sparks, reveal and card themes. */
+.card-foil { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: color-dodge; transition: opacity .25s;
+  background:
+    radial-gradient(circle at calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%), rgba(255,255,255,.35), transparent 40%),
+    linear-gradient(115deg, transparent 30%, rgba(80,220,255,.28) 43%, rgba(255,110,220,.25) 50%, rgba(255,220,100,.28) 57%, transparent 70%);
+  background-size: 100% 100%, 250% 250%;
+  background-position: 0 0, calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%); }
+.card-frame--action:is([data-rarity='rare'], [data-rarity='common']):hover .card-foil { opacity: .3; }
+.card-frame--action:is([data-rarity='epic'], [data-rarity='legendary'], [data-rarity='mythic']):hover .card-foil { opacity: .9; }
+.card-frame.card-frame--action:not(.card-frame--modal):hover {
+  transform: perspective(900px) rotateX(calc((.5 - var(--py, .5)) * 12deg)) rotateY(calc((var(--px, .5) - .5) * 14deg)) translateY(-6px);
+  transition: transform .08s linear; }
+.card-frame[data-rarity='mythic'] { animation: mythic-pulse 3s ease-in-out infinite; }
+@keyframes mythic-pulse { 50% { box-shadow: 0 0 30px var(--rarity-glow); } }
+.art-spark { animation: spark 4s ease-in-out infinite; }
+@keyframes spark { 0%, 100% { opacity: .1; transform: translateY(6px); } 50% { opacity: 1; transform: translateY(-6px); } }
+.card-frame--modal { animation: reveal .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes reveal { from { opacity: 0; transform: perspective(1000px) rotateY(-90deg) scale(.85); } }
+
+.theme-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
+.theme-picker button { padding: .4rem .9rem; border-radius: 99px; border: 1px solid var(--border-arcane); background: var(--bg-panel); color: var(--text-secondary); cursor: pointer; }
+.theme-picker button[aria-pressed='true'] { border-color: var(--border-gold-bright); color: var(--gold-400); }
+
+/* Full art: the picture fills the card, text floats on a shade. */
+[data-card-theme='fullart'] .card-art-box { position: absolute; inset: 0; aspect-ratio: auto; border: 0; z-index: 0; }
+[data-card-theme='fullart'] .card-inner-bezel { position: relative; overflow: hidden; }
+[data-card-theme='fullart'] :is(.card-top-bar, .card-title-row, .card-effect-box, .card-bottom-row) { position: relative; z-index: 1; }
+[data-card-theme='fullart'] .card-title-row { margin-top: auto; text-shadow: 0 1px 6px #000; }
+[data-card-theme='fullart'] .card-effect-box { flex: 0; backdrop-filter: blur(5px); background: rgba(5,8,18,.7); }
+[data-card-theme='fullart'] .card-bottom-row { background: rgba(5,8,18,.7); border-radius: 6px; padding: 0 .4rem; }
+
+/* Parchment: old spellbook pages. */
+[data-card-theme='parchment'] .card-frame--action .card-inner-bezel { background: radial-gradient(circle at 50% 30%, #f6e7c1, #cfae72); }
+[data-card-theme='parchment'] :is(.card-name, .card-rarity-label, .card-inspect-hint, .card-type-tag) { color: #3b2410; text-shadow: none; }
+[data-card-theme='parchment'] .card-effect-box { background: rgba(255,248,225,.65); }
+[data-card-theme='parchment'] :is(.card-skill-text, .card-skill-label) { color: #35210f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-frame, .art-spark, .card-frame--modal { animation: none !important; }
+  .card-frame.card-frame--action:not(.card-frame--modal):hover { transform: none; }
+}
+
+.art-ring { animation: art-spin 40s linear infinite; }
+@keyframes art-spin { to { transform: rotate(360deg); } }
+.art-layer--far { animation: art-drift 14s ease-in-out infinite alternate; }
+.art-layer--mid { animation: art-drift 9s ease-in-out infinite alternate-reverse; }
+@keyframes art-drift { to { transform: translateX(5px); } }
+.art-flame { transform-box: fill-box; transform-origin: bottom; animation: art-flicker 1.2s ease-in-out infinite alternate; }
+@keyframes art-flicker { to { transform: scaleY(.8) scaleX(1.1); opacity: .5; } }
+.art-wave { animation: art-drift 3s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .art-ring, .art-layer, .art-flame, .art-wave { animation: none; } }
+
+/* Cinzel has no Vietnamese glyphs; browser translation sets lang="vi". */
+:lang(vi) { --font-display: 'Georgia', 'Times New Roman', serif; }
