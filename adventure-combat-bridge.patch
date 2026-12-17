@@ -1,0 +1,462 @@
+diff --git a/docs/adventure-implementation-plan-v1.md b/docs/adventure-implementation-plan-v1.md
+index c0f3d68..e0b1dba 100644
+--- a/docs/adventure-implementation-plan-v1.md
++++ b/docs/adventure-implementation-plan-v1.md
+@@ -1,6 +1,6 @@
+ # Adventure Implementation Plan v1
+ 
+-**Status:** AD-CP1 (foundation) implemented on `feat/adventure-foundation`. Everything numeric below is **PROVISIONAL** until the Product Owner approves it.
++**Status:** AD-CP1 (foundation) and AD-CP2 (combat bridge) implemented. Everything numeric below is **PROVISIONAL**: the Product Owner delegated the tuning decisions on 2026-12-16 ("do what you proposed"), so these values are the implementer's working choices and remain open to change.
+ **Scope rule:** the Battle Engine milestone is untouched. Adventure code lives in `src/adventure/` and only *reads* the engine's public validators.
+ 
+ ## 1. What the repository already fixes (approved baseline)
+@@ -27,6 +27,29 @@
+ 
+ Guarantees enforced by tests: same seed gives the same map and run; every node is reachable and leads to the boss; edges never cross; floor 0 is combat; the last regular floor is a rest floor before the boss; treasure only on its floor; no repeated elite/rest/shop on an edge; the run deck is validated with the engine's own deck rules and by owned quantity; the permanent collection and the caller's deck are never mutated (inputs are frozen in the tests); travel is limited to adjacent nodes and never backwards; a boss win ends the run in victory, 0 HP in defeat.
+ 
++### AD-CP2 delivered: combat bridge
++
++| Module | Purpose |
++|---|---|
++| `src/adventure/enemies.ts` | Provisional Act I roster as typed `EnemyDefinitionV1` data: 4 normal enemies, 2 elites, 1 boss with a 7-intent pattern (burn, shield, weak + vulnerable, multi-hit, Strength growth). Uses only effects the engine already supports. |
++| `src/adventure/combat.ts` | `encounterFor` (pure: node type + run seed + node id), `startNodeBattle` (engine battle with the run deck and the run's current HP), `finishNodeBattle` (victory carries HP, defeat ends the run; rejects unfinished or foreign battles). |
++| `tests/tools/autoPlayer.ts`, `tests/tools/adventureBalance.ts` | Greedy headless player and `npm run adventure:balance`. Test and measurement tooling only, not game AI. |
++| `tests/adventure/combat.test.ts` | AD-015–AD-022, including a full bot-played run through the bridge, reproduced twice per seed. |
++
++**Measured balance** (`npm run adventure:balance 500`: starter deck, 50 HP, greedy bot; a human will differ):
++
++| Enemy | HP | Win | Avg HP lost (wins) | Avg turns |
++|---|---:|---:|---:|---:|
++| Ember Wisp | 28 | 100% | 5.2 | 4.6 |
++| Thorn Stalker | 34 | 100% | 10.3 | 6.2 |
++| Cinder Imp | 30 | 100% | 10.4 | 6.7 |
++| Mosshide Brute | 38 | 100% | 17.0 | 9.1 |
++| Emberwood Warden (elite) | 50 | 87% | 34.4 | 13.8 |
++| Hollow Stag (elite) | 56 | 97% | 29.9 | 13.0 |
++| The Ashen Treant (boss) | 64 | 21% | 41.9 | 16.1 |
++
++Working targets used for tuning: normal fights nearly always won at a cost of about 5–17 HP, elites a real risk, the boss beaten roughly one time in five with the *starter* deck (run decks are expected to be stronger). **Watch point:** elites cost about two thirds of the player's HP on average, so rest nodes and healing (AD-CP3) are essential, and the first sweep showed the boss win rate swings from 43% to 4% for a 10 HP change, so boss HP is very sensitive.
++
+ ## 3. Provisional values awaiting approval
+ 
+ | Item | Provisional value | Why it needs a decision |
+@@ -42,16 +65,16 @@ Guarantees enforced by tests: same seed gives the same map and run; every node i
+ 
+ ## 4. Checkpoints ahead (each needs build, lint and test green before handoff)
+ 
+-1. **AD-CP2: combat bridge.** Turn a combat/elite/boss node into an engine battle using the run deck and run HP, and feed the result back through `completeNode`. Needs the Act I enemy roster; the five QA fixtures are test-only and must not ship as content. The engine supports one enemy and no enemy Powers, and has no boss phases, so boss design must fit longer intent sequences.
++1. **AD-CP2: combat bridge. DONE** (see above). Remaining caveat: the engine supports one enemy and no enemy Powers, and has no boss phases, so every boss feature must fit a longer intent sequence.
+ 2. **AD-CP3: non-combat nodes.** Rest (healing amount), shop, event and treasure, plus reward output as plain data (crystals/tickets). Needs reward amounts and the shop and event content.
+ 3. **AD-CP4: UI.** Replace `AdventurePlaceholderScreen` with a map screen. A battle screen does not exist yet, so a Battle UI checkpoint has to come first or alongside.
+ 4. **AD-CP5: persistence (optional).** Saving a run or granting permanent rewards needs a storage decision; the engine brief forbids it inside the engine milestone, and nothing here adds it.
+ 
+ ## 5. Decisions requested from the Product Owner
+ 
+-1. Approve or change the table in section 3.
++1. Approve or change the table in section 3 and the roster and numbers above (currently working values).
+ 2. Rest heal amount and whether HP carries over between nodes (current design: it does, with no free healing between battles).
+-3. Who authors the Act I roster (normal pool, elite, boss with its own skills)? Proposal: the Game Director drafts enemies as typed `EnemyDefinitionV1` data and the existing validators check them.
++3. The Act I roster is now drafted (names, skills and numbers are placeholders). Does the Game Director want to replace or rename it? Replacing is a data-only change checked by the existing validators.
+ 4. One Act or three per run for the first playable.
+ 5. May a player edit the deck during a run, and what are "run-only" cards (README mentions them but gives no rules)?
+ 6. Any open Battle Engine items (OI-001, OI-002, OI-006, OI-007) that must close before AD-CP2 starts.
+diff --git a/docs/battle-engine-qa-traceability-v1.md b/docs/battle-engine-qa-traceability-v1.md
+index bf16f13..724d2e3 100644
+--- a/docs/battle-engine-qa-traceability-v1.md
++++ b/docs/battle-engine-qa-traceability-v1.md
+@@ -17,7 +17,7 @@ Sources: [QA Oracle](battle-engine-qa-test-oracle-v1.md) (QA-001–QA-044, D-001
+ |---:|---:|---:|---:|---:|
+ | 66 | 1 | 1 | 0 | 68 |
+ 
+-Test run: 134 top-level tests, 133 passed, 1 failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code 0.
++Test run: 142 top-level tests, 141 passed, 1 failing (each is a documented known failure listed in the Note column and in [open issues](battle-engine-open-issues-v1.md)), exit code 0.
+ 
+ ## Matrix
+ 
+diff --git a/package.json b/package.json
+index 33fe506..48e753b 100644
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,8 @@
+     "preview": "vite preview",
+     "test": "node --test \"tests/**/*.test.ts\"",
+     "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
+-    "qa:matrix": "node tests/tools/qaMatrix.ts"
++    "qa:matrix": "node tests/tools/qaMatrix.ts",
++    "adventure:balance": "node tests/tools/adventureBalance.ts"
+   },
+   "dependencies": {
+     "react": "^19.3.1",
+diff --git a/src/adventure/combat.ts b/src/adventure/combat.ts
+new file mode 100644
+index 0000000..4ca97e4
+--- /dev/null
++++ b/src/adventure/combat.ts
+@@ -0,0 +1,60 @@
++import { cardDefinitionsV1 } from '../data/cardCatalogue.ts';
++import { createBattle } from '../engine/combat/battleEngine.ts';
++import type { CardDefinitionV1, EnemyDefinitionV1 } from '../types/cardEffects.ts';
++import type { BattleState } from '../types/combat.ts';
++import { ACT_I_BOSS, ACT_I_ELITE_ENEMIES, ACT_I_NORMAL_ENEMIES } from './enemies.ts';
++import { createRng } from './random.ts';
++import { completeNode } from './run.ts';
++import type { MapNode, NodeType, RunState } from './types.ts';
++
++const COMBAT_TYPES: ReadonlySet<NodeType> = new Set(['combat', 'elite', 'boss']);
++
++export function isCombatNode(node: MapNode): boolean {
++  return COMBAT_TYPES.has(node.type);
++}
++
++/** Stable 32-bit mix of the run seed and a node id (FNV-1a), so every node has its own deterministic stream. */
++function nodeSeed(seed: number, nodeId: string): number {
++  let hash = (2166136261 ^ seed) >>> 0;
++  for (const char of nodeId) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
++  return hash;
++}
++
++function pendingCombatNode(run: RunState): MapNode {
++  if (run.status !== 'active' || run.pending === null) throw new Error('There is no pending node to fight.');
++  const node = run.map.nodes[run.pending];
++  if (!isCombatNode(node)) throw new Error(`Node ${node.id} is a ${node.type} node, not a combat node.`);
++  return node;
++}
++
++/** The enemy for the pending combat node. Pure: same run seed and node always give the same enemy. */
++export function encounterFor(run: RunState): EnemyDefinitionV1 {
++  const node = pendingCombatNode(run);
++  if (node.type === 'boss') return ACT_I_BOSS;
++  const pool = node.type === 'elite' ? ACT_I_ELITE_ENEMIES : ACT_I_NORMAL_ENEMIES;
++  return pool[Math.floor(createRng(nodeSeed(run.seed, node.id))() * pool.length)];
++}
++
++export interface NodeBattle {
++  battle: BattleState;
++  enemy: EnemyDefinitionV1;
++}
++
++/** Starts the engine battle for the pending node with the run deck and the run's current HP. */
++export function startNodeBattle(run: RunState, cards: readonly CardDefinitionV1[] = cardDefinitionsV1): NodeBattle {
++  const node = pendingCombatNode(run);
++  const enemy = encounterFor(run);
++  const battle = createBattle({
++    playerMaxHp: run.maxHp, enemy, cards, deck: run.runDeck, randomSeed: nodeSeed(run.seed, `${node.id}:battle`) | 0,
++  });
++  battle.player.hp = run.hp;
++  return { battle, enemy };
++}
++
++/** Applies a finished battle to the run: victory carries HP forward, defeat ends the run. */
++export function finishNodeBattle(run: RunState, battle: BattleState): RunState {
++  pendingCombatNode(run);
++  if (battle.result === undefined) throw new Error('The battle is not finished.');
++  if (battle.enemyId !== encounterFor(run).id) throw new Error('This battle belongs to a different encounter.');
++  return completeNode(run, { playerHp: battle.result === 'victory' ? battle.player.hp : 0 });
++}
+diff --git a/src/adventure/enemies.ts b/src/adventure/enemies.ts
+new file mode 100644
+index 0000000..bcb6bbf
+--- /dev/null
++++ b/src/adventure/enemies.ts
+@@ -0,0 +1,73 @@
++import type { CardEffect, EnemyDefinitionV1, EnemyIntentV1, StatusId } from '../types/cardEffects.ts';
++
++/**
++ * PROVISIONAL Act I roster ("Whispering Emberwood"). Drafted by the implementer under Product Owner delegation;
++ * names, HP and intent numbers are tuning placeholders measured with `npm run adventure:balance` and are
++ * NOT approved design. They only use effects the Battle Engine already supports (single enemy, no enemy Powers).
++ */
++const hit = (amount: number, hits = 1): CardEffect => ({
++  kind: 'damage', target: 'single_enemy', amount, damageType: 'attack', hits,
++  scalesWithStrength: true, affectedByWeak: true, affectedByVulnerable: true,
++});
++const attack = (id: string, label: string, amount: number, hits = 1, extra: CardEffect[] = []): EnemyIntentV1 =>
++  ({ id, label: hits > 1 ? `${label} — ${amount} × ${hits}` : `${label} — ${amount}`, kind: 'attack', effects: [hit(amount, hits), ...extra] });
++const other = (id: string, label: string, effects: CardEffect[]): EnemyIntentV1 => ({ id, label, kind: 'other', effects });
++const block = (amount: number): CardEffect => ({ kind: 'gain_block', target: 'self', amount });
++const onPlayer = (status: StatusId, stacks: number, durationTurns?: number): CardEffect =>
++  ({ kind: 'apply_status', target: 'single_enemy', status, stacks, ...(durationTurns ? { durationTurns } : {}) });
++const onSelf = (status: StatusId, stacks: number): CardEffect => ({ kind: 'apply_status', target: 'self', status, stacks });
++
++export const ACT_I_NORMAL_ENEMIES: EnemyDefinitionV1[] = [
++  {
++    id: 'emberwood-ember-wisp', name: 'Ember Wisp', maxHp: 28,
++    intents: [attack('flame-lash', 'Flame Lash', 8), attack('spark-burst', 'Spark Burst', 4, 2), other('smolder', 'Smolder — Block', [block(6)])],
++  },
++  {
++    id: 'emberwood-thorn-stalker', name: 'Thorn Stalker', maxHp: 34,
++    intents: [attack('bramble-claw', 'Bramble Claw', 8), other('rooting-vines', 'Rooting Vines — Weak', [onPlayer('weak', 1, 1)]), attack('thorn-rake', 'Thorn Rake', 5, 2)],
++  },
++  {
++    id: 'emberwood-cinder-imp', name: 'Cinder Imp', maxHp: 30,
++    intents: [attack('ash-nip', 'Ash Nip', 5, 1, [onPlayer('burn', 1)]), attack('scorch', 'Scorch', 9), other('ash-cloud', 'Ash Cloud — Block', [block(7)])],
++  },
++  {
++    id: 'emberwood-mosshide-brute', name: 'Mosshide Brute', maxHp: 38,
++    intents: [attack('heavy-slam', 'Heavy Slam', 9), other('moss-guard', 'Moss Guard — Block', [block(8)]), attack('shoulder-charge', 'Shoulder Charge', 6)],
++  },
++];
++
++export const ACT_I_ELITE_ENEMIES: EnemyDefinitionV1[] = [
++  {
++    id: 'emberwood-warden', name: 'Emberwood Warden', maxHp: 50,
++    intents: [
++      attack('cleaving-strike', 'Cleaving Strike', 11),
++      other('bark-armor', 'Bark Armor — Block', [block(8)]),
++      attack('scorching-flurry', 'Scorching Flurry', 3, 3),
++      other('smoldering-roar', 'Smoldering Roar — Weak + Burn', [onPlayer('weak', 1, 1), onPlayer('burn', 1)]),
++    ],
++  },
++  {
++    id: 'emberwood-hollow-stag', name: 'Hollow Stag', maxHp: 56,
++    intents: [
++      attack('gore', 'Gore', 10),
++      other('hollow-bellow', 'Hollow Bellow — Vulnerable', [onPlayer('vulnerable', 1, 1)]),
++      attack('trample', 'Trample', 5, 2),
++      other('antler-guard', 'Antler Guard — Block', [block(9)]),
++    ],
++  },
++];
++
++export const ACT_I_BOSS: EnemyDefinitionV1 = {
++  id: 'emberwood-ashen-treant', name: 'The Ashen Treant', maxHp: 64,
++  intents: [
++    attack('root-lash', 'Root Lash', 8),
++    other('ember-breath', 'Ember Breath — Burn', [onPlayer('burn', 2)]),
++    other('bark-armor', 'Bark Armor — Shield + Block', [onSelf('shield', 1), block(10)]),
++    attack('crushing-branch', 'Crushing Branch', 12),
++    other('whispering-curse', 'Whispering Curse — Weak + Vulnerable', [onPlayer('weak', 1, 1), onPlayer('vulnerable', 1, 1)]),
++    attack('wildfire', 'Wildfire', 3, 4),
++    other('rage-of-ash', 'Rage of Ash — Strength + Block', [onSelf('strength', 1), block(6)]),
++  ],
++};
++
++export const ACT_I_ENEMIES: readonly EnemyDefinitionV1[] = [...ACT_I_NORMAL_ENEMIES, ...ACT_I_ELITE_ENEMIES, ACT_I_BOSS];
+diff --git a/tests/adventure/combat.test.ts b/tests/adventure/combat.test.ts
+new file mode 100644
+index 0000000..520d438
+--- /dev/null
++++ b/tests/adventure/combat.test.ts
+@@ -0,0 +1,147 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { createBattle } from '../../src/engine/combat/battleEngine.ts';
++import { validateEnemyDefinitions } from '../../src/engine/combat/validateCombatData.ts';
++import { encounterFor, finishNodeBattle, isCombatNode, startNodeBattle } from '../../src/adventure/combat.ts';
++import { ACT_I_BOSS, ACT_I_ELITE_ENEMIES, ACT_I_ENEMIES, ACT_I_NORMAL_ENEMIES } from '../../src/adventure/enemies.ts';
++import { availableNodeIds, completeNode, enterNode, startRun } from '../../src/adventure/run.ts';
++import type { NodeType, RunState } from '../../src/adventure/types.ts';
++import { autoPlay } from '../tools/autoPlayer.ts';
++
++const owned = Object.freeze(Object.fromEntries(STARTER_DECK_IDS.map((id) => [id, 2])));
++const deck = Object.freeze([...STARTER_DECK_IDS]);
++const begin = (seed = 11): RunState => startRun({ seed, deck, owned, cards: cardDefinitionsV1 });
++
++/** Walks the map taking the first option each time, stopping with the first node of `type` pending. */
++function reach(type: NodeType, seed = 11, hp?: number): RunState {
++  let run = begin(seed);
++  for (let guard = 0; guard < 50; guard += 1) {
++    const options = availableNodeIds(run);
++    const wanted = options.find((id) => run.map.nodes[id].type === type) ?? options[0];
++    run = enterNode(run, wanted);
++    if (run.map.nodes[wanted].type === type) return run;
++    run = completeNode(run, { playerHp: hp ?? run.hp });
++  }
++  throw new Error(`No ${type} node reached`);
++}
++
++test('AD-015: the provisional Act I roster is valid engine data and large enough to vary', () => {
++  assert.equal(validateEnemyDefinitions([...ACT_I_ENEMIES]).valid, true);
++  const ids = ACT_I_ENEMIES.map((enemy) => enemy.id);
++  assert.equal(new Set(ids).size, ids.length, 'unique ids');
++  assert.ok(ids.every((id) => !id.startsWith('qa-')), 'QA test fixtures are never shipped as content');
++  assert.ok(ACT_I_NORMAL_ENEMIES.length >= 4 && ACT_I_ELITE_ENEMIES.length >= 2);
++  assert.ok(ACT_I_BOSS.intents.length >= 6, 'the boss runs a longer deterministic pattern');
++  const bossKinds = new Set(ACT_I_BOSS.intents.flatMap((intent) => intent.effects.map((effect) => `${effect.kind}:${'status' in effect ? effect.status : ''}`)));
++  assert.ok(bossKinds.size >= 5, 'the boss has its own varied skills');
++});
++
++test('AD-016: the encounter depends only on node type, run seed and node, never on chance', () => {
++  const combat = reach('combat');
++  assert.deepEqual(encounterFor(combat), encounterFor(combat));
++  assert.ok(ACT_I_NORMAL_ENEMIES.some((enemy) => enemy.id === encounterFor(combat).id));
++  assert.ok(ACT_I_ELITE_ENEMIES.some((enemy) => enemy.id === encounterFor(reach('elite', 3)).id));
++  assert.equal(encounterFor(reach('boss')).id, ACT_I_BOSS.id);
++  const seen = new Set<string>();
++  for (let seed = 1; seed <= 200; seed += 1) seen.add(encounterFor(reach('combat', seed)).id);
++  assert.equal(seen.size, ACT_I_NORMAL_ENEMIES.length, 'every normal enemy can appear');
++});
++
++test('AD-017: a node battle uses the run deck, carries the current HP and is reproducible', () => {
++  const custom = cardDefinitionsV1.filter((card) => card.energyCost <= 3).slice(0, 12).map((card) => card.id); // legal run deck, unlike the starter deck
++  assert.notDeepEqual([...custom].sort(), [...STARTER_DECK_IDS].sort(), 'the run deck differs from the starter deck');
++  const first = startRun({ seed: 11, deck: custom, owned: Object.fromEntries(custom.map((id) => [id, 1])), cards: cardDefinitionsV1 });
++  const entered = enterNode(first, first.map.startNodeIds[0]);
++  const afterFirst = completeNode(entered, { playerHp: 31 });
++  const run = enterNode(afterFirst, afterFirst.map.nodes[afterFirst.position as string].next[0]);
++  const { battle, enemy } = startNodeBattle(run);
++  assert.equal(battle.player.hp, 31);
++  assert.equal(battle.player.maxHp, 50);
++  assert.equal(battle.enemy.hp, enemy.maxHp);
++  assert.equal(battle.enemyId, enemy.id);
++  assert.deepEqual([...battle.hand, ...battle.drawPile, ...battle.discardPile].sort(), [...custom].sort());
++  assert.equal(battle.hand.length, 5);
++  assert.deepEqual(startNodeBattle(run).battle, battle, 'same run and node, same battle');
++  const snapshot = structuredClone(run);
++  startNodeBattle(run);
++  assert.deepEqual(run, snapshot, 'starting a battle never changes the run');
++});
++
++test('AD-018: only a pending combat node can start a battle', () => {
++  assert.throws(() => startNodeBattle(begin()), /no pending node/);
++  const rest = reach('rest');
++  assert.equal(isCombatNode(rest.map.nodes[rest.pending as string]), false);
++  assert.throws(() => startNodeBattle(rest), /not a combat node/);
++  assert.throws(() => encounterFor(rest), /not a combat node/);
++  const dead = completeNode(enterNode(begin(), begin().map.startNodeIds[0]), { playerHp: 0 });
++  assert.throws(() => startNodeBattle(dead), /no pending node/);
++});
++
++test('AD-019: finishing a battle carries HP on victory, ends the run on defeat, and rejects bad input', () => {
++  const run = reach('combat');
++  const { battle } = startNodeBattle(run);
++  assert.throws(() => finishNodeBattle(run, battle), /not finished/);
++  const won = finishNodeBattle(run, { ...battle, result: 'victory', player: { ...battle.player, hp: 23 } });
++  assert.equal(won.hp, 23);
++  assert.equal(won.status, 'active');
++  assert.equal(won.position, run.pending);
++  assert.equal(won.pending, null);
++  const lost = finishNodeBattle(run, { ...battle, result: 'defeat', player: { ...battle.player, hp: 0 } });
++  assert.equal(lost.status, 'defeat');
++  assert.equal(lost.hp, 0);
++  const foreign = createBattle({ playerMaxHp: 50, enemy: ACT_I_BOSS, cards: cardDefinitionsV1, deck: [...STARTER_DECK_IDS] });
++  assert.throws(() => finishNodeBattle(run, { ...foreign, result: 'victory' }), /different encounter/);
++});
++
++test('AD-020: winning the boss battle wins the run', () => {
++  const run = reach('boss');
++  const { battle } = startNodeBattle(run);
++  const finished = finishNodeBattle(run, { ...battle, result: 'victory', player: { ...battle.player, hp: 9 } });
++  assert.equal(finished.status, 'victory');
++  assert.equal(finished.hp, 9);
++});
++
++test('AD-021: a whole run played by the bot through the bridge ends cleanly and reproducibly', () => {
++  const play = (seed: number): RunState => {
++    let run = begin(seed);
++    while (run.status === 'active') {
++      run = enterNode(run, availableNodeIds(run)[0]);
++      const node = run.map.nodes[run.pending as string];
++      if (isCombatNode(node)) {
++        const { battle, enemy } = startNodeBattle(run);
++        run = finishNodeBattle(run, autoPlay(battle, enemy, cardDefinitionsV1));
++      } else {
++        run = completeNode(run, { playerHp: run.hp }); // non-combat nodes have no effect until AD-CP3
++      }
++    }
++    return run;
++  };
++  const ownedBefore = structuredClone(owned);
++  for (let seed = 1; seed <= 12; seed += 1) {
++    const run = play(seed);
++    assert.notEqual(run.status, 'active');
++    assert.ok(run.hp >= 0 && run.hp <= run.maxHp);
++    assert.ok(run.visited.length >= 1 && run.visited.length <= run.map.floors + 1);
++    assert.equal(run.status === 'victory', run.visited.at(-1) === run.map.bossNodeId && run.hp > 0);
++    assert.deepEqual(play(seed), run, `seed ${seed} replays identically`);
++    assert.deepEqual(run.runDeck, [...STARTER_DECK_IDS]);
++  }
++  assert.deepEqual(owned, ownedBefore);
++});
++
++test('AD-022: sanity guard on the provisional roster (wide bounds, not design targets)', () => {
++  const rate = (enemy: (typeof ACT_I_ENEMIES)[number], battles = 60): number => {
++    let wins = 0;
++    for (let seed = 1; seed <= battles; seed += 1) {
++      const end = autoPlay(createBattle({ playerMaxHp: 50, enemy, cards: cardDefinitionsV1, deck: [...STARTER_DECK_IDS], randomSeed: seed }), enemy, cardDefinitionsV1);
++      if (end.result === 'victory') wins += 1;
++    }
++    return wins / battles;
++  };
++  for (const enemy of ACT_I_NORMAL_ENEMIES) assert.ok(rate(enemy) >= 0.9, `${enemy.name} should be beatable with the starter deck`);
++  for (const enemy of ACT_I_ELITE_ENEMIES) assert.ok(rate(enemy) >= 0.5, `${enemy.name} should be risky, not impossible`);
++  const boss = rate(ACT_I_BOSS);
++  assert.ok(boss > 0 && boss < 0.8, `the boss should be a real threat but not unbeatable (got ${boss})`);
++});
+diff --git a/tests/tools/adventureBalance.ts b/tests/tools/adventureBalance.ts
+new file mode 100644
+index 0000000..a6cd42b
+--- /dev/null
++++ b/tests/tools/adventureBalance.ts
+@@ -0,0 +1,20 @@
++/** `npm run adventure:balance`: measures every Act I enemy against the starter deck with a greedy bot. */
++import { cardDefinitionsV1 } from '../../src/data/cardCatalogue.ts';
++import { STARTER_DECK_IDS } from '../../src/data/starterDeck.ts';
++import { ACT_I_ENEMIES } from '../../src/adventure/enemies.ts';
++import { createBattle } from '../../src/engine/combat/battleEngine.ts';
++import { autoPlay } from './autoPlayer.ts';
++
++const RUNS = Number(process.argv[2] ?? 300);
++console.log(`Starter deck, 50 HP, greedy bot, ${RUNS} battles per enemy\n`);
++console.log('enemy'.padEnd(28), 'HP'.padStart(4), 'win%'.padStart(6), 'avg HP lost (wins)'.padStart(20), 'avg turns'.padStart(10));
++for (const enemy of ACT_I_ENEMIES) {
++  let wins = 0; let lost = 0; let turns = 0;
++  for (let seed = 1; seed <= RUNS; seed += 1) {
++    const end = autoPlay(createBattle({ playerMaxHp: 50, enemy, cards: cardDefinitionsV1, deck: [...STARTER_DECK_IDS], randomSeed: seed }), enemy, cardDefinitionsV1);
++    turns += end.turn;
++    if (end.result === 'victory') { wins += 1; lost += 50 - end.player.hp; }
++  }
++  console.log(enemy.name.padEnd(28), String(enemy.maxHp).padStart(4), (100 * wins / RUNS).toFixed(0).padStart(6),
++    (wins ? (lost / wins).toFixed(1) : '-').padStart(20), (turns / RUNS).toFixed(1).padStart(10));
++}
+diff --git a/tests/tools/autoPlayer.ts b/tests/tools/autoPlayer.ts
+new file mode 100644
+index 0000000..9743a28
+--- /dev/null
++++ b/tests/tools/autoPlayer.ts
+@@ -0,0 +1,43 @@
++/** Greedy headless player used for balance measurements and end-to-end tests. Not game AI. */
++import { endPlayerTurn, getCurrentEnemyIntent, playCard } from '../../src/engine/combat/battleEngine.ts';
++import type { CardDefinitionV1, EnemyDefinitionV1 } from '../../src/types/cardEffects.ts';
++import type { BattleState } from '../../src/types/combat.ts';
++
++function score(card: CardDefinitionV1, state: BattleState, enemy: EnemyDefinitionV1): number {
++  const intent = getCurrentEnemyIntent(state, enemy);
++  const incoming = intent.kind === 'attack'
++    ? intent.effects.reduce((sum, effect) => sum + (effect.kind === 'damage' ? effect.amount * effect.hits : 0), 0) : 0;
++  const need = Math.max(0, incoming - state.player.block);
++  let damage = 0; let blockGain = 0; let extra = 0; let hpCost = 0;
++  for (const effect of card.effects) {
++    if (effect.kind === 'damage') damage += effect.amount * effect.hits;
++    else if (effect.kind === 'gain_block') blockGain += effect.amount;
++    else if (effect.kind === 'draw') extra += 2 * effect.amount;
++    else if (effect.kind === 'heal') extra += Math.min(effect.amount, state.player.maxHp - state.player.hp);
++    else if (effect.kind === 'apply_status') extra += effect.target === 'self' ? 1 : 2 * effect.stacks;
++    else if (effect.kind === 'lose_hp') hpCost += effect.amount;
++  }
++  if (damage >= state.enemy.hp + state.enemy.block) return 1000;
++  return damage + Math.min(blockGain, need) * 1.2 + Math.max(0, blockGain - need) * 0.2 + extra - hpCost * (state.player.hp < 20 ? 3 : 1.2);
++}
++
++export function autoPlay(start: BattleState, enemy: EnemyDefinitionV1, cards: readonly CardDefinitionV1[]): BattleState {
++  const lookup = new Map(cards.map((card) => [card.id, card]));
++  let state = start;
++  for (let guard = 0; guard < 300 && !state.result; guard += 1) {
++    const rejected = new Set<string>();
++    for (let plays = 0; plays < 40 && !state.result; plays += 1) {
++      const options = state.hand.filter((id) => !rejected.has(id)).map((id) => lookup.get(id) as CardDefinitionV1)
++        .filter((card) => card.energyCost <= state.energy.energy);
++      if (options.length === 0) break;
++      const ranked = options.map((card) => ({ card, value: score(card, state, enemy) })).sort((a, b) => b.value - a.value);
++      if (ranked[0].value <= 0) break;
++      const result = playCard(state, ranked[0].card.id, cards);
++      if (!result.played) { rejected.add(ranked[0].card.id); continue; }
++      state = result.state;
++    }
++    if (!state.result) state = endPlayerTurn(state, enemy, cards);
++  }
++  if (!state.result) throw new Error('Auto-play did not finish the battle.');
++  return state;
++}
