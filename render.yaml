@@ -2,6 +2,6 @@ services:
   - type: web
     name: legends-eternal-deck-preview
     runtime: static
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci && npm run build && cp legends-adventure-playable.html dist/legends-adventure-playable.html
     staticPublishPath: ./dist
     autoDeployTrigger: checksPass
