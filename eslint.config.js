@@ -17,6 +17,10 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+      parserOptions: {
+        // The repository also contains nested project folders; pin TS config discovery to the repo root.
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
   },
 ])
